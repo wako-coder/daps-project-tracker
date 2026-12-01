@@ -11,3 +11,8 @@ use Illuminate\Support\Facades\Schedule;
  */
 Schedule::command('queue:prune-failed --hours=168')->daily();
 Schedule::command('auth:clear-resets')->everyFifteenMinutes();
+
+// 04:00 UTC is early morning in East Africa, ahead of the 08:00 digest there.
+Schedule::command('notifications:due-reminders')->dailyAt('04:00');
+// Hourly, because 08:00 comes at a different hour in each user's time zone.
+Schedule::command('notifications:digest')->hourly();

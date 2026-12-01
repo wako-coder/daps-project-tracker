@@ -8,6 +8,7 @@ use App\Models\Organization;
 use App\Models\User;
 use App\Support\Audit;
 use App\Support\InvitationMailer;
+use App\Support\Notifier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -45,6 +46,7 @@ class MemberController extends Controller
         // An earlier invitation to this address is no longer needed.
         $organization->invitations()->where('email', $email)->delete();
         Audit::record($organization, 'member.added', $user, ['role' => $data['role']], $user->email);
+        Notifier::memberAdded($user, $organization, $request->user());
 
         return back()->with('status', __(':name added as :role.', ['name' => $user->name, 'role' => __($data['role'])]));
     }
