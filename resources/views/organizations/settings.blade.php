@@ -55,6 +55,14 @@
         </form>
     </section>
 
+    @if (Route::has('labels.index'))
+        <section class="card">
+            <h2>{{ __('Labels') }}</h2>
+            <p class="muted">{{ __('Coloured tags for sorting tasks, shared by the whole organization.') }}</p>
+            <a class="button button-quiet" href="{{ route('labels.index', $organization) }}">{{ __('Manage labels') }}</a>
+        </section>
+    @endif
+
     @can('own', $organization)
         <section class="card">
             <h2 class="danger">{{ __('Danger zone') }}</h2>

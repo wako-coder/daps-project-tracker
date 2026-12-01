@@ -200,7 +200,8 @@ class MilestonesTest extends TestCase
         $response = $this->actingAs($this->admin)->get($this->url())->assertOk();
 
         $response->assertSeeInOrder(['Foundation', 'Overdue', '2 of 3 tasks done', 'Roof', '0 of 0 tasks done', 'Permits', 'Done']);
-        $this->assertSame(1, substr_count($response->getContent(), '>Overdue<'));
+        // Once in the milestone list (the task list's filter also offers an "Overdue" choice).
+        $this->assertSame(1, substr_count($response->getContent(), '<span class="badge priority-high">Overdue<'));
         $response->assertSee('Mark as done')->assertSee('Mark as not done')->assertSee('Add milestone');
     }
 

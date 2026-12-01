@@ -100,7 +100,7 @@ class Task extends Model
 
     public function labels(): BelongsToMany
     {
-        return $this->belongsToMany(Label::class)->withPivotValue('organization_id', $this->organization_id)->orderBy('name');
+        return $this->belongsToMany(Label::class)->using(LabelTask::class)->orderBy('name');
     }
 
     public function comments(): HasMany

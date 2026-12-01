@@ -106,7 +106,7 @@ class AttachmentsTest extends TestCase
     {
         $this->actingAs($this->member)
             ->post($this->uploadUrl(), ['file' => UploadedFile::fake()->create('site plan.pdf', 120, 'application/pdf')])
-            ->assertRedirect(route('projects.show', [$this->organization, $this->project]).'#files')
+            ->assertRedirect(route('tasks.show', [$this->organization, $this->project, $this->task]).'#files')
             ->assertSessionHas('status');
 
         $attachment = Attachment::sole();
@@ -332,7 +332,7 @@ class AttachmentsTest extends TestCase
         $this->assertCount(3, Storage::disk($this->disk)->allFiles());
 
         $this->actingAs($this->member)->delete($this->fileUrl($byMember))
-            ->assertRedirect(route('projects.show', [$this->organization, $this->project]).'#files');
+            ->assertRedirect(route('tasks.show', [$this->organization, $this->project, $this->task]).'#files');
         Storage::disk($this->disk)->assertMissing($byMember->path);
         $this->assertModelMissing($byMember);
 

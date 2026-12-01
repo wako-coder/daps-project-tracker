@@ -76,7 +76,7 @@ class CommentsTest extends TestCase
         foreach ([$this->owner, $this->admin, $this->member] as $user) {
             $this->actingAs($user)
                 ->post($this->url(), ['body' => "Top secret words from {$user->id}"])
-                ->assertRedirect(route('projects.show', [$this->organization, $this->project]).'#comments')
+                ->assertRedirect(route('tasks.show', [$this->organization, $this->project, $this->task]).'#comments')
                 ->assertSessionHas('status');
 
             $comment = Comment::where('user_id', $user->id)->sole();
@@ -156,7 +156,7 @@ class CommentsTest extends TestCase
 
         $this->actingAs($this->member)
             ->put($this->url("/{$comment->id}"), ['body' => 'Changed by me'])
-            ->assertRedirect(route('projects.show', [$this->organization, $this->project]).'#comments');
+            ->assertRedirect(route('tasks.show', [$this->organization, $this->project, $this->task]).'#comments');
 
         $this->assertSame('Changed by me', $comment->fresh()->body);
         $this->assertNotNull($comment->fresh()->edited_at);

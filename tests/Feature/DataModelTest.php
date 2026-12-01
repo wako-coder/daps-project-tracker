@@ -90,6 +90,13 @@ class DataModelTest extends TestCase
         $this->assertSame(['urgent'], $task->labels()->pluck('name')->all());
         $this->assertSame($organization->id, DB::table('label_task')->value('organization_id'));
 
+        // Labels can be loaded for many tasks at once, and used to filter.
+        $this->assertSame(['urgent'], Task::with('labels')->find($task->id)->labels->pluck('name')->all());
+        $this->assertSame(1, Task::whereHas('labels', fn ($q) => $q->where('name', 'urgent'))->count());
+        $task->labels()->sync([]);
+        $this->assertSame(0, DB::table('label_task')->count());
+        $task->labels()->sync([$label->id]);
+
         // The database refuses a pivot row that claims another organization.
         Tenant::set($organization);
         try {
