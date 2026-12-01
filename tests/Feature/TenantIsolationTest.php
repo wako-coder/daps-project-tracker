@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Attachment;
+use App\Models\Comment;
 use App\Models\Invitation;
 use App\Models\Organization;
 use App\Models\Project;
@@ -32,6 +34,10 @@ class TenantIsolationTest extends TestCase
 
     private Invitation $entotoInvitation;
 
+    private Comment $entotoComment;
+
+    private Attachment $entotoAttachment;
+
     private Organization $other;
 
     private User $intruder;
@@ -49,6 +55,12 @@ class TenantIsolationTest extends TestCase
             'role' => 'member',
             'token_hash' => Invitation::hashToken('entoto-token'),
             'expires_at' => now()->addDays(7),
+        ]);
+
+        $this->entotoComment = Comment::factory()->for($this->entotoTask)->create(['body' => 'Secret Entoto Comment']);
+        $this->entotoAttachment = $this->entotoTask->attachments()->create([
+            'organization_id' => $this->entoto->id, 'project_id' => $this->entotoProject->id, 'disk' => 'local',
+            'path' => 'org-0/secret.pdf', 'original_name' => 'Secret Entoto File.pdf', 'mime' => 'application/pdf', 'size_bytes' => 1,
         ]);
 
         $this->intruder = User::factory()->create();
@@ -73,6 +85,8 @@ class TenantIsolationTest extends TestCase
             'task' => $this->entotoTask->id,
             'user' => $this->entotoAdmin->id,
             'invitation' => $this->entotoInvitation->id,
+            'comment' => $this->entotoComment->id,
+            'attachment' => $this->entotoAttachment->id,
         ];
 
         return route($route->getName(), array_intersect_key($ids, array_flip($route->parameterNames())));
@@ -113,6 +127,8 @@ class TenantIsolationTest extends TestCase
         $this->assertSame(1, $this->entoto->projects()->count());
         $this->assertSame(1, $this->entotoProject->tasks()->count());
         $this->assertModelExists($this->entotoInvitation);
+        $this->assertModelExists($this->entotoComment);
+        $this->assertModelExists($this->entotoAttachment);
     }
 
     /** A guard against the easiest mistake: adding a route and forgetting the middleware. */

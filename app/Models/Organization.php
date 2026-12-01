@@ -52,6 +52,11 @@ class Organization extends Model
         return $this->hasMany(SavedFilter::class);
     }
 
+    public function attachments(): HasMany
+    {
+        return $this->hasMany(Attachment::class);
+    }
+
     public function auditEvents(): HasMany
     {
         return $this->hasMany(AuditEvent::class);
