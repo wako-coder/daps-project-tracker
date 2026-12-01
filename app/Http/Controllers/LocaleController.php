@@ -15,6 +15,7 @@ class LocaleController extends Controller
         ]);
 
         $request->session()->put('locale', $data['locale']);
+        $request->user()?->forceFill(['locale' => $data['locale']])->save();
 
         return back();
     }

@@ -28,6 +28,9 @@ services:
         value: database
       - key: QUEUE_CONNECTION
         value: sync
+      # The demo has no email service, so accounts are not asked to verify.
+      - key: REQUIRE_EMAIL_VERIFICATION
+        value: "false"
       - key: RUN_DEMO_SEED
         value: "true"
       # Optional. Invitations are off until BREVO_API_KEY is set.

@@ -13,6 +13,10 @@ return [
         'am' => 'አማርኛ',
     ],
 
+    // Organization pages require a verified email address. Switch off only for
+    // an installation that cannot send email (a demo).
+    'require_email_verification' => (bool) env('REQUIRE_EMAIL_VERIFICATION', true),
+
     // Where uploaded files (receipts, attachments) are kept: a disk from
     // config/filesystems.php. "local" is the private storage/app/private folder;
     // production uses "s3" (any S3-compatible bucket, set through the AWS_* variables).

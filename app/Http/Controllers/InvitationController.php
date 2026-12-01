@@ -33,6 +33,11 @@ class InvitationController extends Controller
         $organization = $invitation->organization;
 
         // Membership and removal of the invitation happen together or not at all.
+        // The link was sent to this address, so opening it proves the address is theirs.
+        if (! $request->user()->hasVerifiedEmail()) {
+            $request->user()->markEmailAsVerified();
+        }
+
         // From here the invited person is acting inside that one organization.
         Tenant::run($organization, fn () => DB::transaction(function () use ($request, $invitation, $organization) {
             if ($request->user()->roleIn($organization) === null) {

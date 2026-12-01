@@ -36,7 +36,7 @@
 
                 <div class="mt-auto flex flex-col gap-3 border-t border-line px-5 py-4 text-sm">
                     @include('partials.language-switch')
-                    <span class="muted">{{ auth()->user()->name }}</span>
+                    <a href="{{ route('profile.show') }}" class="text-muted">{{ auth()->user()->name }}</a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button class="link-button" type="submit">{{ __('Log out') }}</button>

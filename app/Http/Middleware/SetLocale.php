@@ -11,7 +11,9 @@ class SetLocale
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $locale = $request->hasSession() ? $request->session()->get('locale') : null;
+        // The choice made in this browser wins; otherwise the one saved on the account.
+        $locale = ($request->hasSession() ? $request->session()->get('locale') : null)
+            ?? $request->user()?->locale;
 
         if (is_string($locale) && array_key_exists($locale, config('tracker.locales'))) {
             app()->setLocale($locale);

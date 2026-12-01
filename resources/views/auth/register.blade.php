@@ -20,7 +20,7 @@
             </label>
 
             <label>
-                {{ __('Password') }} <span class="muted">{{ __('(at least 8 characters)') }}</span>
+                <span>{{ __('Password') }} <span class="muted">{{ __('(at least 8 characters)') }}</span></span>
                 <input type="password" name="password" required autocomplete="new-password">
             </label>
 

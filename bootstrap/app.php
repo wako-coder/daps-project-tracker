@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureEmailIsVerified;
 use App\Http\Middleware\EnsureOrganizationMember;
 use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\SetTenantContext;
@@ -16,7 +17,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        $middleware->alias(['member' => EnsureOrganizationMember::class]);
+        $middleware->alias([
+            'member' => EnsureOrganizationMember::class,
+            'verified' => EnsureEmailIsVerified::class,
+        ]);
 
         // The database must know the tenant before route model binding loads
         // anything, so this runs ahead of SubstituteBindings.

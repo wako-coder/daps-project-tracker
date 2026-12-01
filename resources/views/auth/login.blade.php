@@ -19,9 +19,15 @@
                 <input type="password" name="password" required autocomplete="current-password">
             </label>
 
+            <label class="flex-row items-center gap-2 font-normal">
+                <input type="checkbox" name="remember" value="1">
+                {{ __('Keep me signed in on this device') }}
+            </label>
+
             <button type="submit" class="button">{{ __('Log in') }}</button>
         </form>
 
+        <p class="muted mt-4"><a href="{{ route('password.request') }}">{{ __('Forgot your password?') }}</a></p>
         <p class="muted">{{ __('No account yet?') }} <a href="{{ route('register') }}">{{ __('Register') }}</a></p>
     </section>
 @endsection

@@ -1,4 +1,5 @@
-@if (session('status'))
+{{-- Fortify reports some results as codes ("password-updated"); the pages concerned show their own message. --}}
+@if (session('status') && ! preg_match('/^[a-z]+(-[a-z]+)+$/', session('status')))
     <p class="notice notice-ok" role="status">
         {{ session('status') }}
         @if (session('invitation_link'))

@@ -37,6 +37,11 @@ return [
 
     'mailers' => [
 
+        // Brevo's HTTPS API (see AppServiceProvider). Works on hosts that block SMTP ports.
+        'brevo' => [
+            'transport' => 'brevo',
+        ],
+
         'smtp' => [
             'transport' => 'smtp',
             'scheme' => env('MAIL_SCHEME'),

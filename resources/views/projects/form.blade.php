@@ -25,7 +25,7 @@
             </label>
 
             <label>
-                {{ __('Description') }} <span class="muted">{{ __('(optional)') }}</span>
+                <span>{{ __('Description') }} <span class="muted">{{ __('(optional)') }}</span></span>
                 <textarea name="description" rows="3" maxlength="2000">{{ old('description', $project->description) }}</textarea>
             </label>
 
