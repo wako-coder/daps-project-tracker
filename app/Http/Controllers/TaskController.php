@@ -23,7 +23,7 @@ class TaskController extends Controller
 
         return redirect()
             ->route('projects.show', [$organization, $project])
-            ->with('status', 'Task added.');
+            ->with('status', __('Task added.'));
     }
 
     public function edit(Organization $organization, Project $project, Task $task): View
@@ -43,7 +43,7 @@ class TaskController extends Controller
 
         return redirect()
             ->route('projects.show', [$organization, $project])
-            ->with('status', 'Task updated.');
+            ->with('status', __('Task updated.'));
     }
 
     public function destroy(Organization $organization, Project $project, Task $task): RedirectResponse
@@ -52,6 +52,6 @@ class TaskController extends Controller
 
         return redirect()
             ->route('projects.show', [$organization, $project])
-            ->with('status', 'Task deleted.');
+            ->with('status', __('Task deleted.'));
     }
 }

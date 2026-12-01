@@ -48,7 +48,7 @@ class ProjectController extends Controller
 
         return redirect()
             ->route('projects.show', [$organization, $project])
-            ->with('status', 'Project created.');
+            ->with('status', __('Project created.'));
     }
 
     public function edit(Organization $organization, Project $project): View
@@ -62,7 +62,7 @@ class ProjectController extends Controller
 
         return redirect()
             ->route('projects.show', [$organization, $project])
-            ->with('status', 'Project updated.');
+            ->with('status', __('Project updated.'));
     }
 
     public function destroy(Organization $organization, Project $project): RedirectResponse
@@ -71,6 +71,6 @@ class ProjectController extends Controller
 
         return redirect()
             ->route('organizations.show', $organization)
-            ->with('status', 'Project deleted.');
+            ->with('status', __('Project deleted.'));
     }
 }

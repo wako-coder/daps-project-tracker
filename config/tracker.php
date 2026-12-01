@@ -6,6 +6,18 @@ return [
     // on every deploy; GET /version reports it.
     'commit' => env('RENDER_GIT_COMMIT'),
 
+    // Interface languages, in the order the switch shows them. Each needs a
+    // lang/{code}.json file (English is the text in the code itself).
+    'locales' => [
+        'en' => 'English',
+        'am' => 'አማርኛ',
+    ],
+
+    // Where uploaded files (receipts, attachments) are kept: a disk from
+    // config/filesystems.php. "local" is the private storage/app/private folder;
+    // production uses "s3" (any S3-compatible bucket, set through the AWS_* variables).
+    'attachments_disk' => env('ATTACHMENTS_DISK', 'local'),
+
     // Passwords for the two seeded demo accounts. Supplied by the environment
     // so that no credential is ever committed. See database/seeders/DemoSeeder.php.
     'demo' => [

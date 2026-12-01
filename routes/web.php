@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\InvitationController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\ProjectController;
@@ -14,6 +15,9 @@ Route::redirect('/', '/orgs');
 
 // Which commit is live. The deploy pipeline polls this to confirm a release.
 Route::get('/version', VersionController::class)->name('version');
+
+// The language switch, for guests and signed-in users alike.
+Route::post('/locale', LocaleController::class)->name('locale.update');
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', [RegisterController::class, 'create'])->name('register');

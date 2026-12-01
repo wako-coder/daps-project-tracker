@@ -22,7 +22,7 @@ class TaskRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['estimated_cost.regex' => 'Enter the cost in Birr, for example 1500 or 1500.50.'];
+        return ['estimated_cost.regex' => __('Enter the cost in Birr, for example 1500 or 1500.50.')];
     }
 
     /** The validated input as model attributes, with the cost in santim. */

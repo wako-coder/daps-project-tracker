@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\Role;
 use App\Models\Organization;
 use App\Support\InvitationMailer;
+use App\Support\Tenant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,11 +16,14 @@ class OrganizationController extends Controller
     public function index(Request $request): View
     {
         // Through the membership relation, never Organization::all().
-        $organizations = $request->user()
+        // This page spans every organization the user belongs to, so no single
+        // tenant is selected. The query starts from the user's own memberships,
+        // which is what limits it; the counts need to see inside each of those.
+        $organizations = Tenant::bypass(fn () => $request->user()
             ->organizations()
             ->withCount(['projects', 'users'])
             ->orderBy('name')
-            ->get();
+            ->get());
 
         return view('organizations.index', ['organizations' => $organizations]);
     }
@@ -40,7 +44,7 @@ class OrganizationController extends Controller
 
         return redirect()
             ->route('organizations.show', $organization)
-            ->with('status', 'Organization created.');
+            ->with('status', __('Organization created.'));
     }
 
     public function show(Organization $organization): View

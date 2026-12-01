@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Invitation;
 use App\Models\Organization;
+use App\Support\Tenant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -32,17 +33,18 @@ class InvitationController extends Controller
         $organization = $invitation->organization;
 
         // Membership and removal of the invitation happen together or not at all.
-        DB::transaction(function () use ($request, $invitation, $organization) {
+        // From here the invited person is acting inside that one organization.
+        Tenant::run($organization, fn () => DB::transaction(function () use ($request, $invitation, $organization) {
             if ($request->user()->roleIn($organization) === null) {
                 $organization->users()->attach($request->user(), ['role' => $invitation->role->value]);
             }
 
             $invitation->delete();
-        });
+        }));
 
         return redirect()
             ->route('organizations.show', $organization)
-            ->with('status', "You joined {$organization->name}.");
+            ->with('status', __('You joined :organization.', ['organization' => $organization->name]));
     }
 
     /** Admin-only (see routes/web.php). $invitation is resolved through $organization->invitations(). */
@@ -50,7 +52,7 @@ class InvitationController extends Controller
     {
         $invitation->delete();
 
-        return back()->with('status', "Invitation for {$invitation->email} revoked.");
+        return back()->with('status', __('Invitation for :email revoked.', ['email' => $invitation->email]));
     }
 
     /**
@@ -59,7 +61,9 @@ class InvitationController extends Controller
      */
     private function invitationFor(Request $request, string $token): Invitation
     {
-        $invitation = Invitation::findByToken($token);
+        // The link is not under /orgs/{organization}: the token is what identifies
+        // the invitation, so this one lookup has to search across organizations.
+        $invitation = Tenant::bypass(fn () => Invitation::findByToken($token));
 
         abort_if($invitation === null, 404);
         abort_unless($invitation->email === $request->user()->email, 404);

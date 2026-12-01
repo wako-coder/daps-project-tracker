@@ -18,7 +18,7 @@ class ProjectRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['budget.regex' => 'Enter the budget in Birr, for example 250000 or 250000.50.'];
+        return ['budget.regex' => __('Enter the budget in Birr, for example 250000 or 250000.50.')];
     }
 
     /** The validated input as model attributes, with the budget in santim. */

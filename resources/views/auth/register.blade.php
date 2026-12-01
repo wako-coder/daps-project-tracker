@@ -1,37 +1,37 @@
 @extends('layouts.app')
 
-@section('title', 'Register')
+@section('title', __('Register'))
 
 @section('content')
     <section class="card card-narrow">
-        <h1>Create an account</h1>
+        <h1>{{ __('Create an account') }}</h1>
 
         <form method="POST" action="{{ route('register') }}" class="stack">
             @csrf
 
             <label>
-                Name
+                {{ __('Name') }}
                 <input type="text" name="name" value="{{ old('name') }}" required autofocus autocomplete="name">
             </label>
 
             <label>
-                Email
+                {{ __('Email') }}
                 <input type="email" name="email" value="{{ old('email') }}" required autocomplete="username">
             </label>
 
             <label>
-                Password <span class="muted">(at least 8 characters)</span>
+                {{ __('Password') }} <span class="muted">{{ __('(at least 8 characters)') }}</span>
                 <input type="password" name="password" required autocomplete="new-password">
             </label>
 
             <label>
-                Confirm password
+                {{ __('Confirm password') }}
                 <input type="password" name="password_confirmation" required autocomplete="new-password">
             </label>
 
-            <button type="submit" class="button">Register</button>
+            <button type="submit" class="button">{{ __('Register') }}</button>
         </form>
 
-        <p class="muted">Already registered? <a href="{{ route('login') }}">Log in</a></p>
+        <p class="muted">{{ __('Already registered?') }} <a href="{{ route('login') }}">{{ __('Log in') }}</a></p>
     </section>
 @endsection

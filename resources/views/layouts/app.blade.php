@@ -1,50 +1,70 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Project Tracker') · Project Tracker</title>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @livewireStyles
 </head>
-<body>
-    <header class="topbar">
-        <div class="container topbar-inner">
-            <a class="brand" href="{{ route('organizations.index') }}">Project Tracker</a>
+<body class="min-h-screen">
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-surface focus:px-3 focus:py-2">{{ __('Skip to content') }}</a>
 
-            @auth
-                <nav class="topbar-nav">
-                    <a href="{{ route('organizations.index') }}">Organizations</a>
+    @auth
+        <div class="md:flex md:min-h-screen" x-data="{ open: false }">
+            {{-- Phone: a top bar with a menu button. The sidebar below is the same element on every screen size. --}}
+            <header class="flex items-center justify-between border-b border-line bg-surface px-4 py-3 md:hidden">
+                <a class="font-bold text-ink no-underline" href="{{ route('organizations.index') }}">Project Tracker</a>
+                <button type="button" class="rounded border border-line px-3 py-1 text-sm font-semibold"
+                        x-on:click="open = ! open" x-bind:aria-expanded="open.toString()" aria-controls="sidebar">{{ __('Menu') }}</button>
+            </header>
+
+            <aside id="sidebar"
+                   class="hidden w-full shrink-0 flex-col border-b border-line bg-surface md:flex md:w-60 md:border-b-0 md:border-r"
+                   x-bind:class="{ 'hidden': ! open, 'flex': open }">
+                <a class="hidden px-5 py-4 text-lg font-bold text-ink no-underline md:block" href="{{ route('organizations.index') }}">Project Tracker</a>
+
+                <nav class="flex flex-col gap-1 px-3 py-2" aria-label="{{ __('Main') }}">
+                    <x-nav-link :href="route('organizations.index')" :active="request()->routeIs('organizations.index')">{{ __('Organizations') }}</x-nav-link>
+
+                    @isset($organization)
+                        <p class="mb-0 mt-4 px-2 text-xs font-semibold uppercase tracking-wide text-muted">{{ $organization->name }}</p>
+                        <x-nav-link :href="route('organizations.show', $organization)" :active="request()->routeIs('organizations.show')">{{ __('Overview') }}</x-nav-link>
+                    @endisset
+                </nav>
+
+                <div class="mt-auto flex flex-col gap-3 border-t border-line px-5 py-4 text-sm">
+                    @include('partials.language-switch')
                     <span class="muted">{{ auth()->user()->name }}</span>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button class="link-button" type="submit">Log out</button>
+                        <button class="link-button" type="submit">{{ __('Log out') }}</button>
                     </form>
-                </nav>
-            @endauth
+                </div>
+            </aside>
+
+            <main id="main" class="min-w-0 flex-1 px-4 pb-12 pt-6 md:px-8">
+                <div class="mx-auto max-w-5xl">
+                    @include('partials.flash')
+                    @yield('content')
+                </div>
+            </main>
         </div>
-    </header>
-
-    <main class="container">
-        @if (session('status'))
-            <p class="notice notice-ok" role="status">
-                {{ session('status') }}
-                @if (session('invitation_link'))
-                    <br><code class="copyable">{{ session('invitation_link') }}</code>
-                @endif
-            </p>
-        @endif
-
-        @if ($errors->any())
-            <div class="notice notice-error" role="alert">
-                <ul>
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
+    @else
+        <header class="border-b border-line bg-surface">
+            <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
+                <a class="font-bold text-ink no-underline" href="{{ url('/') }}">Project Tracker</a>
+                @include('partials.language-switch')
             </div>
-        @endif
+        </header>
 
-        @yield('content')
-    </main>
+        <main id="main" class="mx-auto max-w-5xl px-4 pb-12 pt-6">
+            @include('partials.flash')
+            @yield('content')
+        </main>
+    @endauth
+
+    @livewireScripts
 </body>
 </html>

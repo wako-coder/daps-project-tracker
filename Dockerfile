@@ -8,7 +8,17 @@ RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-in
 COPY . .
 RUN composer dump-autoload --no-dev --optimize --no-scripts
 
-# --- Stage 2: runtime ---
+# --- Stage 2: compile CSS and JavaScript ---
+# Tailwind reads the Blade views (and Livewire's own views in vendor) to know
+# which classes are used, so this stage starts from the vendor stage's files.
+FROM node:22-alpine AS assets
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY --from=vendor /app /app
+RUN npm run build
+
+# --- Stage 3: runtime ---
 FROM dunglas/frankenphp:1-php8.3
 
 RUN install-php-extensions pdo_pgsql opcache
@@ -24,9 +34,15 @@ ENV APP_ENV=production \
 
 WORKDIR /app
 COPY --from=vendor /app /app
+COPY --from=assets /app/public/build /app/public/build
 
+# Run as an ordinary user. It owns only the folders the app writes to at run
+# time, and Caddy's own data and config folders.
 RUN chmod +x docker/entrypoint.sh \
-    && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
+    && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs storage/app/private bootstrap/cache \
+    && chown -R www-data:www-data storage bootstrap/cache /data/caddy /config/caddy
+
+USER www-data
 
 # The host tells us which port to listen on through $PORT (Render uses 10000).
 EXPOSE 10000

@@ -1,9 +1,13 @@
 <?php
 
 use App\Http\Middleware\EnsureOrganizationMember;
+use App\Http\Middleware\SetLocale;
+use App\Http\Middleware\SetTenantContext;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Routing\Middleware\SubstituteBindings;
+use Sentry\Laravel\Integration;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -14,6 +18,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias(['member' => EnsureOrganizationMember::class]);
 
+        // The database must know the tenant before route model binding loads
+        // anything, so this runs ahead of SubstituteBindings.
+        $middleware->web(append: [SetTenantContext::class, SetLocale::class]);
+        $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: SetTenantContext::class);
+
         $middleware->redirectGuestsTo('/login');
         $middleware->redirectUsersTo('/orgs');
 
@@ -22,5 +31,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        // Reports unhandled errors to Sentry. Does nothing while SENTRY_LARAVEL_DSN is empty.
+        Integration::handles($exceptions);
     })->create();

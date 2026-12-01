@@ -38,6 +38,7 @@ class TaskPriorityTest extends TestCase
 
         foreach (['Survey', 'Wiring', 'Painting'] as $title) {
             DB::table('tasks')->insert([
+                'organization_id' => $project->organization_id,
                 'project_id' => $project->id,
                 'title' => $title,
                 'estimated_cost_santim' => 1_000_00,

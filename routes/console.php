@@ -1,8 +1,13 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+/*
+ * Recurring work. One cron entry runs `php artisan schedule:run` every minute
+ * (or a container started with APP_ROLE=scheduler does the same).
+ *
+ * A scheduled task that touches tenant data must go through each organization
+ * with Tenant::run(); nothing here runs with the tenant bypass.
+ */
+Schedule::command('queue:prune-failed --hours=168')->daily();
+Schedule::command('auth:clear-resets')->everyFifteenMinutes();

@@ -35,7 +35,7 @@ class MemberController extends Controller
 
         if ($organization->users()->whereKey($user->getKey())->exists()) {
             throw ValidationException::withMessages([
-                'email' => 'That person is already a member.',
+                'email' => __('That person is already a member.'),
             ]);
         }
 
@@ -44,7 +44,7 @@ class MemberController extends Controller
         // An earlier invitation to this address is no longer needed.
         $organization->invitations()->where('email', $email)->delete();
 
-        return back()->with('status', "{$user->name} added as {$data['role']}.");
+        return back()->with('status', __(':name added as :role.', ['name' => $user->name, 'role' => __($data['role'])]));
     }
 
     public function update(Request $request, Organization $organization, User $user): RedirectResponse
@@ -61,7 +61,7 @@ class MemberController extends Controller
 
         $organization->users()->updateExistingPivot($user->getKey(), ['role' => $newRole->value]);
 
-        return back()->with('status', "{$user->name} is now {$newRole->value}.");
+        return back()->with('status', __(':name is now :role.', ['name' => $user->name, 'role' => __($newRole->value)]));
     }
 
     public function destroy(Request $request, Organization $organization, User $user): RedirectResponse
@@ -72,10 +72,10 @@ class MemberController extends Controller
 
         // An admin who removes themselves can no longer open this organization.
         if ($user->is($request->user())) {
-            return redirect()->route('organizations.index')->with('status', "You left {$organization->name}.");
+            return redirect()->route('organizations.index')->with('status', __('You left :organization.', ['organization' => $organization->name]));
         }
 
-        return back()->with('status', "{$user->name} removed.");
+        return back()->with('status', __(':name removed.', ['name' => $user->name]));
     }
 
     /**
@@ -87,7 +87,7 @@ class MemberController extends Controller
     {
         if (! InvitationMailer::enabled()) {
             throw ValidationException::withMessages([
-                'email' => 'No account uses that email. Ask them to register first.',
+                'email' => __('No account uses that email. Ask them to register first.'),
             ]);
         }
 
@@ -107,12 +107,12 @@ class MemberController extends Controller
         $acceptUrl = route('invitations.show', $token);
 
         if ($mailer->send($invitation, $acceptUrl)) {
-            return back()->with('status', "Invitation sent to {$email}. The link is valid for 7 days.");
+            return back()->with('status', __('Invitation sent to :email. The link is valid for 7 days.', ['email' => $email]));
         }
 
         // The invitation still exists; the admin can pass the link on themselves.
         return back()
-            ->with('status', "The invitation was created but the email could not be sent. Send {$email} this link yourself (valid for 7 days):")
+            ->with('status', __('The invitation was created but the email could not be sent. Send :email this link yourself (valid for 7 days):', ['email' => $email]))
             ->with('invitation_link', $acceptUrl);
     }
 
@@ -123,7 +123,7 @@ class MemberController extends Controller
 
         if ($isAdmin && $organization->adminCount() === 1) {
             throw ValidationException::withMessages([
-                'member' => 'An organization needs at least one admin. Make someone else an admin first.',
+                'member' => __('An organization needs at least one admin. Make someone else an admin first.'),
             ]);
         }
     }
