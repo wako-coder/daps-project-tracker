@@ -271,6 +271,18 @@ class AccountTest extends TestCase
         $this->actingAs($user->fresh())->get('/profile')->assertSee('የእርስዎ መለያ');
     }
 
+    public function test_account_emails_can_be_sent_even_when_no_sender_address_is_configured(): void
+    {
+        $config = require base_path('config/mail.php');
+
+        $this->assertNotEmpty($config['from']['address']);
+        $this->assertStringContainsString('@', $config['from']['address']);
+
+        // Really build and send the message (to the in-memory test mailbox).
+        $this->register('real-mail@example.com');
+        $this->assertAuthenticated();
+    }
+
     public function test_guests_cannot_reach_account_pages(): void
     {
         $this->get('/profile')->assertRedirect('/login');

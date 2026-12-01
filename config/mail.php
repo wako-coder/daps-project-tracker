@@ -114,7 +114,9 @@ return [
     */
 
     'from' => [
-        'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
+        // With MAIL_FROM_ADDRESS unset, fall back to no-reply@ the site's own host,
+        // so account emails (verification, password reset) can always be built.
+        'address' => env('MAIL_FROM_ADDRESS') ?: 'no-reply@'.(parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST) ?: 'localhost'),
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],
 
