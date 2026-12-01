@@ -6,6 +6,7 @@ use App\Models\Attachment;
 use App\Models\Comment;
 use App\Models\Invitation;
 use App\Models\Milestone;
+use App\Models\Label;
 use App\Models\Organization;
 use App\Models\Project;
 use App\Models\SavedFilter;
@@ -44,6 +45,8 @@ class TenantIsolationTest extends TestCase
 
     private SavedFilter $entotoSavedFilter;
 
+    private Label $entotoLabel;
+
     private Organization $other;
 
     private User $intruder;
@@ -71,6 +74,8 @@ class TenantIsolationTest extends TestCase
         ]);
         $this->entotoSavedFilter = $this->entoto->savedFilters()->forceCreate(['user_id' => $this->entotoAdmin->id, 'name' => 'Secret Entoto Filter', 'query' => ['project_id' => $this->entotoProject->id, 'status' => 'todo'], 'is_shared' => true]);
 
+        $this->entotoLabel = Label::factory()->for($this->entoto)->create(['name' => 'Secret Entoto Label']);
+
         $this->intruder = User::factory()->create();
         $this->other = $this->organizationWith($this->intruder);
     }
@@ -97,6 +102,7 @@ class TenantIsolationTest extends TestCase
             'comment' => $this->entotoComment->id,
             'attachment' => $this->entotoAttachment->id,
             'savedFilter' => $this->entotoSavedFilter->id,
+            'label' => $this->entotoLabel->id,
         ];
 
         return route($route->getName(), array_intersect_key($ids, array_flip($route->parameterNames())));

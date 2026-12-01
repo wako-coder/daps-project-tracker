@@ -1,21 +1,93 @@
 {{--
-    The task list on a project page. Data comes from App\Support\TaskList::forProject().
+    The task list on a project page. Data comes from App\Support\TaskList::forProject(),
+    which also documents the query-string keys the filter form uses.
     Expects: $organization, $project, $role, and the TaskList data.
 --}}
 <section class="card">
     <h2>{{ __('Tasks') }}</h2>
 
-    <nav class="filter" aria-label="{{ __('Filter tasks by priority') }}">
-        {{ __('Priority:') }}
-        <a href="{{ route('projects.show', [$organization, $project]) }}" @class(['current' => ! $priority]) @if (! $priority) aria-current="page" @endif>{{ __('All') }}</a>
-        @foreach ($priorities as $option)
-            <a href="{{ route('projects.show', [$organization, $project, 'priority' => $option->value]) }}"
-               @class(['current' => $priority === $option]) @if ($priority === $option) aria-current="page" @endif>{{ $option->label() }}</a>
-        @endforeach
-    </nav>
+    @include('tasks.partials.tabs')
 
-    @if ($tasks->isEmpty() && $priority)
-        <p class="empty">{{ __('No :priority priority tasks.', ['priority' => mb_strtolower($priority->label())]) }}</p>
+    @includeIf('search.partials.saved-filters')
+
+    <form method="GET" action="{{ route('projects.show', [$organization, $project]) }}" class="inline-form mb-4" aria-label="{{ __('Filter tasks') }}">
+        <label>
+            {{ __('Status') }}
+            <select name="status">
+                <option value="">{{ __('Any') }}</option>
+                @foreach ($statuses as $option)
+                    <option value="{{ $option->value }}" @selected($filters['status'] === $option)>{{ $option->label() }}</option>
+                @endforeach
+            </select>
+        </label>
+        <label>
+            {{ __('Priority') }}
+            <select name="priority">
+                <option value="">{{ __('Any') }}</option>
+                @foreach ($priorities as $option)
+                    <option value="{{ $option->value }}" @selected($filters['priority'] === $option)>{{ $option->label() }}</option>
+                @endforeach
+            </select>
+        </label>
+        <label>
+            {{ __('Assignee') }}
+            <select name="assignee">
+                <option value="">{{ __('Anyone') }}</option>
+                <option value="me" @selected($filters['assignee'] === 'me')>{{ __('Me') }}</option>
+                <option value="none" @selected($filters['assignee'] === 'none')>{{ __('Unassigned') }}</option>
+                @foreach ($members as $member)
+                    <option value="{{ $member->id }}" @selected($filters['assignee'] === (string) $member->id)>{{ $member->name }}</option>
+                @endforeach
+            </select>
+        </label>
+        @if ($labels->isNotEmpty())
+            <label>
+                {{ __('Label') }}
+                <select name="label">
+                    <option value="">{{ __('Any') }}</option>
+                    @foreach ($labels as $option)
+                        <option value="{{ $option->id }}" @selected($filters['label'] === $option->id)>{{ $option->name }}</option>
+                    @endforeach
+                </select>
+            </label>
+        @endif
+        @if ($milestones->isNotEmpty())
+            <label>
+                {{ __('Milestone') }}
+                <select name="milestone">
+                    <option value="">{{ __('Any') }}</option>
+                    @foreach ($milestones as $option)
+                        <option value="{{ $option->id }}" @selected($filters['milestone'] === $option->id)>{{ $option->name }}</option>
+                    @endforeach
+                </select>
+            </label>
+        @endif
+        <label>
+            {{ __('Due') }}
+            <select name="due">
+                <option value="">{{ __('Any time') }}</option>
+                <option value="overdue" @selected($filters['due'] === 'overdue')>{{ __('Overdue') }}</option>
+                <option value="today" @selected($filters['due'] === 'today')>{{ __('Today') }}</option>
+                <option value="week" @selected($filters['due'] === 'week')>{{ __('Next 7 days') }}</option>
+            </select>
+        </label>
+        <label>
+            {{ __('Sort by') }}
+            <select name="sort">
+                <option value="number" @selected($filters['sort'] === 'number')>{{ __('Number') }}</option>
+                <option value="due" @selected($filters['sort'] === 'due')>{{ __('Due date') }}</option>
+                <option value="priority" @selected($filters['sort'] === 'priority')>{{ __('Priority') }}</option>
+                <option value="status" @selected($filters['sort'] === 'status')>{{ __('Status') }}</option>
+            </select>
+        </label>
+        <button type="submit" class="button button-quiet">{{ __('Filter') }}</button>
+        @if ($filtered || $filters['sort'] !== 'number')
+            <a href="{{ route('projects.show', [$organization, $project]) }}">{{ __('Clear') }}</a>
+        @endif
+    </form>
+
+    @if ($tasks->isEmpty() && $filtered)
+        <p class="empty">{{ __('No tasks match these filters.') }}</p>
     @elseif ($tasks->isEmpty())
         <p class="empty">{{ __('No tasks yet. Add the first one below.') }}</p>
     @else
@@ -24,19 +96,36 @@
                 <thead>
                     <tr>
                         <th>{{ __('Task') }}</th>
+                        <th>{{ __('Assignee') }}</th>
+                        <th>{{ __('Due date') }}</th>
                         <th>{{ __('Status') }}</th>
                         <th>{{ __('Priority') }}</th>
                         <th class="num">{{ __('Estimated cost') }}</th>
-                        <th></th>
+                        <th><span class="sr-only">{{ __('Actions') }}</span></th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach ($tasks as $task)
                         <tr>
-                            <td>{{ $task->title }}</td>
+                            <td class="min-w-48">
+                                <span class="muted whitespace-nowrap text-sm">{{ $task->reference() }}</span>
+                                <a href="{{ route('tasks.show', [$organization, $project, $task]) }}">{{ $task->title }}</a>
+                                @if ($task->parent)
+                                    <span class="muted block text-sm">{{ __('Subtask of :task', ['task' => $task->parent->reference()]) }}</span>
+                                @endif
+                                @if ($task->labels->isNotEmpty())
+                                    <span class="mt-1 flex flex-wrap gap-1">
+                                        @foreach ($task->labels as $label)
+                                            @include('tasks.partials.label', ['label' => $label])
+                                        @endforeach
+                                    </span>
+                                @endif
+                            </td>
+                            <td>{{ $task->assignee?->name ?? '—' }}</td>
+                            <td>@include('tasks.partials.due', ['task' => $task])</td>
                             <td><span class="badge badge-{{ $task->status->value }}">{{ $task->status->label() }}</span></td>
                             <td><span class="badge priority-{{ $task->priority->value }}">{{ $task->priority->label() }}</span></td>
-                            <td class="num">{{ $money::format($task->estimated_cost_santim) }}</td>
+                            <td class="num">{{ \App\Support\Money::format($task->estimated_cost_santim) }}</td>
                             <td class="actions">
                                 @if ($role->canWrite())
                                 <a href="{{ route('tasks.edit', [$organization, $project, $task]) }}">{{ __('Edit') }}</a>
@@ -62,7 +151,7 @@
 
         <form method="POST" action="{{ route('tasks.store', [$organization, $project]) }}" class="inline-form">
             @csrf
-            @include('tasks.fields', ['task' => null])
+            @include('tasks.fields', ['task' => null, 'compact' => true])
             <button type="submit" class="button">{{ __('Add task') }}</button>
         </form>
     @endif

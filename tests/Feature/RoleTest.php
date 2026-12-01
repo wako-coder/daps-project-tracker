@@ -75,7 +75,7 @@ class RoleTest extends TestCase
         $this->assertSame(150050, $task->estimated_cost_santim);
 
         $this->put("{$base}/tasks/{$task->id}", ['title' => 'Pour foundation', 'estimated_cost' => '1600', 'status' => 'done', 'priority' => 'high'])
-            ->assertRedirect($base);
+            ->assertRedirect("{$base}/tasks/{$task->id}");
         $this->assertSame(160000, $task->fresh()->estimated_cost_santim);
 
         $this->delete("{$base}/tasks/{$task->id}")->assertRedirect($base);
