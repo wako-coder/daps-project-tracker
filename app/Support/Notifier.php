@@ -2,8 +2,11 @@
 
 namespace App\Support;
 
+use App\Enums\ExpenseStatus;
 use App\Models\Comment;
+use App\Models\Expense;
 use App\Models\Organization;
+use App\Models\Project;
 use App\Models\Task;
 use App\Models\User;
 use App\Notifications\ActivityEmail;
@@ -27,10 +30,10 @@ use Illuminate\Support\Str;
 class Notifier
 {
     /** Kinds of notification, as stored in notification_preferences.event. */
-    public const EVENTS = ['task_assigned', 'mentioned', 'task_commented', 'task_due', 'member_added'];
+    public const EVENTS = ['task_assigned', 'mentioned', 'task_commented', 'task_due', 'member_added', 'expense_submitted', 'expense_decided', 'budget_alert'];
 
     /** Kinds that are emailed as they happen. Every other kind waits for the daily digest. */
-    public const EMAILED_AT_ONCE = ['task_assigned', 'mentioned'];
+    public const EMAILED_AT_ONCE = ['task_assigned', 'mentioned', 'expense_decided', 'budget_alert'];
 
     private const TEXT_ASSIGNED = ':actor assigned :task to you';
 
@@ -43,6 +46,14 @@ class Notifier
     private const TEXT_OVERDUE = ':task is overdue';
 
     private const TEXT_MEMBER_ADDED = ':actor added you to :organization';
+
+    private const TEXT_EXPENSE_SUBMITTED = ':actor submitted an expense of :amount on :project';
+
+    private const TEXT_EXPENSE_APPROVED = ':actor approved your expense of :amount on :project';
+
+    private const TEXT_EXPENSE_REJECTED = ':actor rejected your expense of :amount on :project';
+
+    private const TEXT_BUDGET_ALERT = ':project has used :percent% of its budget';
 
     /** A task was given to someone (on creation or by changing the assignee). */
     public static function taskAssigned(Task $task, ?User $actor): void
@@ -102,6 +113,68 @@ class Notifier
      * At most once per task per day ($today is the organization's date).
      * Returns true when a reminder was sent.
      */
+    /** An expense is waiting for approval: tell everyone who can approve it. */
+    public static function expenseSubmitted(Expense $expense, ?User $actor): void
+    {
+        $organization = Organization::findOrFail($expense->organization_id);
+        $managers = $organization->users()->wherePivotIn('role', ['owner', 'admin'])->get();
+
+        foreach (self::recipients($organization, $managers, $actor) as $user) {
+            self::send($user, self::expenseData('expense_submitted', self::TEXT_EXPENSE_SUBMITTED, $expense, $organization, $actor));
+        }
+    }
+
+    /** An expense was approved or rejected: tell the person who submitted it. */
+    public static function expenseDecided(Expense $expense, ?User $actor): void
+    {
+        $organization = Organization::findOrFail($expense->organization_id);
+        $text = $expense->status === ExpenseStatus::Rejected ? self::TEXT_EXPENSE_REJECTED : self::TEXT_EXPENSE_APPROVED;
+
+        foreach (self::recipients($organization, [$expense->submitter], $actor) as $user) {
+            self::send($user, self::expenseData('expense_decided', $text, $expense, $organization, $actor));
+        }
+    }
+
+    /** A project has used $threshold percent of its budget: tell the owner, the admins and the project's manager. */
+    public static function budgetThreshold(Project $project, int $threshold, int $percent): void
+    {
+        $organization = Organization::findOrFail($project->organization_id);
+        $people = $organization->users()->wherePivotIn('role', ['owner', 'admin'])->get()->push($project->manager);
+
+        foreach (self::recipients($organization, $people, null) as $user) {
+            self::send($user, [
+                'event' => 'budget_alert',
+                'organization_id' => $organization->getKey(),
+                'organization' => $organization->name,
+                'text_key' => self::TEXT_BUDGET_ALERT,
+                'text_params' => ['project' => $project->name, 'percent' => $percent],
+                'url' => route('projects.show', [$organization, $project], false),
+                'actor' => null,
+                'project_id' => $project->getKey(),
+                'threshold' => $threshold,
+            ]);
+        }
+    }
+
+    /** @return array<string, mixed> */
+    private static function expenseData(string $event, string $textKey, Expense $expense, Organization $organization, ?User $actor): array
+    {
+        $project = $expense->project;
+
+        return [
+            'event' => $event,
+            'organization_id' => $organization->getKey(),
+            'organization' => $organization->name,
+            'text_key' => $textKey,
+            'text_params' => ['actor' => $actor?->name, 'amount' => Money::format($expense->amount_santim), 'project' => $project->name],
+            'url' => Route::has('expenses.show')
+                ? route('expenses.show', [$organization, $expense], false)
+                : route('projects.show', [$organization, $project], false),
+            'actor' => $actor?->name,
+            'expense_id' => $expense->getKey(),
+        ];
+    }
+
     public static function taskDue(Task $task, CarbonInterface $today): bool
     {
         if ($task->due_date === null || $task->assignee === null) {
@@ -153,6 +226,10 @@ class Notifier
             self::TEXT_DUE_TOMORROW => __(':task is due tomorrow', $params),
             self::TEXT_OVERDUE => __(':task is overdue', $params),
             self::TEXT_MEMBER_ADDED => __(':actor added you to :organization', $params),
+            self::TEXT_EXPENSE_SUBMITTED => __(':actor submitted an expense of :amount on :project', $params),
+            self::TEXT_EXPENSE_APPROVED => __(':actor approved your expense of :amount on :project', $params),
+            self::TEXT_EXPENSE_REJECTED => __(':actor rejected your expense of :amount on :project', $params),
+            self::TEXT_BUDGET_ALERT => __(':project has used :percent% of its budget', $params),
             default => __('You have a new notification'),
         };
     }
@@ -170,6 +247,9 @@ class Notifier
             'task_commented' => __('Someone comments on my task'),
             'task_due' => __('My task is due tomorrow or overdue'),
             'member_added' => __('I am added to an organization'),
+            'expense_submitted' => __('An expense is waiting for my approval'),
+            'expense_decided' => __('My expense is approved or rejected'),
+            'budget_alert' => __('A project reaches 80% or 100% of its budget'),
         ];
     }
 

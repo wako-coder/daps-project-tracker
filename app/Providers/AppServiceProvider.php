@@ -6,6 +6,7 @@ use App\Http\Middleware\EnsureEmailIsVerified;
 use App\Http\Middleware\EnsureOrganizationMember;
 use App\Http\Middleware\SetTenantContext;
 use App\Listeners\RecordLogin;
+use App\Models\Expense;
 use App\Models\Task;
 use App\Models\User;
 use App\Support\Tenant;
@@ -38,7 +39,7 @@ class AppServiceProvider extends ServiceProvider
         }
 
         // Short, stable names in polymorphic columns instead of PHP class names.
-        Relation::morphMap(['task' => Task::class, 'user' => User::class]);
+        Relation::morphMap(['task' => Task::class, 'user' => User::class, 'expense' => Expense::class]);
 
         // Each module keeps its own translations in lang/parts/{module}/{locale}.json.
         foreach (glob(lang_path('parts/*'), GLOB_ONLYDIR) ?: [] as $directory) {

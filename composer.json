@@ -7,11 +7,13 @@
     "license": "MIT",
     "require": {
         "php": "^8.2",
+        "barryvdh/laravel-dompdf": "^3.1",
         "laravel/fortify": "^1.25",
         "laravel/framework": "^12.0",
         "laravel/tinker": "^2.10.1",
         "league/flysystem-aws-s3-v3": "^3",
         "livewire/livewire": "^3.6",
+        "openspout/openspout": "^4.28",
         "sentry/sentry-laravel": "^4",
         "symfony/brevo-mailer": "^7.2",
         "symfony/http-client": "^7.2"

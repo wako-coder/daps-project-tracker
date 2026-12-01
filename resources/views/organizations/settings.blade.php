@@ -55,6 +55,14 @@
         </form>
     </section>
 
+    @if (Route::has('budget-categories.index'))
+        <section class="card">
+            <h2>{{ __('Budget categories') }}</h2>
+            <p class="muted">{{ __('The headings budgets and expenses are sorted under, such as Labour and Materials.') }}</p>
+            <a class="button button-quiet" href="{{ route('budget-categories.index', $organization) }}">{{ __('Manage budget categories') }}</a>
+        </section>
+    @endif
+
     @if (Route::has('labels.index'))
         <section class="card">
             <h2>{{ __('Labels') }}</h2>

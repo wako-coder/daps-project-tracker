@@ -53,9 +53,17 @@
 
     @includeIf('projects.partials.overview')
 
-    @if (Route::has('projects.files'))
-        <p><a href="{{ route('projects.files', [$organization, $project]) }}">{{ __('All files in this project') }}</a></p>
-    @endif
+    <p class="actions">
+        @if (Route::has('budget.show'))
+            <a href="{{ route('budget.show', [$organization, $project]) }}">{{ __('Budget by category') }}</a>
+        @endif
+        @if (Route::has('expenses.project'))
+            <a href="{{ route('expenses.project', [$organization, $project]) }}">{{ __('Expenses') }}</a>
+        @endif
+        @if (Route::has('projects.files'))
+            <a href="{{ route('projects.files', [$organization, $project]) }}">{{ __('All files in this project') }}</a>
+        @endif
+    </p>
 
     <section class="card">
         <h2>{{ __('Spent vs budget') }}</h2>
@@ -66,7 +74,7 @@
                 <dd>{{ $money::format($project->budget_santim) }}</dd>
             </div>
             <div>
-                <dt>{{ __('Spent') }} <small>{{ __('(done tasks)') }}</small></dt>
+                <dt>{{ __('Spent') }} <small>{{ __('(approved expenses)') }}</small></dt>
                 <dd>{{ $money::format($project->spent()) }}</dd>
             </div>
             <div>

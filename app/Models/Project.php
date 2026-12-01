@@ -2,10 +2,11 @@
 
 namespace App\Models;
 
+use App\Enums\ExpenseStatus;
 use App\Enums\ProjectStatus;
-use App\Enums\TaskStatus;
 use App\Models\Concerns\BelongsToOrganization;
 use App\Models\Concerns\RecordsAudit;
+use App\Support\Budget;
 use Database\Factories\ProjectFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -41,6 +42,17 @@ class Project extends Model
         static::creating(function (self $project) {
             $project->code = $project->code ? Str::upper($project->code) : self::freeCode($project);
         });
+
+        // The budget lines always add up to the total. A total given directly
+        // (the project form, a factory, the seeder) becomes revision 1 on
+        // creation, and afterwards a revision that adjusts the "Other" category.
+        static::created(fn (self $project) => Budget::setTotal($project, (int) $project->budget_santim, 'Initial budget', auth()->user()));
+
+        static::updated(function (self $project) {
+            if ($project->wasChanged('budget_santim') && ! Budget::isWriting()) {
+                Budget::setTotal($project, (int) $project->budget_santim, null, auth()->user());
+            }
+        });
     }
 
     /** A code made from the name's letters that no other project in the organization uses. */
@@ -66,6 +78,21 @@ class Project extends Model
         return $this->hasMany(Milestone::class)->orderBy('position')->orderBy('id');
     }
 
+    public function budgetLines(): HasMany
+    {
+        return $this->hasMany(BudgetLine::class);
+    }
+
+    public function revisions(): HasMany
+    {
+        return $this->hasMany(BudgetRevision::class)->orderByDesc('version');
+    }
+
+    public function expenses(): HasMany
+    {
+        return $this->hasMany(Expense::class);
+    }
+
     public function isArchived(): bool
     {
         return $this->status === ProjectStatus::Archived;
@@ -87,15 +114,22 @@ class Project extends Model
     }
 
     /**
-     * Adds two totals, computed in SQL:
-     *  - spent_santim:     estimated cost of tasks that are done
-     *  - committed_santim: estimated cost of every task
+     * Adds the money totals, computed in SQL:
+     *  - spent_santim:     approved and paid expenses (money really spent)
+     *  - pending_santim:   expenses waiting for approval
+     *  - committed_santim: estimated cost of every task (the plan)
      */
     public function scopeWithCostTotals(Builder $query): void
     {
         $query
-            ->withSum(['tasks as spent_santim' => fn (Builder $tasks) => $tasks->where('status', TaskStatus::Done->value)], 'estimated_cost_santim')
+            ->withSum(['expenses as spent_santim' => fn (Builder $expenses) => $expenses->whereIn('status', ExpenseStatus::spentValues())], 'amount_santim')
+            ->withSum(['expenses as pending_santim' => fn (Builder $expenses) => $expenses->where('status', ExpenseStatus::Submitted->value)], 'amount_santim')
             ->withSum('tasks as committed_santim', 'estimated_cost_santim');
+    }
+
+    public function pending(): int
+    {
+        return (int) $this->pending_santim;
     }
 
     public function spent(): int

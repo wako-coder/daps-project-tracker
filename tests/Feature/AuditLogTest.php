@@ -58,7 +58,7 @@ class AuditLogTest extends TestCase
         $this->delete($this->url("/members/{$colleague->id}"));
 
         $this->assertSame([
-            'member.added', 'member.role_changed', 'project.created', 'project.updated',
+            'member.added', 'member.role_changed', 'project.created', 'project.updated', 'budget.revised',
             'task.created', 'task.updated', 'task.deleted', 'member.removed',
         ], $this->actions());
 

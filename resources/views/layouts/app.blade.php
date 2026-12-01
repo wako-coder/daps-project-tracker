@@ -32,11 +32,20 @@
                     @if ($navOrganization)
                         <p class="mb-0 mt-4 px-2 text-xs font-semibold uppercase tracking-wide text-muted">{{ $navOrganization->name }}</p>
                         <x-nav-link :href="route('organizations.show', $navOrganization)" :active="request()->routeIs('organizations.show')">{{ __('Overview') }}</x-nav-link>
+                        @if (Route::has('dashboard.show'))
+                            <x-nav-link :href="route('dashboard.show', $navOrganization)" :active="request()->routeIs('dashboard.*')">{{ __('Dashboard') }}</x-nav-link>
+                        @endif
                         @if (Route::has('projects.index'))
                             <x-nav-link :href="route('projects.index', $navOrganization)" :active="request()->routeIs('projects.*', 'tasks.*') && ! request()->routeIs('tasks.mine')">{{ __('Projects') }}</x-nav-link>
                         @endif
                         @if (Route::has('tasks.mine'))
                             <x-nav-link :href="route('tasks.mine', $navOrganization)" :active="request()->routeIs('tasks.mine')">{{ __('My tasks') }}</x-nav-link>
+                        @endif
+                        @if (Route::has('expenses.index'))
+                            <x-nav-link :href="route('expenses.index', $navOrganization)" :active="request()->routeIs('expenses.*')">{{ __('Expenses') }}</x-nav-link>
+                        @endif
+                        @if (Route::has('reports.index'))
+                            <x-nav-link :href="route('reports.index', $navOrganization)" :active="request()->routeIs('reports.*')">{{ __('Reports') }}</x-nav-link>
                         @endif
                         @if (($role ?? null)?->canManage())
                             <x-nav-link :href="route('organizations.settings', $navOrganization)" :active="request()->routeIs('organizations.settings')">{{ __('Settings') }}</x-nav-link>

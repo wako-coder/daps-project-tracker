@@ -102,7 +102,7 @@ class TaskPriorityTest extends TestCase
 
         Task::factory()->for($project)->create(['title' => 'Urgent wiring', 'priority' => TaskPriority::High, 'status' => TaskStatus::Done, 'estimated_cost_santim' => 1_000_00]);
         Task::factory()->for($project)->create(['title' => 'Order paint', 'priority' => TaskPriority::Medium, 'status' => TaskStatus::Done, 'estimated_cost_santim' => 2_000_00]);
-        Task::factory()->for($project)->create(['title' => 'Tidy storeroom', 'priority' => TaskPriority::Low]);
+        Task::factory()->for($project)->create(['title' => 'Tidy storeroom', 'priority' => TaskPriority::Low, 'estimated_cost_santim' => 0]);
 
         $url = "/orgs/{$organization->id}/projects/{$project->id}";
         $this->actingAs($admin);
@@ -112,6 +112,7 @@ class TaskPriorityTest extends TestCase
             ->assertSee('Urgent wiring')
             ->assertDontSee('Order paint')
             ->assertDontSee('Tidy storeroom')
+            // Planned cost covers all three tasks, not only the one listed.
             ->assertSee('ETB 3,000.00');
 
         $this->get("{$url}?priority=low")

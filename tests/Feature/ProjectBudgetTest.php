@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\TaskStatus;
+use App\Models\Expense;
 use App\Models\Project;
 use App\Models\Task;
 use App\Models\User;
@@ -13,7 +14,7 @@ class ProjectBudgetTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_spent_counts_done_tasks_and_planned_counts_every_task(): void
+    public function test_spent_counts_approved_expenses_and_planned_counts_every_task(): void
     {
         $admin = User::factory()->create();
         $organization = $this->organizationWith($admin);
@@ -23,7 +24,13 @@ class ProjectBudgetTest extends TestCase
         Task::factory()->for($project)->create(['estimated_cost_santim' => 100_000_50, 'status' => TaskStatus::InProgress]);
         Task::factory()->for($project)->create(['estimated_cost_santim' => 50_000_00, 'status' => TaskStatus::Todo]);
 
-        // Another project's tasks must not be counted.
+        // Spent is money really paid out: approved expenses, whatever the tasks' status.
+        Expense::factory()->for($project)->approved()->create(['amount_santim' => 250_000_00]);
+        Expense::factory()->for($project)->submitted()->create(['amount_santim' => 70_000_00]);
+        Expense::factory()->for($project)->create(['amount_santim' => 30_000_00]);
+
+        // Another project's tasks and expenses must not be counted.
+        Expense::factory()->for(Project::factory()->for($organization))->approved()->create(['amount_santim' => 555_00]);
         Task::factory()->for(Project::factory()->for($organization))->create(['estimated_cost_santim' => 999_00, 'status' => TaskStatus::Done]);
 
         $loaded = $organization->projects()->withCostTotals()->findOrFail($project->id);

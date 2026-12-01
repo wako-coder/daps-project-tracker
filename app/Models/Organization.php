@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Role;
+use App\Support\Tenant;
 use Database\Factories\OrganizationFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -21,6 +22,9 @@ class Organization extends Model
     protected static function booted(): void
     {
         // A stable, readable handle for the organization; unique by construction.
+        // Every organization starts with the standard budget categories.
+        static::created(fn (self $organization) => Tenant::run($organization, fn () => BudgetCategory::createDefaultsFor($organization)));
+
         static::creating(function (self $organization) {
             $organization->slug ??= (Str::slug($organization->name) ?: 'org').'-'.Str::lower(Str::random(6));
         });
@@ -40,6 +44,21 @@ class Organization extends Model
     public function invitations(): HasMany
     {
         return $this->hasMany(Invitation::class);
+    }
+
+    public function budgetCategories(): HasMany
+    {
+        return $this->hasMany(BudgetCategory::class)->orderBy('position')->orderBy('id');
+    }
+
+    public function expenses(): HasMany
+    {
+        return $this->hasMany(Expense::class);
+    }
+
+    public function reportExports(): HasMany
+    {
+        return $this->hasMany(ReportExport::class);
     }
 
     public function labels(): HasMany
