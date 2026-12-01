@@ -8,6 +8,7 @@ use App\Models\Invitation;
 use App\Models\Milestone;
 use App\Models\Organization;
 use App\Models\Project;
+use App\Models\SavedFilter;
 use App\Models\Task;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -41,6 +42,8 @@ class TenantIsolationTest extends TestCase
 
     private Attachment $entotoAttachment;
 
+    private SavedFilter $entotoSavedFilter;
+
     private Organization $other;
 
     private User $intruder;
@@ -66,6 +69,7 @@ class TenantIsolationTest extends TestCase
             'organization_id' => $this->entoto->id, 'project_id' => $this->entotoProject->id, 'disk' => 'local',
             'path' => 'org-0/secret.pdf', 'original_name' => 'Secret Entoto File.pdf', 'mime' => 'application/pdf', 'size_bytes' => 1,
         ]);
+        $this->entotoSavedFilter = $this->entoto->savedFilters()->forceCreate(['user_id' => $this->entotoAdmin->id, 'name' => 'Secret Entoto Filter', 'query' => ['project_id' => $this->entotoProject->id, 'status' => 'todo'], 'is_shared' => true]);
 
         $this->intruder = User::factory()->create();
         $this->other = $this->organizationWith($this->intruder);
@@ -92,6 +96,7 @@ class TenantIsolationTest extends TestCase
             'milestone' => $this->entotoMilestone->id,
             'comment' => $this->entotoComment->id,
             'attachment' => $this->entotoAttachment->id,
+            'savedFilter' => $this->entotoSavedFilter->id,
         ];
 
         return route($route->getName(), array_intersect_key($ids, array_flip($route->parameterNames())));
