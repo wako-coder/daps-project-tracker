@@ -143,6 +143,8 @@
         @endif
     </section>
 
+    @includeIf('notifications.partials.preferences')
+
     @if ($sessions !== [])
         <section class="card">
             <h2>{{ __('Where you are signed in') }}</h2>

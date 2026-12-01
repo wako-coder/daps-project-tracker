@@ -1,8 +1,12 @@
 {
     "Active": "በሥራ ላይ",
+    "All files in this project": "በዚህ ፕሮጀክት ውስጥ ያሉ ፋይሎች ሁሉ",
     "Archived": "በማህደር የተቀመጠ",
+    "Comment": "አስተያየት",
     "Completed": "የተጠናቀቀ",
+    "File": "ፋይል",
     "My tasks": "የእኔ ተግባራት",
     "On hold": "የቆመ",
-    "Planning": "በዕቅድ ላይ"
+    "Planning": "በዕቅድ ላይ",
+    "Saved filter": "የተቀመጠ ማጣሪያ"
 }

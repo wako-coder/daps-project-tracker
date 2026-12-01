@@ -53,6 +53,10 @@
 
     @includeIf('projects.partials.overview')
 
+    @if (Route::has('projects.files'))
+        <p><a href="{{ route('projects.files', [$organization, $project]) }}">{{ __('All files in this project') }}</a></p>
+    @endif
+
     <section class="card">
         <h2>{{ __('Spent vs budget') }}</h2>
 

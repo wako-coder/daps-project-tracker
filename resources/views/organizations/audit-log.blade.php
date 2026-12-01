@@ -29,8 +29,8 @@
                 {{ __('What') }}
                 <select name="action">
                     <option value="">{{ __('Everything') }}</option>
-                    @foreach ($groups as $group)
-                        <option value="{{ $group }}." @selected(($filters['action'] ?? '') === $group.'.')>{{ __(ucfirst($group)) }}</option>
+                    @foreach ($groups as $group => $name)
+                        <option value="{{ $group }}." @selected(($filters['action'] ?? '') === $group.'.')>{{ $name }}</option>
                     @endforeach
                 </select>
             </label>

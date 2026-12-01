@@ -12,6 +12,7 @@
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-surface focus:px-3 focus:py-2">{{ __('Skip to content') }}</a>
 
     @auth
+        @php($navOrganization = request()->route('organization') instanceof \App\Models\Organization ? request()->route('organization') : null)
         <div class="md:flex md:min-h-screen" x-data="{ open: false }">
             {{-- Phone: a top bar with a menu button. The sidebar below is the same element on every screen size. --}}
             <header class="flex items-center justify-between border-b border-line bg-surface px-4 py-3 md:hidden">
@@ -28,20 +29,20 @@
                 <nav class="flex flex-col gap-1 px-3 py-2" aria-label="{{ __('Main') }}">
                     <x-nav-link :href="route('organizations.index')" :active="request()->routeIs('organizations.index')">{{ __('Organizations') }}</x-nav-link>
 
-                    @isset($organization)
-                        <p class="mb-0 mt-4 px-2 text-xs font-semibold uppercase tracking-wide text-muted">{{ $organization->name }}</p>
-                        <x-nav-link :href="route('organizations.show', $organization)" :active="request()->routeIs('organizations.show')">{{ __('Overview') }}</x-nav-link>
+                    @if ($navOrganization)
+                        <p class="mb-0 mt-4 px-2 text-xs font-semibold uppercase tracking-wide text-muted">{{ $navOrganization->name }}</p>
+                        <x-nav-link :href="route('organizations.show', $navOrganization)" :active="request()->routeIs('organizations.show')">{{ __('Overview') }}</x-nav-link>
                         @if (Route::has('projects.index'))
-                            <x-nav-link :href="route('projects.index', $organization)" :active="request()->routeIs('projects.*', 'tasks.*') && ! request()->routeIs('tasks.mine')">{{ __('Projects') }}</x-nav-link>
+                            <x-nav-link :href="route('projects.index', $navOrganization)" :active="request()->routeIs('projects.*', 'tasks.*') && ! request()->routeIs('tasks.mine')">{{ __('Projects') }}</x-nav-link>
                         @endif
                         @if (Route::has('tasks.mine'))
-                            <x-nav-link :href="route('tasks.mine', $organization)" :active="request()->routeIs('tasks.mine')">{{ __('My tasks') }}</x-nav-link>
+                            <x-nav-link :href="route('tasks.mine', $navOrganization)" :active="request()->routeIs('tasks.mine')">{{ __('My tasks') }}</x-nav-link>
                         @endif
                         @if (($role ?? null)?->canManage())
-                            <x-nav-link :href="route('organizations.settings', $organization)" :active="request()->routeIs('organizations.settings')">{{ __('Settings') }}</x-nav-link>
-                            <x-nav-link :href="route('organizations.audit-log', $organization)" :active="request()->routeIs('organizations.audit-log')">{{ __('Audit log') }}</x-nav-link>
+                            <x-nav-link :href="route('organizations.settings', $navOrganization)" :active="request()->routeIs('organizations.settings')">{{ __('Settings') }}</x-nav-link>
+                            <x-nav-link :href="route('organizations.audit-log', $navOrganization)" :active="request()->routeIs('organizations.audit-log')">{{ __('Audit log') }}</x-nav-link>
                         @endif
-                    @endisset
+                    @endif
                 </nav>
 
                 <div class="mt-auto flex flex-col gap-3 border-t border-line px-5 py-4 text-sm">
@@ -57,7 +58,7 @@
             <main id="main" class="min-w-0 flex-1 px-4 pb-12 pt-6 md:px-8">
                 <div class="mx-auto max-w-5xl">
                     {{-- Search (inside an organization) and the notification bell, when those modules are installed. --}}
-                    <div class="mb-4 flex items-center justify-end gap-3 empty:hidden">@isset($organization)@includeIf('search.partials.box')@endisset @includeIf('notifications.partials.bell')</div>
+                    <div class="mb-4 flex items-center justify-end gap-3 empty:hidden">@if ($navOrganization)@includeIf('search.partials.box', ['organization' => $navOrganization])@endif @includeIf('notifications.partials.bell')</div>
                     @include('partials.flash')
                     @yield('content')
                 </div>

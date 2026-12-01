@@ -37,7 +37,11 @@ class AuditLogController extends Controller
             'organization' => $organization,
             'events' => $query->paginate(25)->withQueryString(),
             'members' => $organization->users()->orderBy('name')->get(),
-            'groups' => ['organization', 'member', 'invitation', 'project', 'task'],
+            'groups' => [
+                'organization' => __('Organization'), 'member' => __('Member'), 'invitation' => __('Invitation'),
+                'project' => __('Project'), 'milestone' => __('Milestone'), 'task' => __('Task'),
+                'comment' => __('Comment'), 'attachment' => __('File'), 'saved_filter' => __('Saved filter'),
+            ],
             'filters' => $filters,
         ]);
     }
