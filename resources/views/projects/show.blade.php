@@ -109,6 +109,8 @@
                     </tbody>
                 </table>
             </div>
+
+            <div class="mt-4">{{ $tasks->links('partials.pagination') }}</div>
         @endif
 
         @if ($role->canWrite())

@@ -29,7 +29,7 @@ Route::middleware('auth')->group(function () {
 
     // Lists only the signed-in user's organizations (queried through their memberships).
     Route::get('/orgs', [OrganizationController::class, 'index'])->middleware('verified')->name('organizations.index');
-    Route::post('/orgs', [OrganizationController::class, 'store'])->middleware('verified')->name('organizations.store');
+    Route::post('/orgs', [OrganizationController::class, 'store'])->middleware(['verified', 'throttle:writes'])->name('organizations.store');
 
     // Opening an emailed invitation. Not under /orgs/{organization}: the
     // invited person is not a member yet. Access comes from the secret token
@@ -50,7 +50,7 @@ Route::middleware('auth')->group(function () {
      * /orgs/{organization} without the `member` middleware.
      */
     Route::prefix('/orgs/{organization}')
-        ->middleware(['verified', 'member'])
+        ->middleware(['verified', 'member', 'throttle:writes'])
         ->scopeBindings()
         ->group(function () {
             // Everyone in the organization, viewers included: read.
@@ -77,7 +77,7 @@ Route::middleware('auth')->group(function () {
                 Route::put('/settings', [OrganizationSettingsController::class, 'update'])->name('organizations.settings.update');
                 Route::get('/settings/audit-log', AuditLogController::class)->name('organizations.audit-log');
 
-                Route::post('/members', [MemberController::class, 'store'])->name('members.store');
+                Route::post('/members', [MemberController::class, 'store'])->middleware('throttle:invitations')->name('members.store');
                 Route::put('/members/{user}', [MemberController::class, 'update'])->name('members.update');
                 Route::delete('/members/{user}', [MemberController::class, 'destroy'])->name('members.destroy');
                 Route::delete('/invitations/{invitation}', [InvitationController::class, 'destroy'])->name('invitations.destroy');

@@ -30,7 +30,7 @@ class ProjectController extends Controller
             'tasks' => $project->tasks()
                 ->when($priority, fn ($query) => $query->where('priority', $priority))
                 ->orderBy('id')
-                ->get(),
+                ->paginate(25)->withQueryString(),
             'statuses' => TaskStatus::cases(),
             'priorities' => TaskPriority::cases(),
             'priority' => $priority,

@@ -46,6 +46,8 @@
                     </tbody>
                 </table>
             </div>
+
+            <div class="mt-4">{{ $projects->links('partials.pagination') }}</div>
         @endif
     </section>
 
@@ -101,6 +103,8 @@
                 </tbody>
             </table>
         </div>
+
+        <div class="mt-4">{{ $members->links('partials.pagination') }}</div>
 
         @if ($isAdmin)
             @if ($invitations->isNotEmpty())

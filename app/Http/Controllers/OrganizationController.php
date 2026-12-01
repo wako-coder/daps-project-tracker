@@ -24,7 +24,7 @@ class OrganizationController extends Controller
             ->organizations()
             ->withCount(['projects', 'users'])
             ->orderBy('name')
-            ->get());
+            ->paginate(24));
 
         return view('organizations.index', ['organizations' => $organizations]);
     }
@@ -55,8 +55,8 @@ class OrganizationController extends Controller
     {
         return view('organizations.show', [
             'organization' => $organization,
-            'projects' => $organization->projects()->withCostTotals()->withCount('tasks')->orderBy('name')->get(),
-            'members' => $organization->users()->orderBy('name')->get(),
+            'projects' => $organization->projects()->withCostTotals()->withCount('tasks')->orderBy('name')->paginate(25, pageName: 'projects_page')->withQueryString(),
+            'members' => $organization->users()->orderBy('name')->paginate(25, pageName: 'members_page')->withQueryString(),
             'invitations' => $organization->invitations()->where('expires_at', '>', now())->orderBy('email')->get(),
             'invitationsEnabled' => InvitationMailer::enabled(),
             'roles' => Role::assignable(),

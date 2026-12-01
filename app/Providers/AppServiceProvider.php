@@ -5,9 +5,12 @@ namespace App\Providers;
 use App\Listeners\RecordLogin;
 use App\Support\Tenant;
 use Illuminate\Auth\Events\Login;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Events\CommandStarting;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Symfony\Component\Mailer\Bridge\Brevo\Transport\BrevoTransportFactory;
@@ -28,6 +31,14 @@ class AppServiceProvider extends ServiceProvider
         }
 
         Event::listen(Login::class, RecordLogin::class);
+
+        // Per signed-in user. Reads are not limited; anything that changes data is.
+        RateLimiter::for('writes', fn (Request $request) => $request->isMethodSafe()
+            ? Limit::none()
+            : Limit::perMinute(60)->by('writes:'.($request->user()?->getKey() ?? $request->ip())));
+
+        // Adding people sends email, so it gets a tighter limit of its own.
+        RateLimiter::for('invitations', fn (Request $request) => Limit::perMinute(5)->by('invitations:'.($request->user()?->getKey() ?? $request->ip())));
 
         Mail::extend('brevo', fn () => (new BrevoTransportFactory)->create(
             new Dsn('brevo+api', 'default', (string) config('services.brevo.key')),

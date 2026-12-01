@@ -22,6 +22,8 @@
                 </li>
             @endforeach
         </ul>
+
+        <div class="mb-5">{{ $organizations->links('partials.pagination') }}</div>
     @endif
 
     <section class="card">
