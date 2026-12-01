@@ -10,6 +10,10 @@ use Database\Factories\TaskFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Support\Facades\DB;
 
 class Task extends Model
 {
@@ -19,7 +23,7 @@ class Task extends Model
     // project_id and organization_id are deliberately not fillable: a task's
     // project is set only by creating it through $project->tasks(), and its
     // organization is copied from that project.
-    protected $fillable = ['title', 'estimated_cost_santim', 'status', 'priority'];
+    protected $fillable = ['title', 'estimated_cost_santim', 'status', 'priority', 'description', 'assignee_id', 'start_date', 'due_date', 'milestone_id', 'position'];
 
     protected $attributes = ['status' => 'todo', 'priority' => 'medium'];
 
@@ -29,7 +33,84 @@ class Task extends Model
             'estimated_cost_santim' => 'integer',
             'status' => TaskStatus::class,
             'priority' => TaskPriority::class,
+            'start_date' => 'date',
+            'due_date' => 'date',
+            'completed_at' => 'datetime',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (self $task) {
+            $task->created_by ??= auth()->id();
+
+            // One level of subtasks only.
+            if ($task->parent_id !== null && self::whereKey($task->parent_id)->whereNotNull('parent_id')->exists()) {
+                throw new \LogicException('A subtask cannot have subtasks of its own.');
+            }
+
+            // Take the project's next number. The UPDATE locks the project row,
+            // so two tasks created at the same moment never get the same number.
+            $task->number = DB::scalar('UPDATE projects SET next_task_number = next_task_number + 1 WHERE id = ? RETURNING next_task_number - 1', [$task->project_id]);
+            $task->position = $task->position ?: $task->number;
+        });
+
+        static::saving(function (self $task) {
+            if ($task->isDirty('status')) {
+                $task->completed_at = $task->status === TaskStatus::Done ? now() : null;
+            }
+        });
+    }
+
+    /** The task's reference as people say it, e.g. "BOR-12". */
+    public function reference(): string
+    {
+        return $this->project->code.'-'.$this->number;
+    }
+
+    public function isOverdue(): bool
+    {
+        return $this->due_date !== null && $this->status !== TaskStatus::Done && $this->due_date->isBefore(today());
+    }
+
+    public function assignee(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assignee_id');
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function milestone(): BelongsTo
+    {
+        return $this->belongsTo(Milestone::class);
+    }
+
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'parent_id');
+    }
+
+    public function subtasks(): HasMany
+    {
+        return $this->hasMany(self::class, 'parent_id')->orderBy('number');
+    }
+
+    public function labels(): BelongsToMany
+    {
+        return $this->belongsToMany(Label::class)->withPivotValue('organization_id', $this->organization_id)->orderBy('name');
+    }
+
+    public function comments(): HasMany
+    {
+        return $this->hasMany(Comment::class)->oldest();
+    }
+
+    public function attachments(): MorphMany
+    {
+        return $this->morphMany(Attachment::class, 'attachable')->latest();
     }
 
     public function project(): BelongsTo

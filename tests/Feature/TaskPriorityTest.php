@@ -36,10 +36,11 @@ class TaskPriorityTest extends TestCase
         $migration->down();
         $this->assertFalse(Schema::hasColumn('tasks', 'priority'));
 
-        foreach (['Survey', 'Wiring', 'Painting'] as $title) {
+        foreach (['Survey', 'Wiring', 'Painting'] as $number => $title) {
             DB::table('tasks')->insert([
                 'organization_id' => $project->organization_id,
                 'project_id' => $project->id,
+                'number' => $number + 1,
                 'title' => $title,
                 'estimated_cost_santim' => 1_000_00,
                 'status' => 'todo',

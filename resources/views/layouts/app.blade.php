@@ -31,6 +31,12 @@
                     @isset($organization)
                         <p class="mb-0 mt-4 px-2 text-xs font-semibold uppercase tracking-wide text-muted">{{ $organization->name }}</p>
                         <x-nav-link :href="route('organizations.show', $organization)" :active="request()->routeIs('organizations.show')">{{ __('Overview') }}</x-nav-link>
+                        @if (Route::has('projects.index'))
+                            <x-nav-link :href="route('projects.index', $organization)" :active="request()->routeIs('projects.*', 'tasks.*') && ! request()->routeIs('tasks.mine')">{{ __('Projects') }}</x-nav-link>
+                        @endif
+                        @if (Route::has('tasks.mine'))
+                            <x-nav-link :href="route('tasks.mine', $organization)" :active="request()->routeIs('tasks.mine')">{{ __('My tasks') }}</x-nav-link>
+                        @endif
                         @if (($role ?? null)?->canManage())
                             <x-nav-link :href="route('organizations.settings', $organization)" :active="request()->routeIs('organizations.settings')">{{ __('Settings') }}</x-nav-link>
                             <x-nav-link :href="route('organizations.audit-log', $organization)" :active="request()->routeIs('organizations.audit-log')">{{ __('Audit log') }}</x-nav-link>
@@ -50,6 +56,8 @@
 
             <main id="main" class="min-w-0 flex-1 px-4 pb-12 pt-6 md:px-8">
                 <div class="mx-auto max-w-5xl">
+                    {{-- Search (inside an organization) and the notification bell, when those modules are installed. --}}
+                    <div class="mb-4 flex items-center justify-end gap-3 empty:hidden">@isset($organization)@includeIf('search.partials.box')@endisset @includeIf('notifications.partials.bell')</div>
                     @include('partials.flash')
                     @yield('content')
                 </div>

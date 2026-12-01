@@ -43,6 +43,11 @@ class LocalizationTest extends TestCase
 
             $translations = json_decode(File::get(lang_path("{$locale}.json")), true, flags: JSON_THROW_ON_ERROR);
 
+            // Each module's own file: lang/parts/{module}/{locale}.json.
+            foreach (File::glob(lang_path("parts/*/{$locale}.json")) as $part) {
+                $translations += json_decode(File::get($part), true, flags: JSON_THROW_ON_ERROR);
+            }
+
             $this->assertSame([], array_values(array_diff($texts, array_keys($translations))), "Missing from lang/{$locale}.json");
 
             foreach ($translations as $text => $translation) {

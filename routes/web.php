@@ -24,6 +24,11 @@ Route::post('/locale', LocaleController::class)->name('locale.update');
 // routes are registered by Fortify (app/Providers/FortifyServiceProvider.php).
 
 Route::middleware('auth')->group(function () {
+    // Routes for the signed-in user that are not inside one organization.
+    foreach (glob(base_path('routes/account/*.php')) ?: [] as $routes) {
+        require $routes;
+    }
+
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
     Route::delete('/profile/sessions', [ProfileController::class, 'logoutOtherSessions'])->name('profile.sessions.destroy');
 
@@ -53,6 +58,14 @@ Route::middleware('auth')->group(function () {
         ->middleware(['verified', 'member', 'throttle:writes'])
         ->scopeBindings()
         ->group(function () {
+            // Each module adds its own routes here, inside the tenant group. A
+            // file wraps what it needs in can:write,organization or
+            // can:manage,organization itself; anything outside those is readable
+            // by every member, viewers included.
+            foreach (glob(base_path('routes/tenant/*.php')) ?: [] as $routes) {
+                require $routes;
+            }
+
             // Everyone in the organization, viewers included: read.
             Route::get('/', [OrganizationController::class, 'show'])->name('organizations.show');
             Route::get('/projects/{project}', [ProjectController::class, 'show'])->name('projects.show');

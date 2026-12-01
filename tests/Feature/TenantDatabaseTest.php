@@ -169,6 +169,7 @@ class TenantDatabaseTest extends TestCase
         $this->assertRefused(fn () => DB::table('tasks')->insert([
             'organization_id' => $this->other->id,
             'project_id' => $project->id,
+            'number' => 999,
             'title' => 'Mismatched',
             'estimated_cost_santim' => 0,
         ]));

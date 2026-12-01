@@ -48,7 +48,7 @@ final class Audit
     {
         $changes = [];
 
-        foreach (array_diff_key($model->getDirty(), array_flip(['updated_at', ...self::SECRET])) as $field => $new) {
+        foreach (array_diff_key($model->getDirty(), array_flip(['updated_at', 'completed_at', 'position', ...self::SECRET])) as $field => $new) {
             $changes[$field] = [$model->getRawOriginal($field), $new];
         }
 

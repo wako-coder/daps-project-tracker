@@ -3,10 +3,13 @@
 namespace App\Providers;
 
 use App\Listeners\RecordLogin;
+use App\Models\Task;
+use App\Models\User;
 use App\Support\Tenant;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Events\CommandStarting;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
@@ -28,6 +31,14 @@ class AppServiceProvider extends ServiceProvider
         // Ids in URLs must look like ids, so junk never reaches a bigint query.
         foreach (['organization', 'project', 'task', 'user', 'invitation'] as $parameter) {
             Route::pattern($parameter, '[0-9]{1,18}');
+        }
+
+        // Short, stable names in polymorphic columns instead of PHP class names.
+        Relation::morphMap(['task' => Task::class, 'user' => User::class]);
+
+        // Each module keeps its own translations in lang/parts/{module}/{locale}.json.
+        foreach (glob(lang_path('parts/*'), GLOB_ONLYDIR) ?: [] as $directory) {
+            $this->loadJsonTranslationsFrom($directory);
         }
 
         Event::listen(Login::class, RecordLogin::class);
