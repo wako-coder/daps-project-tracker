@@ -2,11 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\TaskPriority;
-use App\Enums\TaskStatus;
 use App\Http\Requests\ProjectRequest;
 use App\Models\Organization;
 use App\Models\Project;
+use App\Support\TaskList;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -19,21 +18,11 @@ class ProjectController extends Controller
 {
     public function show(Request $request, Organization $organization, Project $project): View
     {
-        // An unknown ?priority= value shows every task rather than an error.
-        $priority = TaskPriority::tryFrom((string) $request->query('priority'));
-
         return view('projects.show', [
             'organization' => $organization,
-            // The budget figures always cover the whole project; the filter
-            // only narrows the task list.
+            // The budget figures always cover the whole project; filters only narrow the task list.
             'project' => $organization->projects()->withCostTotals()->findOrFail($project->getKey()),
-            'tasks' => $project->tasks()
-                ->when($priority, fn ($query) => $query->where('priority', $priority))
-                ->orderBy('id')
-                ->paginate(25)->withQueryString(),
-            'statuses' => TaskStatus::cases(),
-            'priorities' => TaskPriority::cases(),
-            'priority' => $priority,
+            ...TaskList::forProject($request, $project),
         ]);
     }
 
