@@ -7,6 +7,7 @@
         <a href="{{ route('organizations.index') }}">{{ __('Organizations') }}</a> /
         <a href="{{ route('organizations.show', $organization) }}">{{ $organization->name }}</a> /
         <a href="{{ route('projects.show', [$organization, $project]) }}">{{ $project->name }}</a> /
+        <a href="{{ route('tasks.show', [$organization, $project, $task]) }}">{{ $task->reference() }}</a> /
         {{ __('Edit task') }}
     </p>
 
@@ -21,7 +22,7 @@
 
             <div class="actions">
                 <button type="submit" class="button">{{ __('Save changes') }}</button>
-                <a href="{{ route('projects.show', [$organization, $project]) }}">{{ __('Cancel') }}</a>
+                <a href="{{ route('tasks.show', [$organization, $project, $task]) }}">{{ __('Cancel') }}</a>
             </div>
         </form>
     </section>

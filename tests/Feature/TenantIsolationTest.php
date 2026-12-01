@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Invitation;
+use App\Models\Label;
 use App\Models\Organization;
 use App\Models\Project;
 use App\Models\Task;
@@ -32,6 +33,8 @@ class TenantIsolationTest extends TestCase
 
     private Invitation $entotoInvitation;
 
+    private Label $entotoLabel;
+
     private Organization $other;
 
     private User $intruder;
@@ -50,6 +53,8 @@ class TenantIsolationTest extends TestCase
             'token_hash' => Invitation::hashToken('entoto-token'),
             'expires_at' => now()->addDays(7),
         ]);
+
+        $this->entotoLabel = Label::factory()->for($this->entoto)->create(['name' => 'Secret Entoto Label']);
 
         $this->intruder = User::factory()->create();
         $this->other = $this->organizationWith($this->intruder);
@@ -73,6 +78,7 @@ class TenantIsolationTest extends TestCase
             'task' => $this->entotoTask->id,
             'user' => $this->entotoAdmin->id,
             'invitation' => $this->entotoInvitation->id,
+            'label' => $this->entotoLabel->id,
         ];
 
         return route($route->getName(), array_intersect_key($ids, array_flip($route->parameterNames())));
