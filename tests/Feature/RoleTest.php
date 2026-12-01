@@ -28,14 +28,14 @@ class RoleTest extends TestCase
         $this->member = $this->addMember($this->organization, User::factory()->create());
     }
 
-    public function test_creating_an_organization_makes_the_creator_its_admin(): void
+    public function test_creating_an_organization_makes_the_creator_its_owner(): void
     {
         $user = User::factory()->create();
 
         $this->actingAs($user)->post('/orgs', ['name' => 'Fresh Org'])->assertRedirect();
 
         $organization = Organization::where('name', 'Fresh Org')->sole();
-        $this->assertSame(Role::Admin, $user->roleIn($organization));
+        $this->assertSame(Role::Owner, $user->roleIn($organization));
     }
 
     public function test_a_member_cannot_manage_members_or_projects(): void

@@ -51,7 +51,7 @@ class DemoSeeder extends Seeder
             $member->markEmailAsVerified();
 
             $organization = Organization::create(['name' => self::ORGANIZATION]);
-            $organization->users()->attach($admin, ['role' => Role::Admin->value]);
+            $organization->users()->attach($admin, ['role' => Role::Owner->value]);
             $organization->users()->attach($member, ['role' => Role::Member->value]);
 
             $project = $organization->projects()->create([

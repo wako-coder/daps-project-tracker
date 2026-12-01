@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\OrganizationController;
+use App\Http\Controllers\OrganizationSettingsController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\TaskController;
@@ -51,16 +53,30 @@ Route::middleware('auth')->group(function () {
         ->middleware(['verified', 'member'])
         ->scopeBindings()
         ->group(function () {
-            // Any member: read everything, work on tasks.
+            // Everyone in the organization, viewers included: read.
             Route::get('/', [OrganizationController::class, 'show'])->name('organizations.show');
             Route::get('/projects/{project}', [ProjectController::class, 'show'])->name('projects.show');
-            Route::post('/projects/{project}/tasks', [TaskController::class, 'store'])->name('tasks.store');
-            Route::get('/projects/{project}/tasks/{task}/edit', [TaskController::class, 'edit'])->name('tasks.edit');
-            Route::put('/projects/{project}/tasks/{task}', [TaskController::class, 'update'])->name('tasks.update');
-            Route::delete('/projects/{project}/tasks/{task}', [TaskController::class, 'destroy'])->name('tasks.destroy');
 
-            // Admins only: members, and projects with their budgets.
+            // Everyone except viewers: work on tasks.
+            Route::middleware('can:write,organization')->group(function () {
+                Route::post('/projects/{project}/tasks', [TaskController::class, 'store'])->name('tasks.store');
+                Route::get('/projects/{project}/tasks/{task}/edit', [TaskController::class, 'edit'])->name('tasks.edit');
+                Route::put('/projects/{project}/tasks/{task}', [TaskController::class, 'update'])->name('tasks.update');
+                Route::delete('/projects/{project}/tasks/{task}', [TaskController::class, 'destroy'])->name('tasks.destroy');
+            });
+
+            // The owner only.
+            Route::middleware('can:own,organization')->group(function () {
+                Route::post('/settings/transfer-ownership', [OrganizationSettingsController::class, 'transferOwnership'])->name('organizations.transfer');
+                Route::delete('/', [OrganizationSettingsController::class, 'destroy'])->name('organizations.destroy');
+            });
+
+            // The owner and admins: members, settings, and projects with their budgets.
             Route::middleware('can:manage,organization')->group(function () {
+                Route::get('/settings', [OrganizationSettingsController::class, 'edit'])->name('organizations.settings');
+                Route::put('/settings', [OrganizationSettingsController::class, 'update'])->name('organizations.settings.update');
+                Route::get('/settings/audit-log', AuditLogController::class)->name('organizations.audit-log');
+
                 Route::post('/members', [MemberController::class, 'store'])->name('members.store');
                 Route::put('/members/{user}', [MemberController::class, 'update'])->name('members.update');
                 Route::delete('/members/{user}', [MemberController::class, 'destroy'])->name('members.destroy');

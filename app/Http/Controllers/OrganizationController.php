@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\Role;
 use App\Models\Organization;
+use App\Support\Audit;
 use App\Support\InvitationMailer;
 use App\Support\Tenant;
 use Illuminate\Http\RedirectResponse;
@@ -37,7 +38,10 @@ class OrganizationController extends Controller
         // The creator becomes the first admin; both rows or neither.
         $organization = DB::transaction(function () use ($request, $data) {
             $organization = Organization::create($data);
-            $organization->users()->attach($request->user(), ['role' => Role::Admin->value]);
+            $organization->users()->attach($request->user(), ['role' => Role::Owner->value]);
+
+            // The new organization becomes the tenant for the rest of this request.
+            Tenant::run($organization, fn () => Audit::record($organization, 'organization.created', $organization, [], $organization->name));
 
             return $organization;
         });
@@ -55,7 +59,7 @@ class OrganizationController extends Controller
             'members' => $organization->users()->orderBy('name')->get(),
             'invitations' => $organization->invitations()->where('expires_at', '>', now())->orderBy('email')->get(),
             'invitationsEnabled' => InvitationMailer::enabled(),
-            'roles' => Role::cases(),
+            'roles' => Role::assignable(),
         ]);
     }
 }

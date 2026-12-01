@@ -1,0 +1,87 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\AuditEvent;
+use App\Models\Organization;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+/** Owner and admins only (see routes/web.php). */
+class AuditLogController extends Controller
+{
+    public function __invoke(Request $request, Organization $organization): View|StreamedResponse
+    {
+        $filters = $request->validate([
+            'actor' => ['nullable', 'integer'],
+            'action' => ['nullable', 'string', 'max:60'],
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date'],
+        ]);
+
+        $query = $organization->auditEvents()->with('actor')
+            ->when($filters['actor'] ?? null, fn (Builder $q, $actor) => $q->where('actor_id', $actor))
+            ->when($filters['action'] ?? null, fn (Builder $q, $action) => $q->where('action', 'like', str_replace(['%', '_'], ['\%', '\_'], $action).'%'))
+            ->when($filters['from'] ?? null, fn (Builder $q, $from) => $q->whereDate('created_at', '>=', $from))
+            ->when($filters['to'] ?? null, fn (Builder $q, $to) => $q->whereDate('created_at', '<=', $to))
+            ->latest('created_at')->latest('id');
+
+        if ($request->query('export') === 'csv') {
+            return $this->csv($query, $organization);
+        }
+
+        return view('organizations.audit-log', [
+            'organization' => $organization,
+            'events' => $query->paginate(25)->withQueryString(),
+            'members' => $organization->users()->orderBy('name')->get(),
+            'groups' => ['organization', 'member', 'invitation', 'project', 'task'],
+            'filters' => $filters,
+        ]);
+    }
+
+    private function csv(Builder|HasMany $query, Organization $organization): StreamedResponse
+    {
+        return response()->streamDownload(function () use ($query) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['When (UTC)', 'Who', 'Action', 'Subject', 'Details', 'IP address']);
+
+            $query->chunk(500, function ($events) use ($out) {
+                foreach ($events as $event) {
+                    fputcsv($out, array_map([self::class, 'safeCell'], [
+                        $event->created_at->toDateTimeString(),
+                        $event->actor?->email ?? 'system',
+                        $event->action,
+                        $event->subject_label,
+                        $event->changes ? json_encode($event->changes, JSON_UNESCAPED_UNICODE) : '',
+                        $event->ip,
+                    ]));
+                }
+            });
+
+            fclose($out);
+        }, "audit-log-{$organization->slug}-".now()->format('Y-m-d').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /** Spreadsheets run cells that start with = + - @ as formulas; names and emails come from users. */
+    private static function safeCell(?string $value): string
+    {
+        $value = (string) $value;
+
+        return preg_match('/^[=+\-@\t\r]/', $value) ? "'".$value : $value;
+    }
+
+    /** Used by the view: a readable one-line summary of an event's details. */
+    public static function describe(AuditEvent $event): string
+    {
+        return collect($event->changes ?? [])->map(function ($value, $field) {
+            if (is_array($value) && array_is_list($value) && count($value) === 2) {
+                return "{$field}: ".($value[0] ?? '—').' → '.($value[1] ?? '—');
+            }
+
+            return "{$field}: ".(is_scalar($value) || $value === null ? ($value ?? '—') : json_encode($value));
+        })->implode(' · ');
+    }
+}

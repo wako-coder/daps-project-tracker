@@ -3,7 +3,7 @@
 @section('title', $project->name)
 
 @section('content')
-    @php($isAdmin = $role === \App\Enums\Role::Admin)
+    @php($isAdmin = $role->canManage())
     @php($money = \App\Support\Money::class)
 
     <p class="crumbs">
@@ -94,6 +94,7 @@
                                 <td><span class="badge priority-{{ $task->priority->value }}">{{ $task->priority->label() }}</span></td>
                                 <td class="num">{{ $money::format($task->estimated_cost_santim) }}</td>
                                 <td class="actions">
+                                    @if ($role->canWrite())
                                     <a href="{{ route('tasks.edit', [$organization, $project, $task]) }}">{{ __('Edit') }}</a>
                                     <form method="POST" action="{{ route('tasks.destroy', [$organization, $project, $task]) }}"
                                           onsubmit="return confirm(@js(__('Delete this task?')))">
@@ -101,6 +102,7 @@
                                         @method('DELETE')
                                         <button type="submit" class="link-button danger">{{ __('Delete') }}</button>
                                     </form>
+                                    @endif
                                 </td>
                             </tr>
                         @endforeach
@@ -109,12 +111,14 @@
             </div>
         @endif
 
-        <h3>{{ __('Add a task') }}</h3>
+        @if ($role->canWrite())
+            <h3>{{ __('Add a task') }}</h3>
 
-        <form method="POST" action="{{ route('tasks.store', [$organization, $project]) }}" class="inline-form">
-            @csrf
-            @include('tasks.fields', ['task' => null])
-            <button type="submit" class="button">{{ __('Add task') }}</button>
-        </form>
+            <form method="POST" action="{{ route('tasks.store', [$organization, $project]) }}" class="inline-form">
+                @csrf
+                @include('tasks.fields', ['task' => null])
+                <button type="submit" class="button">{{ __('Add task') }}</button>
+            </form>
+        @endif
     </section>
 @endsection

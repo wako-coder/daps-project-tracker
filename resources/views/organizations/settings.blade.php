@@ -1,0 +1,102 @@
+@extends('layouts.app')
+
+@section('title', __('Settings'))
+
+@section('content')
+    <p class="crumbs">
+        <a href="{{ route('organizations.index') }}">{{ __('Organizations') }}</a> /
+        <a href="{{ route('organizations.show', $organization) }}">{{ $organization->name }}</a> /
+        {{ __('Settings') }}
+    </p>
+
+    <h1>{{ __('Settings') }}</h1>
+
+    <section class="card">
+        <h2>{{ __('General') }}</h2>
+
+        <form method="POST" action="{{ route('organizations.settings.update', $organization) }}" class="stack max-w-md">
+            @csrf
+            @method('PUT')
+
+            <label>
+                {{ __('Name') }}
+                <input type="text" name="name" value="{{ old('name', $organization->name) }}" required maxlength="255">
+            </label>
+
+            <label>
+                {{ __('Currency') }}
+                <select name="currency">
+                    @foreach ($currencies as $currency)
+                        <option value="{{ $currency }}" @selected(old('currency', $organization->currency) === $currency)>{{ $currency }}</option>
+                    @endforeach
+                </select>
+            </label>
+
+            <label>
+                {{ __('Time zone') }}
+                <select name="timezone">
+                    @foreach ($timezones as $timezone)
+                        <option value="{{ $timezone }}" @selected(old('timezone', $organization->timezone) === $timezone)>{{ $timezone }}</option>
+                    @endforeach
+                </select>
+            </label>
+
+            <label>
+                <span>{{ __('Language') }} <span class="muted">{{ __('(for members who have not chosen one)') }}</span></span>
+                <select name="locale">
+                    <option value="">{{ __('Site default') }}</option>
+                    @foreach (config('tracker.locales') as $code => $name)
+                        <option value="{{ $code }}" @selected(old('locale', $organization->locale) === $code)>{{ $name }}</option>
+                    @endforeach
+                </select>
+            </label>
+
+            <div><button type="submit" class="button">{{ __('Save changes') }}</button></div>
+        </form>
+    </section>
+
+    @can('own', $organization)
+        <section class="card">
+            <h2 class="danger">{{ __('Danger zone') }}</h2>
+
+            <h3>{{ __('Transfer ownership') }}</h3>
+            @if ($others->isEmpty())
+                <p class="muted">{{ __('Add another member first; ownership can only go to a member.') }}</p>
+            @else
+                <p class="muted">{{ __('The new owner gets full control, including billing and deleting the organization. You become an admin.') }}</p>
+                <form method="POST" action="{{ route('organizations.transfer', $organization) }}" class="inline-form">
+                    @csrf
+                    <label>
+                        {{ __('New owner') }}
+                        <select name="user_id" required>
+                            @foreach ($others as $member)
+                                <option value="{{ $member->id }}">{{ $member->name }} ({{ $member->email }})</option>
+                            @endforeach
+                        </select>
+                    </label>
+                    <label>
+                        {{ __('Your password') }}
+                        <input type="password" name="password" required autocomplete="current-password">
+                    </label>
+                    <button type="submit" class="button button-danger">{{ __('Transfer ownership') }}</button>
+                </form>
+            @endif
+
+            <h3>{{ __('Delete this organization') }}</h3>
+            <p class="muted">{{ __('Everyone loses access immediately. The data is kept for 30 days and then erased.') }}</p>
+            <form method="POST" action="{{ route('organizations.destroy', $organization) }}" class="inline-form">
+                @csrf
+                @method('DELETE')
+                <label>
+                    {{ __('Type the organization\'s name') }}
+                    <input type="text" name="confirm_name" required autocomplete="off">
+                </label>
+                <label>
+                    {{ __('Your password') }}
+                    <input type="password" name="password" required autocomplete="current-password">
+                </label>
+                <button type="submit" class="button button-danger">{{ __('Delete organization') }}</button>
+            </form>
+        </section>
+    @endcan
+@endsection

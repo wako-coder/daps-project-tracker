@@ -31,6 +31,10 @@
                     @isset($organization)
                         <p class="mb-0 mt-4 px-2 text-xs font-semibold uppercase tracking-wide text-muted">{{ $organization->name }}</p>
                         <x-nav-link :href="route('organizations.show', $organization)" :active="request()->routeIs('organizations.show')">{{ __('Overview') }}</x-nav-link>
+                        @if (($role ?? null)?->canManage())
+                            <x-nav-link :href="route('organizations.settings', $organization)" :active="request()->routeIs('organizations.settings')">{{ __('Settings') }}</x-nav-link>
+                            <x-nav-link :href="route('organizations.audit-log', $organization)" :active="request()->routeIs('organizations.audit-log')">{{ __('Audit log') }}</x-nav-link>
+                        @endif
                     @endisset
                 </nav>
 

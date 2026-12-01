@@ -3,7 +3,7 @@
 @section('title', $organization->name)
 
 @section('content')
-    @php($isAdmin = $role === \App\Enums\Role::Admin)
+    @php($isAdmin = $role->canManage())
 
     <p class="crumbs"><a href="{{ route('organizations.index') }}">{{ __('Organizations') }}</a> / {{ $organization->name }}</p>
 
@@ -70,7 +70,7 @@
                             <td>{{ $member->name }}</td>
                             <td>{{ $member->email }}</td>
                             <td>
-                                @if ($isAdmin)
+                                @if ($isAdmin && $member->pivot->role !== 'owner')
                                     <form method="POST" action="{{ route('members.update', [$organization, $member]) }}" class="inline-form">
                                         @csrf
                                         @method('PUT')
@@ -87,11 +87,13 @@
                             </td>
                             @if ($isAdmin)
                                 <td class="actions">
-                                    <form method="POST" action="{{ route('members.destroy', [$organization, $member]) }}">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="link-button danger">{{ __('Remove') }}</button>
-                                    </form>
+                                    @if ($member->pivot->role !== 'owner')
+                                        <form method="POST" action="{{ route('members.destroy', [$organization, $member]) }}">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="link-button danger">{{ __('Remove') }}</button>
+                                        </form>
+                                    @endif
                                 </td>
                             @endif
                         </tr>

@@ -6,6 +6,7 @@ use App\Enums\Role;
 use App\Models\Invitation;
 use App\Models\Organization;
 use App\Models\User;
+use App\Support\Audit;
 use App\Support\InvitationMailer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,7 +24,7 @@ class MemberController extends Controller
     {
         $data = $request->validate([
             'email' => ['required', 'string', 'email', 'max:255'],
-            'role' => ['required', Rule::enum(Role::class)],
+            'role' => ['required', Rule::enum(Role::class)->only(Role::assignable())],
         ]);
 
         $email = Str::lower(trim($data['email']));
@@ -43,6 +44,7 @@ class MemberController extends Controller
 
         // An earlier invitation to this address is no longer needed.
         $organization->invitations()->where('email', $email)->delete();
+        Audit::record($organization, 'member.added', $user, ['role' => $data['role']], $user->email);
 
         return back()->with('status', __(':name added as :role.', ['name' => $user->name, 'role' => __($data['role'])]));
     }
@@ -50,25 +52,34 @@ class MemberController extends Controller
     public function update(Request $request, Organization $organization, User $user): RedirectResponse
     {
         $data = $request->validate([
-            'role' => ['required', Rule::enum(Role::class)],
+            'role' => ['required', Rule::enum(Role::class)->only(Role::assignable())],
         ]);
 
         $newRole = Role::from($data['role']);
 
-        if ($newRole !== Role::Admin) {
-            $this->ensureNotLastAdmin($organization, $user);
+        $oldRole = $user->roleIn($organization);
+        $this->ensureNotOwner($oldRole);
+
+        if (! $newRole->canManage()) {
+            $this->ensureNotLastManager($organization, $oldRole);
         }
 
-        $organization->users()->updateExistingPivot($user->getKey(), ['role' => $newRole->value]);
+        if ($oldRole !== $newRole) {
+            $organization->users()->updateExistingPivot($user->getKey(), ['role' => $newRole->value]);
+            Audit::record($organization, 'member.role_changed', $user, ['role' => [$oldRole?->value, $newRole->value]], $user->email);
+        }
 
         return back()->with('status', __(':name is now :role.', ['name' => $user->name, 'role' => __($newRole->value)]));
     }
 
     public function destroy(Request $request, Organization $organization, User $user): RedirectResponse
     {
-        $this->ensureNotLastAdmin($organization, $user);
+        $oldRole = $user->roleIn($organization);
+        $this->ensureNotOwner($oldRole);
+        $this->ensureNotLastManager($organization, $oldRole);
 
         $organization->users()->detach($user->getKey());
+        Audit::record($organization, $user->is($request->user()) ? 'member.left' : 'member.removed', $user, ['role' => $oldRole?->value], $user->email);
 
         // An admin who removes themselves can no longer open this organization.
         if ($user->is($request->user())) {
@@ -104,6 +115,8 @@ class MemberController extends Controller
             ],
         );
 
+        Audit::record($organization, 'invitation.sent', null, ['role' => $role->value], $email);
+
         $acceptUrl = route('invitations.show', $token);
 
         if ($mailer->send($invitation, $acceptUrl)) {
@@ -116,12 +129,20 @@ class MemberController extends Controller
             ->with('invitation_link', $acceptUrl);
     }
 
-    /** An organization must always keep at least one admin. */
-    private function ensureNotLastAdmin(Organization $organization, User $user): void
+    /** The owner's role changes only through a transfer of ownership. */
+    private function ensureNotOwner(?Role $role): void
     {
-        $isAdmin = $user->roleIn($organization) === Role::Admin;
+        if ($role === Role::Owner) {
+            throw ValidationException::withMessages([
+                'member' => __('The owner cannot be changed or removed. Transfer ownership first.'),
+            ]);
+        }
+    }
 
-        if ($isAdmin && $organization->adminCount() === 1) {
+    /** An organization must always keep at least one person who can manage it. */
+    private function ensureNotLastManager(Organization $organization, ?Role $role): void
+    {
+        if ($role?->canManage() && $organization->managerCount() === 1) {
             throw ValidationException::withMessages([
                 'member' => __('An organization needs at least one admin. Make someone else an admin first.'),
             ]);

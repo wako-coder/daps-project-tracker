@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Invitation;
 use App\Models\Organization;
+use App\Support\Audit;
 use App\Support\Tenant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -44,6 +45,8 @@ class InvitationController extends Controller
                 $organization->users()->attach($request->user(), ['role' => $invitation->role->value]);
             }
 
+            Audit::record($organization, 'invitation.accepted', $request->user(), ['role' => $invitation->role->value], $request->user()->email);
+
             $invitation->delete();
         }));
 
@@ -56,6 +59,7 @@ class InvitationController extends Controller
     public function destroy(Organization $organization, Invitation $invitation): RedirectResponse
     {
         $invitation->delete();
+        Audit::record($organization, 'invitation.revoked', null, ['role' => $invitation->role->value], $invitation->email);
 
         return back()->with('status', __('Invitation for :email revoked.', ['email' => $invitation->email]));
     }
