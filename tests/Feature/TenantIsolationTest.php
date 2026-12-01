@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Invitation;
 use App\Models\Organization;
 use App\Models\Project;
+use App\Models\SavedFilter;
 use App\Models\Task;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -32,6 +33,8 @@ class TenantIsolationTest extends TestCase
 
     private Invitation $entotoInvitation;
 
+    private SavedFilter $entotoSavedFilter;
+
     private Organization $other;
 
     private User $intruder;
@@ -50,6 +53,7 @@ class TenantIsolationTest extends TestCase
             'token_hash' => Invitation::hashToken('entoto-token'),
             'expires_at' => now()->addDays(7),
         ]);
+        $this->entotoSavedFilter = $this->entoto->savedFilters()->forceCreate(['user_id' => $this->entotoAdmin->id, 'name' => 'Secret Entoto Filter', 'query' => ['project_id' => $this->entotoProject->id, 'status' => 'todo'], 'is_shared' => true]);
 
         $this->intruder = User::factory()->create();
         $this->other = $this->organizationWith($this->intruder);
@@ -73,6 +77,7 @@ class TenantIsolationTest extends TestCase
             'task' => $this->entotoTask->id,
             'user' => $this->entotoAdmin->id,
             'invitation' => $this->entotoInvitation->id,
+            'savedFilter' => $this->entotoSavedFilter->id,
         ];
 
         return route($route->getName(), array_intersect_key($ids, array_flip($route->parameterNames())));
