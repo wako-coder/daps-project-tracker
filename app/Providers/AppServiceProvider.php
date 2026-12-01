@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\EnsureEmailIsVerified;
+use App\Http\Middleware\EnsureOrganizationMember;
+use App\Http\Middleware\SetTenantContext;
 use App\Listeners\RecordLogin;
 use App\Models\Task;
 use App\Models\User;
@@ -16,6 +19,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
 use Symfony\Component\Mailer\Bridge\Brevo\Transport\BrevoTransportFactory;
 use Symfony\Component\Mailer\Transport\Dsn;
 
@@ -40,6 +44,16 @@ class AppServiceProvider extends ServiceProvider
         foreach (glob(lang_path('parts/*'), GLOB_ONLYDIR) ?: [] as $directory) {
             $this->loadJsonTranslationsFrom($directory);
         }
+
+        // A Livewire update is posted to /livewire/update, not to the page's own
+        // address. Livewire re-runs these checks against the original page on every
+        // update, so the tenant is set (and membership, email verification and the
+        // write limit are enforced) exactly as on a normal request.
+        Livewire::addPersistentMiddleware([
+            SetTenantContext::class,
+            EnsureEmailIsVerified::class,
+            EnsureOrganizationMember::class,
+        ]);
 
         Event::listen(Login::class, RecordLogin::class);
 

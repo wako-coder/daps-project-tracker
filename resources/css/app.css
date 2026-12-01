@@ -138,7 +138,8 @@
     td.actions { display: table-cell; text-align: right; white-space: nowrap; }
     td.actions form { display: inline; margin-left: 12px; }
     
-    .table-wrap { overflow-x: auto; }
+    /* position: relative keeps visually hidden labels inside a wide table from widening the page. */
+    .table-wrap { overflow-x: auto; position: relative; }
     .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
     
     .badge {
