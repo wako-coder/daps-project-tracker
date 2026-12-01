@@ -9,14 +9,30 @@
     <p class="crumbs">
         <a href="{{ route('organizations.index') }}">{{ __('Organizations') }}</a> /
         <a href="{{ route('organizations.show', $organization) }}">{{ $organization->name }}</a> /
+        <a href="{{ route('projects.index', $organization) }}">{{ __('Projects') }}</a> /
         {{ $project->name }}
     </p>
 
     <div class="heading-row">
-        <h1>{{ $project->name }}</h1>
+        <h1>
+            {{ $project->name }}
+            <code class="text-base font-normal text-muted">{{ $project->code }}</code>
+            <x-badge :tone="['active' => 'ok', 'completed' => 'strong'][$project->status->value] ?? null">{{ $project->status->label() }}</x-badge>
+        </h1>
         @if ($isAdmin)
             <div class="actions">
                 <a class="button button-quiet" href="{{ route('projects.edit', [$organization, $project]) }}">{{ __('Edit project') }}</a>
+                @if ($project->isArchived())
+                    <form method="POST" action="{{ route('projects.unarchive', [$organization, $project]) }}">
+                        @csrf
+                        <button type="submit" class="button button-quiet">{{ __('Unarchive') }}</button>
+                    </form>
+                @else
+                    <form method="POST" action="{{ route('projects.archive', [$organization, $project]) }}">
+                        @csrf
+                        <button type="submit" class="button button-quiet">{{ __('Archive') }}</button>
+                    </form>
+                @endif
                 <form method="POST" action="{{ route('projects.destroy', [$organization, $project]) }}"
                       onsubmit="return confirm(@js(__('Delete this project and all its tasks?')))">
                     @csrf
@@ -26,6 +42,10 @@
             </div>
         @endif
     </div>
+
+    @if ($project->isArchived())
+        <p class="notice border border-line bg-page">{{ __('This project is archived. It stays readable and can be restored at any time.') }}</p>
+    @endif
 
     @if ($project->description)
         <p>{{ $project->description }}</p>

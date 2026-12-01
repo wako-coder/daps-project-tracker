@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ProjectStatus;
 use App\Http\Requests\ProjectRequest;
 use App\Models\Organization;
 use App\Models\Project;
 use App\Support\TaskList;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 /**
@@ -16,6 +19,37 @@ use Illuminate\View\View;
  */
 class ProjectController extends Controller
 {
+    public function index(Request $request, Organization $organization): View
+    {
+        // Unknown filter values are ignored rather than rejected.
+        $status = is_string($request->query('status')) ? ProjectStatus::tryFrom($request->query('status')) : null;
+        $search = is_string($request->query('q')) ? trim(mb_substr($request->query('q'), 0, 100)) : '';
+
+        $projects = $organization->projects()
+            ->withCostTotals()
+            ->withCount('tasks')
+            ->with('manager')
+            // With no status chosen, archived projects stay out of the way.
+            ->when($status, fn (Builder $query) => $query->where('status', $status->value), fn (Builder $query) => $query->where('status', '!=', ProjectStatus::Archived->value))
+            ->when($search !== '', function (Builder $query) use ($search) {
+                $like = '%'.addcslashes($search, '\\%_').'%';
+
+                $query->where(fn (Builder $either) => $either->where('name', 'ilike', $like)->orWhere('code', 'ilike', $like));
+            })
+            ->orderBy('name')
+            ->orderBy('id')
+            ->paginate(25)
+            ->withQueryString();
+
+        return view('projects.index', [
+            'organization' => $organization,
+            'projects' => $projects,
+            'statuses' => ProjectStatus::cases(),
+            'status' => $status,
+            'search' => $search,
+        ]);
+    }
+
     public function show(Request $request, Organization $organization, Project $project): View
     {
         return view('projects.show', [
@@ -28,12 +62,13 @@ class ProjectController extends Controller
 
     public function create(Organization $organization): View
     {
-        return view('projects.form', ['organization' => $organization, 'project' => new Project]);
+        return $this->form($organization, new Project);
     }
 
     public function store(ProjectRequest $request, Organization $organization): RedirectResponse
     {
-        $project = $organization->projects()->create($request->attributesForModel());
+        $project = $organization->projects()->make($request->attributesForModel());
+        $this->save($project);
 
         return redirect()
             ->route('projects.show', [$organization, $project])
@@ -42,12 +77,12 @@ class ProjectController extends Controller
 
     public function edit(Organization $organization, Project $project): View
     {
-        return view('projects.form', ['organization' => $organization, 'project' => $project]);
+        return $this->form($organization, $project);
     }
 
     public function update(ProjectRequest $request, Organization $organization, Project $project): RedirectResponse
     {
-        $project->update($request->attributesForModel());
+        $this->save($project->fill($request->attributesForModel()));
 
         return redirect()
             ->route('projects.show', [$organization, $project])
@@ -61,5 +96,54 @@ class ProjectController extends Controller
         return redirect()
             ->route('organizations.show', $organization)
             ->with('status', __('Project deleted.'));
+    }
+
+    public function archive(Organization $organization, Project $project): RedirectResponse
+    {
+        $project->status = ProjectStatus::Archived;
+        $this->save($project);
+
+        return redirect()
+            ->route('projects.show', [$organization, $project])
+            ->with('status', __('Project archived.'));
+    }
+
+    public function unarchive(Organization $organization, Project $project): RedirectResponse
+    {
+        // Only an archived project is reopened; any other status is left as it is.
+        if ($project->isArchived()) {
+            $project->status = ProjectStatus::Active;
+            $this->save($project);
+        }
+
+        return redirect()
+            ->route('projects.show', [$organization, $project])
+            ->with('status', __('Project restored.'));
+    }
+
+    private function form(Organization $organization, Project $project): View
+    {
+        return view('projects.form', [
+            'organization' => $organization,
+            'project' => $project,
+            'statuses' => ProjectStatus::cases(),
+            'members' => $organization->users()->orderBy('name')->get(),
+        ]);
+    }
+
+    /**
+     * Saves the project with archived_at kept in step with its status, whether
+     * the status came from the archive buttons or from the form. The audit
+     * entry is written by the model in the same transaction.
+     */
+    private function save(Project $project): void
+    {
+        if (! $project->isArchived()) {
+            $project->archived_at = null;
+        } elseif ($project->archived_at === null) {
+            $project->archived_at = now();
+        }
+
+        DB::transaction(fn () => $project->save());
     }
 }
