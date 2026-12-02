@@ -1,0 +1,20 @@
+{
+    ":task already waits, through other tasks, for this one. Linking them would make a loop.": ":task በሌሎች ተግባራት በኩል ይህን ተግባር አስቀድሞ ይጠብቃል። ማገናኘቱ ዙር ይፈጥራል።",
+    ":task now waits for :other.": ":task አሁን :otherን ይጠብቃል።",
+    "A task cannot wait for itself.": "ተግባር ራሱን ሊጠብቅ አይችልም።",
+    "Add link": "ግንኙነት ጨምር",
+    "After :tasks": "ከ:tasks በኋላ",
+    "Choose a task of the same project.": "ከዚሁ ፕሮጀክት ተግባር ይምረጡ።",
+    "Each bar runs from a task's start date to its due date. Diamonds are milestones; the vertical line is today.": "እያንዳንዱ አሞሌ ከተግባሩ መጀመሪያ ቀን እስከ ማብቂያ ቀኑ ይዘልቃል። አልማዞቹ ወሳኝ ደረጃዎች ናቸው፤ ቀጥ ያለው መስመር ዛሬ ነው።",
+    "Link removed.": "ግንኙነቱ ተወግዷል።",
+    "No task has a start or due date yet. Give tasks dates to see them here.": "እስካሁን የመጀመሪያ ወይም የማብቂያ ቀን ያለው ተግባር የለም። እዚህ ለማየት ለተግባራት ቀን ይስጡ።",
+    "Not on the timeline (no dates)": "በጊዜ ሰሌዳው ላይ የሌሉ (ቀን የሌላቸው)",
+    "Remove link": "ግንኙነቱን አስወግድ",
+    "Some of the tasks this one waits for are not done yet.": "ይህ ተግባር ከሚጠብቃቸው ተግባራት አንዳንዶቹ ገና አልተጠናቀቁም።",
+    "This task does not wait for any other task.": "ይህ ተግባር ሌላ ተግባር አይጠብቅም።",
+    "This task waits for": "ይህ ተግባር የሚጠብቀው",
+    "Timeline": "የጊዜ ሰሌዳ",
+    "Timeline of :project": "የ:project የጊዜ ሰሌዳ",
+    "Waiting for this task": "ይህን ተግባር የሚጠብቁ",
+    "Waits for": "የሚጠብቀው"
+}

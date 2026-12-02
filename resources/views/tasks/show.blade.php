@@ -163,6 +163,8 @@
         @endif
     </section>
 
+    @include('tasks.partials.dependencies')
+
     @includeIf('expenses.partials.for-task')
 
     @includeIf('tasks.partials.comments')

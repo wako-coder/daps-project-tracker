@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\ApiToken;
 use App\Models\Attachment;
 use App\Models\Comment;
 use App\Models\Expense;
@@ -15,9 +16,12 @@ use App\Models\ReportExport;
 use App\Models\SavedFilter;
 use App\Models\Task;
 use App\Models\User;
+use App\Models\WebhookEndpoint;
 use App\Support\Billing;
+use App\Support\Dependencies;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Route as RoutingRoute;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
@@ -57,6 +61,9 @@ class TenantIsolationTest extends TestCase
 
     private Invoice $entotoInvoice;
 
+    /** @var array<string, int> */
+    private array $entotoIds;
+
     private Organization $other;
 
     private User $intruder;
@@ -92,6 +99,15 @@ class TenantIsolationTest extends TestCase
         config(['plans.plans.team.price_santim' => 100_00]);
         $this->entotoInvoice = Billing::confirm(Billing::request($this->entoto, 'team', 1, $this->entotoAdmin))->invoice;
 
+        // Integrations and task links of the victim organization, for the routes that take their ids.
+        $prerequisite = Task::factory()->for($this->entotoProject)->create(['title' => 'Secret Entoto Prerequisite']);
+        Dependencies::add($this->entotoTask, $prerequisite);
+        $this->entotoIds = [
+            'token' => ApiToken::forceCreate(['organization_id' => $this->entoto->id, 'name' => 'Secret Entoto Token', 'prefix' => 'pt_secret', 'token_hash' => str_repeat('a', 64), 'ability' => 'write'])->id,
+            'endpoint' => WebhookEndpoint::forceCreate(['organization_id' => $this->entoto->id, 'url' => 'https://secret-entoto.example/hook', 'secret' => 'x', 'events' => ['task.created'], 'active' => true])->id,
+            'prerequisite' => $prerequisite->id,
+        ];
+
         $this->intruder = User::factory()->create();
         $this->other = $this->organizationWith($this->intruder);
     }
@@ -122,6 +138,9 @@ class TenantIsolationTest extends TestCase
             'budgetCategory' => $this->entoto->budgetCategories()->first()->id,
             'expense' => $this->entotoExpense->id,
             'invoice' => $this->entotoInvoice->id,
+            'tokenId' => $this->entotoIds['token'],
+            'endpointId' => $this->entotoIds['endpoint'],
+            'prerequisiteId' => $this->entotoIds['prerequisite'],
             'reportExport' => $this->entotoReportExport->id,
             'type' => 'portfolio',
         ];
@@ -162,10 +181,14 @@ class TenantIsolationTest extends TestCase
         $this->assertModelExists($this->entotoTask);
         $this->assertSame(1, $this->entoto->users()->count());
         $this->assertSame(1, $this->entoto->projects()->count());
-        $this->assertSame(1, $this->entotoProject->tasks()->count());
+        // The task and its prerequisite.
+        $this->assertSame(2, $this->entotoProject->tasks()->count());
         $this->assertModelExists($this->entotoInvitation);
         $this->assertModelExists($this->entotoComment);
         $this->assertModelExists($this->entotoAttachment);
+        $this->assertSame(1, DB::table('task_dependencies')->count());
+        $this->assertNull(ApiToken::find($this->entotoIds['token'])->revoked_at);
+        $this->assertModelExists(WebhookEndpoint::find($this->entotoIds['endpoint']));
     }
 
     /** A guard against the easiest mistake: adding a route and forgetting the middleware. */
@@ -221,7 +244,8 @@ class TenantIsolationTest extends TestCase
             ->assertRedirect();
 
         $this->assertSame($myProject->id, Task::where('title', 'Planted')->sole()->project_id);
-        $this->assertSame(1, $this->entotoProject->tasks()->count());
+        // The task and its prerequisite.
+        $this->assertSame(2, $this->entotoProject->tasks()->count());
     }
 
     public function test_a_removed_member_loses_access_immediately(): void

@@ -103,6 +103,18 @@ class Task extends Model
         return $this->belongsToMany(Label::class)->using(LabelTask::class)->orderBy('name');
     }
 
+    /** The tasks this one waits for. Changed only through App\Support\Dependencies. */
+    public function prerequisites(): BelongsToMany
+    {
+        return $this->belongsToMany(self::class, 'task_dependencies', 'task_id', 'depends_on_id');
+    }
+
+    /** The tasks waiting for this one. */
+    public function dependents(): BelongsToMany
+    {
+        return $this->belongsToMany(self::class, 'task_dependencies', 'depends_on_id', 'task_id');
+    }
+
     public function comments(): HasMany
     {
         return $this->hasMany(Comment::class)->oldest();
