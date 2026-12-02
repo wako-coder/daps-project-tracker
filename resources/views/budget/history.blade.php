@@ -100,7 +100,7 @@
                                         <x-badge tone="ok">{{ __('Current') }}</x-badge>
                                     @endif
                                 </th>
-                                <td class="whitespace-nowrap"><time datetime="{{ $revision->created_at->toIso8601String() }}">{{ $revision->created_at->timezone($timezone)->format('j M Y H:i') }}</time></td>
+                                <td class="whitespace-nowrap"><time datetime="{{ $revision->created_at->toIso8601String() }}">{{ \App\Support\Dates::format($revision->created_at->timezone($timezone), time: true) }}</time></td>
                                 <td>{{ $revision->author?->name ?? __('System') }}</td>
                                 <td>
                                     @if ($revision->reason)

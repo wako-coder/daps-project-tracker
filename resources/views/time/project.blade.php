@@ -62,7 +62,7 @@
                     <tbody>
                         @foreach ($entries as $entry)
                             <tr>
-                                <td class="whitespace-nowrap">{{ $entry->spent_on->format('j M Y') }}</td>
+                                <td class="whitespace-nowrap">{{ \App\Support\Dates::format($entry->spent_on) }}</td>
                                 <td>{{ $entry->user?->name ?? __('Deleted user') }}</td>
                                 <td>@if ($entry->task)<a href="{{ route('tasks.show', [$organization, $project, $entry->task]) }}">{{ $entry->task->reference() }}</a>@else — @endif</td>
                                 <td class="text-sm">{{ $entry->note }}</td>

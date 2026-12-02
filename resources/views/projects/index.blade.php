@@ -75,7 +75,7 @@
                                 <td>{{ $project->manager?->name ?? '—' }}</td>
                                 <td class="whitespace-nowrap">
                                     @if ($project->start_date || $project->end_date)
-                                        {{ $project->start_date?->format('j M Y') ?? '…' }} – {{ $project->end_date?->format('j M Y') ?? '…' }}
+                                        {{ \App\Support\Dates::format($project->start_date) ?? '…' }} – {{ \App\Support\Dates::format($project->end_date) ?? '…' }}
                                     @else
                                         —
                                     @endif

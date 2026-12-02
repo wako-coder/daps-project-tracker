@@ -24,7 +24,7 @@
                     <tbody>
                         @foreach ($entries as $entry)
                             <tr>
-                                <td class="whitespace-nowrap">{{ $entry->spent_on->format('D j M') }}</td>
+                                <td class="whitespace-nowrap">{{ \App\Support\Dates::format($entry->spent_on, year: false) }}</td>
                                 <td><a href="{{ route('time.project', [$organization, $entry->project_id]) }}">{{ $entry->project?->name }}</a></td>
                                 <td>{{ $entry->task ? $entry->task->reference().' '.Str::limit($entry->task->title, 40) : '—' }}</td>
                                 <td class="text-sm">{{ $entry->note }}</td>

@@ -36,11 +36,13 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
             ],
             'locale' => ['nullable', Rule::in(array_keys(config('tracker.locales')))],
             'timezone' => ['required', 'timezone:all'],
+            'calendar' => ['sometimes', Rule::in(['gregorian', 'ethiopian'])],
         ])->validateWithBag('updateProfileInformation');
 
         $user->forceFill([
             'locale' => $input['locale'] ?? null,
             'timezone' => $input['timezone'],
+            'calendar' => $input['calendar'] ?? $user->calendar ?? 'gregorian',
         ]);
 
         if ($input['email'] !== $user->email &&

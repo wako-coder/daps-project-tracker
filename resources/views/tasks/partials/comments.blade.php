@@ -30,9 +30,9 @@
                     @if ($canEdit) x-data="{ editing: @js($editErrors->any()) }" @endif>
                     <p class="m-0 flex flex-wrap items-baseline gap-x-2 text-sm">
                         <strong>{{ $comment->author?->name ?? __('Deleted user') }}</strong>
-                        <time class="muted" datetime="{{ $comment->created_at->toIso8601String() }}">{{ $comment->created_at->timezone($viewer->timezone)->format('j M Y H:i') }}</time>
+                        <time class="muted" datetime="{{ $comment->created_at->toIso8601String() }}">{{ \App\Support\Dates::format($comment->created_at->timezone($viewer->timezone), time: true) }}</time>
                         @if ($comment->edited_at)
-                            <span class="muted" title="{{ $comment->edited_at->timezone($viewer->timezone)->format('j M Y H:i') }}">({{ __('edited') }})</span>
+                            <span class="muted" title="{{ \App\Support\Dates::format($comment->edited_at->timezone($viewer->timezone), time: true) }}">({{ __('edited') }})</span>
                         @endif
                     </p>
 

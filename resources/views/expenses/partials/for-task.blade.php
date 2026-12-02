@@ -40,7 +40,7 @@
                 <tbody>
                     @foreach ($taskExpenses as $taskExpense)
                         <tr>
-                            <td class="whitespace-nowrap"><a href="{{ route('expenses.show', [$organization, $taskExpense]) }}">{{ $taskExpense->spent_on->format('j M Y') }}</a></td>
+                            <td class="whitespace-nowrap"><a href="{{ route('expenses.show', [$organization, $taskExpense]) }}">{{ \App\Support\Dates::format($taskExpense->spent_on) }}</a></td>
                             <td>
                                 {{ $taskExpense->vendor ?? '—' }}
                                 @if ($taskExpense->isCorrection())

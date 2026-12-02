@@ -59,7 +59,7 @@
                                 </td>
                                 <td>{{ $statuses[$risk->status] }}</td>
                                 <td>{{ $risk->owner?->name ?? '—' }}</td>
-                                <td @class(['danger' => $risk->review_date?->isPast() && $risk->status !== 'closed'])>{{ $risk->review_date?->format('j M Y') ?? '—' }}</td>
+                                <td @class(['danger' => $risk->review_date?->isPast() && $risk->status !== 'closed'])>{{ \App\Support\Dates::format($risk->review_date) ?? '—' }}</td>
                                 <td class="actions">
                                     @if ($role->canWrite())
                                         <a href="{{ route('risks.edit', [$organization, $project, $risk]) }}">{{ __('Edit') }}</a>

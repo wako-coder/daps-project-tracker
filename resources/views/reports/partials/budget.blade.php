@@ -9,8 +9,8 @@
     <dl class="stats">
         <div><dt>{{ __('Organization') }}</dt><dd>{{ $report->organization->name }}</dd></div>
         <div><dt>{{ __('Status') }}</dt><dd>{{ $project->status->label() }}</dd></div>
-        <div><dt>{{ __('Start date') }}</dt><dd>{{ $project->start_date?->format('j M Y') ?? '—' }}</dd></div>
-        <div><dt>{{ __('End date') }}</dt><dd>{{ $project->end_date?->format('j M Y') ?? '—' }}</dd></div>
+        <div><dt>{{ __('Start date') }}</dt><dd>{{ \App\Support\Dates::format($project->start_date) ?? '—' }}</dd></div>
+        <div><dt>{{ __('End date') }}</dt><dd>{{ \App\Support\Dates::format($project->end_date) ?? '—' }}</dd></div>
         <div><dt>{{ __('Manager') }}</dt><dd>{{ $project->manager?->name ?? '—' }}</dd></div>
         <div><dt>{{ __('Client') }}</dt><dd>{{ $project->client_name ?: '—' }}</dd></div>
         <div><dt>{{ __('Date of report') }}</dt><dd>{{ \Illuminate\Support\Carbon::parse($report->date)->format('j M Y') }}</dd></div>
@@ -98,7 +98,7 @@
                 <tbody>
                     @foreach ($report->expenses as $expense)
                         <tr>
-                            <td class="whitespace-nowrap">{{ $expense->spent_on->format('j M Y') }}</td>
+                            <td class="whitespace-nowrap">{{ \App\Support\Dates::format($expense->spent_on) }}</td>
                             <td>{{ $expense->category?->name }}</td>
                             <td>{{ $expense->vendor }}</td>
                             <td>{{ $expense->reference_no }}</td>

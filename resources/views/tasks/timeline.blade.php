@@ -75,7 +75,7 @@
                                               title="{{ $task->title }}: {{ optional($task->start_date)->format('j M') }} – {{ optional($task->due_date)->format('j M') }}"></span>
                                         <span class="sr-only">
                                             {{ $task->status->label() }},
-                                            {{ $task->start_date?->format('j M Y') ?? '—' }} – {{ $task->due_date?->format('j M Y') ?? '—' }}
+                                            {{ \App\Support\Dates::format($task->start_date) ?? '—' }} – {{ \App\Support\Dates::format($task->due_date) ?? '—' }}
                                             @if ($row['overdue']) , {{ __('Overdue') }} @endif
                                         </span>
                                     </div>

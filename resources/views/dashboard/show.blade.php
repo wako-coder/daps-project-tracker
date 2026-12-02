@@ -187,7 +187,7 @@
                                 <tr>
                                     <td class="whitespace-nowrap">
                                         @if ($expense->submitted_at)
-                                            <time datetime="{{ $expense->submitted_at->toIso8601String() }}">{{ $expense->submitted_at->timezone($timezone)->format('j M Y') }}</time>
+                                            <time datetime="{{ $expense->submitted_at->toIso8601String() }}">{{ \App\Support\Dates::format($expense->submitted_at->timezone($timezone)) }}</time>
                                         @else
                                             —
                                         @endif
@@ -224,7 +224,7 @@
                         <tbody>
                             @foreach ($myExpenses as $expense)
                                 <tr>
-                                    <td class="whitespace-nowrap"><time datetime="{{ $expense->spent_on->toDateString() }}">{{ $expense->spent_on->format('j M Y') }}</time></td>
+                                    <td class="whitespace-nowrap"><time datetime="{{ $expense->spent_on->toDateString() }}">{{ \App\Support\Dates::format($expense->spent_on) }}</time></td>
                                     <td><a href="{{ Route::has('expenses.show') ? route('expenses.show', [$organization, $expense]) : route('projects.show', [$organization, $expense->project_id]) }}">{{ $expense->project->name }}</a></td>
                                     <td>{{ $expense->vendor ?: '—' }}</td>
                                     <td>

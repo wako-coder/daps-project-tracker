@@ -2,7 +2,7 @@
 @if ($task->due_date === null)
     <span class="muted">—</span>
 @elseif (\App\Support\TaskList::isOverdue($task))
-    <span class="danger whitespace-nowrap"><time datetime="{{ $task->due_date->toDateString() }}">{{ $task->due_date->format('j M Y') }}</time> · {{ __('Overdue') }}</span>
+    <span class="danger whitespace-nowrap"><time datetime="{{ $task->due_date->toDateString() }}">{{ \App\Support\Dates::format($task->due_date) }}</time> · {{ __('Overdue') }}</span>
 @else
-    <time class="whitespace-nowrap" datetime="{{ $task->due_date->toDateString() }}">{{ $task->due_date->format('j M Y') }}</time>
+    <time class="whitespace-nowrap" datetime="{{ $task->due_date->toDateString() }}">{{ \App\Support\Dates::format($task->due_date) }}</time>
 @endif

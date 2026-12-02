@@ -102,7 +102,7 @@
                                 <x-badge>{{ __('Archived') }}</x-badge>
                                 <span class="muted text-sm">
                                     @include('budget-categories.partials.uses', ['category' => $category])
-                                    · {{ __('archived on :date', ['date' => $category->archived_at->timezone(auth()->user()->timezone)->format('j M Y')]) }}
+                                    · {{ __('archived on :date', ['date' => \App\Support\Dates::format($category->archived_at->timezone(auth()->user()->timezone))]) }}
                                 </span>
                             </p>
 

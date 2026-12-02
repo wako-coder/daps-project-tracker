@@ -73,7 +73,7 @@
 
         @if ($revision)
             <p class="mb-0 mt-4">
-                @php($changedOn = $revision->created_at->timezone(auth()->user()->timezone)->format('j M Y H:i'))
+                @php($changedOn = \App\Support\Dates::format($revision->created_at->timezone(auth()->user()->timezone), time: true))
                 @if ($revision->isBaseline())
                     {{ $revision->author
                         ? __('Baseline budget, set on :date by :name.', ['date' => $changedOn, 'name' => $revision->author->name])

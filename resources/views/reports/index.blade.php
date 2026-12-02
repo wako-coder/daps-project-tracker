@@ -113,7 +113,7 @@
                         @foreach ($exports as $export)
                             @php($available = \App\Http\Controllers\ReportExportController::available($export))
                             <tr>
-                                <td class="whitespace-nowrap"><time datetime="{{ $export->created_at->toIso8601String() }}">{{ $export->created_at->timezone(auth()->user()->timezone)->format('j M Y H:i') }}</time></td>
+                                <td class="whitespace-nowrap"><time datetime="{{ $export->created_at->toIso8601String() }}">{{ \App\Support\Dates::format($export->created_at->timezone(auth()->user()->timezone), time: true) }}</time></td>
                                 <td>
                                     {{ __('Expense ledger') }}
                                     <span class="muted text-sm">{{ $export->params['from'] ?? '' }} – {{ $export->params['to'] ?? '' }}</span>
@@ -131,7 +131,7 @@
                                 <td>
                                     @if ($available)
                                         <a href="{{ route('reports.exports.download', [$organization, $export]) }}">{{ __('Download') }}</a>
-                                        <span class="muted text-sm">{{ __('until :time', ['time' => $export->expires_at->timezone(auth()->user()->timezone)->format('j M H:i')]) }}</span>
+                                        <span class="muted text-sm">{{ __('until :time', ['time' => \App\Support\Dates::format($export->expires_at->timezone(auth()->user()->timezone), year: false, time: true)]) }}</span>
                                     @elseif ($export->status === 'failed')
                                         <span class="muted text-sm">{{ __('The file could not be made. Please try again.') }}</span>
                                     @endif

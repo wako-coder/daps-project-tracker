@@ -58,7 +58,7 @@
                     <tbody>
                         @foreach ($expenses as $expense)
                             <tr>
-                                <td class="whitespace-nowrap">{{ $expense->spent_on->format('j M Y') }}</td>
+                                <td class="whitespace-nowrap">{{ \App\Support\Dates::format($expense->spent_on) }}</td>
                                 <td>{{ $expense->project?->name }}</td>
                                 <td>{{ $expense->category?->name }}</td>
                                 <td>{{ $expense->vendor }}</td>

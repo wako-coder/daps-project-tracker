@@ -25,7 +25,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'password',
     ];
 
-    protected $attributes = ['timezone' => 'Africa/Addis_Ababa'];
+    protected $attributes = ['timezone' => 'Africa/Addis_Ababa', 'calendar' => 'gregorian'];
 
     protected $hidden = [
         'password',

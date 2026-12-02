@@ -10,7 +10,7 @@
         </div>
         <div>
             <dt>{{ __('Invoice date') }}</dt>
-            <dd>{{ $invoice->issued_at->timezone($organization->timezone)->format('j M Y') }}</dd>
+            <dd>{{ \App\Support\Dates::format($invoice->issued_at->timezone($organization->timezone)) }}</dd>
         </div>
         <div>
             <dt>{{ __('Payment reference') }}</dt>
@@ -29,7 +29,7 @@
         <tbody>
             <tr>
                 <td>{{ __('Project Tracker, :plan plan', ['plan' => __(config('plans.plans.'.$invoice->plan.'.name', $invoice->plan))]) }} · {{ trans_choice(':count month|:count months', $payment->months) }}</td>
-                <td>{{ $invoice->period_start->format('j M Y') }} – {{ $invoice->period_end->format('j M Y') }}</td>
+                <td>{{ \App\Support\Dates::format($invoice->period_start) }} – {{ \App\Support\Dates::format($invoice->period_end) }}</td>
                 <td class="num">{{ \App\Support\Money::format($invoice->amount_santim) }}</td>
             </tr>
             <tr class="total">

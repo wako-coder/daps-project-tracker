@@ -124,7 +124,7 @@
                                 <tr>
                                     <td>{{ $invitation->email }}</td>
                                     <td><span class="badge">{{ __($invitation->role->value) }}</span></td>
-                                    <td>{{ $invitation->expires_at->format('j M Y') }}</td>
+                                    <td>{{ \App\Support\Dates::format($invitation->expires_at) }}</td>
                                     <td class="actions">
                                         <form method="POST" action="{{ route('invitations.destroy', [$organization, $invitation]) }}">
                                             @csrf

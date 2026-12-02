@@ -51,6 +51,14 @@
             </label>
 
             <label>
+                {{ __('Calendar') }}
+                <select name="calendar">
+                    <option value="gregorian" @selected(old('calendar', $user->calendar) === 'gregorian')>{{ __('Gregorian (4 Jan 2027)') }}</option>
+                    <option value="ethiopian" @selected(old('calendar', $user->calendar) === 'ethiopian')>{{ __('Ethiopian (Tahsas 26, 2019 E.C.)') }}</option>
+                </select>
+            </label>
+
+            <label>
                 {{ __('Time zone') }}
                 <select name="timezone">
                     @foreach ($timezones as $timezone)

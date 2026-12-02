@@ -9,6 +9,6 @@
     @endif
     <span class="block text-sm text-muted">
         {{ $notification->data['organization'] ?? '' }} ·
-        <time datetime="{{ $notification->created_at->toIso8601String() }}" title="{{ $notification->created_at->timezone(auth()->user()->timezone)->format('j M Y H:i') }}">{{ $notification->created_at->diffForHumans() }}</time>
+        <time datetime="{{ $notification->created_at->toIso8601String() }}" title="{{ \App\Support\Dates::format($notification->created_at->timezone(auth()->user()->timezone), time: true) }}">{{ $notification->created_at->diffForHumans() }}</time>
     </span>
 </a>

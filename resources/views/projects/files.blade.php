@@ -42,7 +42,7 @@
                                 </td>
                                 <td class="num whitespace-nowrap">{{ \App\Support\AttachmentStore::readableSize($attachment->size_bytes) }}</td>
                                 <td>{{ $attachment->uploader?->name ?? __('Deleted user') }}</td>
-                                <td class="whitespace-nowrap"><time datetime="{{ $attachment->created_at->toIso8601String() }}">{{ $attachment->created_at->timezone(auth()->user()->timezone)->format('j M Y H:i') }}</time></td>
+                                <td class="whitespace-nowrap"><time datetime="{{ $attachment->created_at->toIso8601String() }}">{{ \App\Support\Dates::format($attachment->created_at->timezone(auth()->user()->timezone), time: true) }}</time></td>
                             </tr>
                         @endforeach
                     </tbody>

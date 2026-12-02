@@ -21,11 +21,11 @@
         </div>
         <div>
             <dt>{{ __('Start date') }}</dt>
-            <dd class="text-base">{{ $project->start_date?->format('j M Y') ?? '—' }}</dd>
+            <dd class="text-base">{{ \App\Support\Dates::format($project->start_date) ?? '—' }}</dd>
         </div>
         <div>
             <dt>{{ __('End date') }}</dt>
-            <dd class="text-base">{{ $project->end_date?->format('j M Y') ?? '—' }}</dd>
+            <dd class="text-base">{{ \App\Support\Dates::format($project->end_date) ?? '—' }}</dd>
         </div>
         <div>
             <dt>{{ __('Manager') }}</dt>
@@ -58,7 +58,7 @@
                             <br>
                             <small class="muted">
                                 @if ($milestone->due_date)
-                                    {{ __('Due :date', ['date' => $milestone->due_date->format('j M Y')]) }}
+                                    {{ __('Due :date', ['date' => \App\Support\Dates::format($milestone->due_date)]) }}
                                 @else
                                     {{ __('No due date') }}
                                 @endif

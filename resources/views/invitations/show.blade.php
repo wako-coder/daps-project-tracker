@@ -17,6 +17,6 @@
             <a href="{{ route('organizations.index') }}">{{ __('Not now') }}</a>
         </form>
 
-        <p class="muted">{{ __('This invitation expires on :date.', ['date' => $invitation->expires_at->format('j F Y')]) }}</p>
+        <p class="muted">{{ __('This invitation expires on :date.', ['date' => \App\Support\Dates::format($invitation->expires_at)]) }}</p>
     </section>
 @endsection

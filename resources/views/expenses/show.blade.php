@@ -16,7 +16,7 @@
         $canApprove = $canManage && $status === \App\Enums\ExpenseStatus::Submitted;
         $canPay = $canManage && $status === \App\Enums\ExpenseStatus::Approved && ! $isCorrection;
         $canCorrect = $canManage && $status->countsAsSpent() && ! $isCorrection;
-        $when = fn ($time) => $time?->timezone($zone)->format('j M Y H:i');
+        $when = fn ($time) => \App\Support\Dates::format($time?->timezone($zone), time: true);
     @endphp
 
     <p class="crumbs">
@@ -76,7 +76,7 @@
             @endif
             <div>
                 <dt>{{ __('Date spent') }}</dt>
-                <dd>{{ $expense->spent_on->format('j M Y') }}</dd>
+                <dd>{{ \App\Support\Dates::format($expense->spent_on) }}</dd>
             </div>
             <div>
                 <dt>{{ __('Category') }}</dt>

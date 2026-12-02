@@ -25,7 +25,7 @@
                         <p class="muted m-0 text-sm">
                             {{ \App\Support\AttachmentStore::readableSize($attachment->size_bytes) }}
                             &middot; {{ $attachment->uploader?->name ?? __('Deleted user') }}
-                            &middot; <time datetime="{{ $attachment->created_at->toIso8601String() }}">{{ $attachment->created_at->timezone($viewer->timezone)->format('j M Y H:i') }}</time>
+                            &middot; <time datetime="{{ $attachment->created_at->toIso8601String() }}">{{ \App\Support\Dates::format($attachment->created_at->timezone($viewer->timezone), time: true) }}</time>
                         </p>
                     </div>
 

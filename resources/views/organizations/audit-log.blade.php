@@ -62,7 +62,7 @@
                     <tbody>
                         @foreach ($events as $event)
                             <tr>
-                                <td class="whitespace-nowrap"><time datetime="{{ $event->created_at->toIso8601String() }}">{{ $event->created_at->timezone(auth()->user()->timezone)->format('j M Y H:i') }}</time></td>
+                                <td class="whitespace-nowrap"><time datetime="{{ $event->created_at->toIso8601String() }}">{{ \App\Support\Dates::format($event->created_at->timezone(auth()->user()->timezone), time: true) }}</time></td>
                                 <td>{{ $event->actor?->name ?? __('System') }}</td>
                                 <td><code>{{ $event->action }}</code></td>
                                 <td>{{ $event->subject_label }}</td>

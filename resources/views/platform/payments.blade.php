@@ -30,7 +30,7 @@
                     <tbody>
                         @foreach ($payments as $payment)
                             <tr>
-                                <td class="whitespace-nowrap">{{ $payment->created_at->timezone(auth()->user()->timezone)->format('j M Y') }}</td>
+                                <td class="whitespace-nowrap">{{ \App\Support\Dates::format($payment->created_at->timezone(auth()->user()->timezone)) }}</td>
                                 <td>{{ $payment->organization?->name }}</td>
                                 <td>{{ $payment->requester?->email }}</td>
                                 <td><code>{{ $payment->provider_reference }}</code></td>

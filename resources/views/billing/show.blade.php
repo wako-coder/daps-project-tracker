@@ -28,9 +28,9 @@
                 <dt>{{ __('Status') }}</dt>
                 <dd>
                     @switch($limits->state())
-                        @case('trial') {{ __('Free trial until :date', ['date' => $subscription->trial_ends_at->timezone($organization->timezone)->format('j M Y')]) }} @break
-                        @case('active') {{ __('Paid until :date', ['date' => $subscription->current_period_end->timezone($organization->timezone)->format('j M Y')]) }} @break
-                        @case('grace') <span class="danger">{{ __('Payment overdue since :date', ['date' => $subscription->current_period_end->timezone($organization->timezone)->format('j M Y')]) }}</span> @break
+                        @case('trial') {{ __('Free trial until :date', ['date' => \App\Support\Dates::format($subscription->trial_ends_at->timezone($organization->timezone))]) }} @break
+                        @case('active') {{ __('Paid until :date', ['date' => \App\Support\Dates::format($subscription->current_period_end->timezone($organization->timezone))]) }} @break
+                        @case('grace') <span class="danger">{{ __('Payment overdue since :date', ['date' => \App\Support\Dates::format($subscription->current_period_end->timezone($organization->timezone))]) }}</span> @break
                         @default {{ __('No paid plan') }}
                     @endswitch
                 </dd>
@@ -168,7 +168,7 @@
                     <tbody>
                         @foreach ($payments as $payment)
                             <tr>
-                                <td class="whitespace-nowrap">{{ $payment->created_at->timezone(auth()->user()->timezone)->format('j M Y') }}</td>
+                                <td class="whitespace-nowrap">{{ \App\Support\Dates::format($payment->created_at->timezone(auth()->user()->timezone)) }}</td>
                                 <td><code>{{ $payment->provider_reference }}</code></td>
                                 <td>{{ __($plans[$payment->plan]['name'] ?? $payment->plan) }} · {{ trans_choice(':count month|:count months', $payment->months) }}</td>
                                 <td>

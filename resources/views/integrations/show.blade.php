@@ -55,7 +55,7 @@
                                 <td>{{ $token->ability === 'write' ? __('Read and write') : __('Read only') }}</td>
                                 <td>{{ $token->creator?->name ?? '—' }}</td>
                                 <td>{{ $token->last_used_at?->diffForHumans() ?? __('Never') }}</td>
-                                <td>{{ $token->expires_at?->timezone(auth()->user()->timezone)->format('j M Y') ?? __('Never') }}</td>
+                                <td>{{ \App\Support\Dates::format($token->expires_at?->timezone(auth()->user()->timezone)) ?? __('Never') }}</td>
                                 <td class="actions">
                                     @if ($token->revoked_at)
                                         <span class="badge">{{ __('Revoked') }}</span>
@@ -192,7 +192,7 @@
                     <tbody>
                         @foreach ($deliveries as $delivery)
                             <tr>
-                                <td class="whitespace-nowrap">{{ $delivery->created_at->timezone(auth()->user()->timezone)->format('j M H:i') }}</td>
+                                <td class="whitespace-nowrap">{{ \App\Support\Dates::format($delivery->created_at->timezone(auth()->user()->timezone), year: false, time: true) }}</td>
                                 <td><code>{{ $delivery->event }}</code></td>
                                 <td class="break-all text-sm">{{ $delivery->endpoint?->url }}</td>
                                 <td>

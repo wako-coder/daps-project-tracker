@@ -50,7 +50,7 @@
                 <dt>{{ __('Start date') }}</dt>
                 <dd class="text-base">
                     @if ($task->start_date)
-                        <time datetime="{{ $task->start_date->toDateString() }}">{{ $task->start_date->format('j M Y') }}</time>
+                        <time datetime="{{ $task->start_date->toDateString() }}">{{ \App\Support\Dates::format($task->start_date) }}</time>
                     @else
                         <span class="muted">—</span>
                     @endif
@@ -153,7 +153,7 @@
                     <li class="border-b border-line py-2 text-sm last:border-b-0">
                         <strong>{{ $event->actor?->name ?? __('System') }}</strong>
                         <code>{{ $event->action }}</code>
-                        <time class="muted whitespace-nowrap" datetime="{{ $event->created_at->toIso8601String() }}">{{ $event->created_at->timezone(auth()->user()->timezone)->format('j M Y H:i') }}</time>
+                        <time class="muted whitespace-nowrap" datetime="{{ $event->created_at->toIso8601String() }}">{{ \App\Support\Dates::format($event->created_at->timezone(auth()->user()->timezone), time: true) }}</time>
                         @if ($event->changes)
                             <span class="muted block break-words">{{ \App\Http\Controllers\AuditLogController::describe($event) }}</span>
                         @endif

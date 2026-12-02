@@ -134,7 +134,7 @@
                         @foreach ($expenses as $expense)
                             <tr id="expense-{{ $expense->id }}">
                                 <td class="whitespace-nowrap">
-                                    <a href="{{ route('expenses.show', [$organization, $expense]) }}">{{ $expense->spent_on->format('j M Y') }}</a>
+                                    <a href="{{ route('expenses.show', [$organization, $expense]) }}">{{ \App\Support\Dates::format($expense->spent_on) }}</a>
                                 </td>
                                 @unless ($project)
                                     <td>
