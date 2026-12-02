@@ -6,13 +6,13 @@
 --}}
 @php
     $steps = [
-        ['target' => null, 'title' => __('Welcome to Project Tracker'), 'text' => __('A one-minute look at where things are. You can leave the tour at any time and start it again from your profile.')],
+        ['target' => null, 'title' => __('Welcome to Hojiko'), 'text' => __('A one-minute look at where things are. You can leave the tour at any time and start it again from your profile.')],
         ['target' => 'projects', 'title' => __('Projects'), 'text' => __('Every project of :organization, with its tasks, budget, expenses, files and documents.', ['organization' => $organization->name])],
         ['target' => 'new-project', 'title' => __('Start a project'), 'text' => __('Create one empty, or from a template with its milestones and tasks already laid out.')],
         ['target' => 'my-tasks', 'title' => __('Your tasks'), 'text' => __('Everything assigned to you, across all projects, with what is due first.')],
         ['target' => 'search', 'title' => __('Find anything'), 'text' => __('Search projects, tasks and documents. Type a reference such as BOR-12 to jump straight to a task.')],
         ['target' => 'notifications', 'title' => __('Notifications'), 'text' => __('Assignments, mentions and approvals arrive here, and by email or Telegram if you choose.')],
-        ['target' => 'language', 'title' => __('Your language'), 'text' => __('Use Project Tracker in English, Amharic or Afaan Oromo.')],
+        ['target' => 'language', 'title' => __('Your language'), 'text' => __('Use Hojiko in English, Amharic or Afaan Oromo.')],
         ['target' => 'settings', 'title' => __('Settings'), 'text' => __('Invite people, choose the plan and connect other tools.')],
     ];
 @endphp

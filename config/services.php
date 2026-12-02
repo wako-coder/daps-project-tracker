@@ -32,7 +32,7 @@ return [
     'brevo' => [
         'key' => env('BREVO_API_KEY'),
         'from_address' => env('MAIL_FROM_ADDRESS'),
-        'from_name' => env('MAIL_FROM_NAME', 'Project Tracker'),
+        'from_name' => env('MAIL_FROM_NAME', 'Hojiko'),
     ],
 
     'slack' => [

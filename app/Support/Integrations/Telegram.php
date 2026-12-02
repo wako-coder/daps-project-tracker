@@ -55,14 +55,14 @@ class Telegram
             $user = User::where('telegram_link_code', $m[1])->where('telegram_link_expires_at', '>', now())->first();
 
             if ($user === null) {
-                return [$chatId, __('This link has expired. Open your profile in Project Tracker and press "Connect Telegram" again.')];
+                return [$chatId, __('This link has expired. Open your profile in Hojiko and press "Connect Telegram" again.')];
             }
 
             // One chat belongs to one account.
             User::where('telegram_chat_id', $chatId)->whereKeyNot($user->id)->update(['telegram_chat_id' => null]);
             $user->forceFill(['telegram_chat_id' => $chatId, 'telegram_link_code' => null, 'telegram_link_expires_at' => null])->save();
 
-            return [$chatId, __('Connected. Your Project Tracker notifications will come here, :name. Send /stop to end them.', ['name' => $user->name])];
+            return [$chatId, __('Connected. Your Hojiko notifications will come here, :name. Send /stop to end them.', ['name' => $user->name])];
         }
 
         if ($text === '/stop') {
@@ -71,6 +71,6 @@ class Telegram
             return [$chatId, __('Disconnected. You will get no more notifications here.')];
         }
 
-        return [$chatId, __('To get notifications here, open your profile in Project Tracker and press "Connect Telegram".')];
+        return [$chatId, __('To get notifications here, open your profile in Hojiko and press "Connect Telegram".')];
     }
 }

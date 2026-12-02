@@ -194,13 +194,13 @@ class ExpensesTest extends TestCase
     public function test_the_create_form_preselects_a_task_of_this_project_only(): void
     {
         $task = Task::factory()->for($this->project)->create(['title' => 'Pour the slab']);
-        $otherTask = Task::factory()->for(Project::factory()->for($this->organization)->create())->create();
+        $otherTask = Task::factory()->for(Project::factory()->for($this->organization)->create())->create(['title' => 'Paint another building']);
 
         $this->actingAs($this->member)->get($this->storeUrl()."/create?task={$task->id}")
             ->assertOk()->assertSee('value="'.$task->id.'" selected', false);
 
         $this->actingAs($this->member)->get($this->storeUrl()."/create?task={$otherTask->id}")
-            ->assertOk()->assertDontSee('value="'.$otherTask->id.'"', false);
+            ->assertOk()->assertDontSee('Paint another building'); // (Its id may equal some other option's, so the title is checked.)
     }
 
     public function test_save_and_submit_below_the_receipt_limit_submits(): void

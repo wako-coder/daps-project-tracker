@@ -13,7 +13,7 @@ services:
     autoDeploy: false
     envVars:
       - key: APP_NAME
-        value: Project Tracker
+        value: Hojiko
       - key: APP_KEY
         sync: false
       - key: APP_URL

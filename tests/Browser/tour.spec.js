@@ -10,7 +10,7 @@ test('a newcomer sees the tour once, and can step through it', async ({ page }) 
     await page.locator('main a[href*="/orgs/"]').first().click();
 
     const card = page.getByRole('dialog');
-    await expect(card).toContainText('Welcome to Project Tracker');
+    await expect(card).toContainText('Welcome to Hojiko');
     for (const title of ['Projects', 'Start a project', 'Your tasks', 'Find anything', 'Notifications', 'Your language', 'Settings']) {
         await card.getByRole('button', { name: /Next|Done/ }).click();
         await expect(card.locator('h2')).toHaveText(title);

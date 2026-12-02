@@ -54,7 +54,7 @@ class Chapa
                 'callback_url' => route('chapa.callback'),
                 'return_url' => route('billing.chapa.return', [$organization, 'tx_ref' => $payment->provider_reference]),
                 'customization' => [
-                    'title' => 'Project Tracker',
+                    'title' => 'Hojiko',
                     // Letters, digits and spaces only: Chapa refuses some punctuation here.
                     'description' => preg_replace('/[^A-Za-z0-9 ]/', '', ucfirst($payment->plan).' plan '.$payment->months.' months'),
                 ],

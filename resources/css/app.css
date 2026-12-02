@@ -20,16 +20,23 @@
     --color-ok-soft: var(--ok-bg);
     --color-error-soft: var(--error-bg);
     --color-warn-soft: var(--warn-bg);
-    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Ethiopic", "Nyala", sans-serif;
+    --color-gold: var(--gold);
+    --color-accent-soft: var(--accent-soft);
+    --font-sans: "Inter Variable", "Noto Sans Ethiopic Variable", system-ui, -apple-system, "Segoe UI", Roboto, "Nyala", sans-serif;
+    --font-display: "Fraunces Variable", "Noto Sans Ethiopic Variable", Georgia, "Nyala", serif;
 }
 
 :root {
-    --bg: #f6f7f9;
+    /* Hojiko: deep green, a warm gold, warm paper. */
+    --brand: #1d5c48;
+    --gold: #c98a1e;
+    --bg: #f7f5ef;
     --surface: #ffffff;
-    --text: #1c2430;
-    --muted: #5d6878;
-    --border: #dfe3ea;
-    --accent: #1f6f5c;
+    --text: #1b2420;
+    --muted: #5d6862;
+    --border: #e3dfd4;
+    --accent: #1d5c48;
+    --accent-soft: #e4efe9;
     --accent-text: #ffffff;
     --danger: #b3261e;
     --ok-bg: #e6f4ee;
@@ -40,12 +47,14 @@
 
 @media (prefers-color-scheme: dark) {
     :root {
-        --bg: #12161c;
-        --surface: #1b212a;
-        --text: #e8ecf1;
-        --muted: #9aa5b5;
-        --border: #2e3744;
-        --accent: #4fb39a;
+        --gold: #e6b04d;
+        --bg: #121614;
+        --surface: #1a201d;
+        --text: #ebeee9;
+        --muted: #9ca8a1;
+        --border: #2c3530;
+        --accent: #5cbf9a;
+        --accent-soft: #1c2e27;
         --accent-text: #0d1a16;
         --danger: #f2877f;
         --ok-bg: #173028;
@@ -61,11 +70,13 @@
         font-family: var(--font-sans);
         font-size: 16px;
         line-height: 1.5;
+        font-feature-settings: "cv11", "ss01";
+        -webkit-font-smoothing: antialiased;
     }
 
     a { color: var(--accent); text-decoration: underline; }
 
-    h1 { font-size: 1.6rem; font-weight: 700; margin: 0 0 1rem; }
+    h1 { font-family: var(--font-display); font-size: 1.75rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; margin: 0 0 1rem; }
     h2 { font-size: 1.15rem; font-weight: 700; margin: 0 0 .75rem; }
     h3 { font-size: 1rem; font-weight: 700; margin: 1.5rem 0 .25rem; }
     p { margin: 0 0 1rem; }
@@ -165,6 +176,7 @@
     .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
     
     .badge {
+        font-family: var(--font-sans);
         display: inline-block;
         font-size: .75rem;
         font-weight: 600;

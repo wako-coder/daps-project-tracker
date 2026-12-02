@@ -28,7 +28,7 @@
         </thead>
         <tbody>
             <tr>
-                <td>{{ __('Project Tracker, :plan plan', ['plan' => __(config('plans.plans.'.$invoice->plan.'.name', $invoice->plan))]) }} · {{ trans_choice(':count month|:count months', $payment->months) }}</td>
+                <td>{{ __('Hojiko, :plan plan', ['plan' => __(config('plans.plans.'.$invoice->plan.'.name', $invoice->plan))]) }} · {{ trans_choice(':count month|:count months', $payment->months) }}</td>
                 <td>{{ \App\Support\Dates::format($invoice->period_start) }} – {{ \App\Support\Dates::format($invoice->period_end) }}</td>
                 <td class="num">{{ \App\Support\Money::format($invoice->amount_santim) }}</td>
             </tr>

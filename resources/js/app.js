@@ -1,3 +1,9 @@
+// Hojiko type: Inter for reading, Fraunces for headings, Noto Sans Ethiopic for
+// Amharic in both. Bundled with the site (imported here, not in app.css, so Vite
+// copies the font files), not fetched from a font service.
+import '@fontsource-variable/inter';
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/noto-sans-ethiopic';
 // Alpine.js ships with Livewire (loaded by @livewireScripts in the layout),
 // so it is not imported here. Page-specific scripts go in this file.
 import Sortable from 'sortablejs';

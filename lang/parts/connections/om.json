@@ -9,7 +9,7 @@
     "Calendar link": "Geessituu kaalaandarii",
     "Connect Telegram": "Telegram walqabsiisi",
     "Connected. Notifications you choose above also come to Telegram.": "Walqabateera. Beeksisni armaan olitti filatte Telegram irrattis ni dhufa.",
-    "Connected. Your Project Tracker notifications will come here, :name. Send /stop to end them.": "Walqabateera. Beeksisni Project Tracker kee asitti dhufa, :name. Dhaabuuf /stop ergi.",
+    "Connected. Your Hojiko notifications will come here, :name. Send /stop to end them.": "Walqabateera. Beeksisni Hojiko kee asitti dhufa, :name. Dhaabuuf /stop ergi.",
     "Disconnect Telegram": "Telegram addaan kuti",
     "Disconnected. You will get no more notifications here.": "Addaan citeera. Kana booda asitti beeksisa hin argattu.",
     "Get your notifications in Telegram. The button opens our bot; press Start there to finish.": "Beeksisa kee Telegram irratti argadhu. Qabduun kun bot keenya bana; xumuruuf achitti Start tuqi.",
@@ -30,8 +30,8 @@
     "The calendar link was turned off.": "Geessituun kaalaandarii dhaameera.",
     "The project calendar link was turned off.": "Geessituun kaalaandarii pirojektii dhaameera.",
     "The tasks and milestones of this project in any calendar app. Anyone with the link can see them, so share it only with the people who need it.": "Hojiiwwanii fi sadarkaalee ijoo pirojektii kanaa appii kaalaandarii kamiyyuu keessatti. Namni geessituu qabu kamiyyuu isaan arguu danda'a, kanaaf namoota isa barbaadan qofaaf qoodi.",
-    "This link has expired. Open your profile in Project Tracker and press \"Connect Telegram\" again.": "Geessituun kun yeroon isaa darbeera. Project Tracker keessatti piroofaayilii kee banii irra deebi'ii \"Telegram walqabsiisi\" tuqi.",
-    "To get notifications here, open your profile in Project Tracker and press \"Connect Telegram\".": "Asitti beeksisa argachuuf, Project Tracker keessatti piroofaayilii kee banii \"Telegram walqabsiisi\" tuqi.",
+    "This link has expired. Open your profile in Hojiko and press \"Connect Telegram\" again.": "Geessituun kun yeroon isaa darbeera. Hojiko keessatti piroofaayilii kee banii irra deebi'ii \"Telegram walqabsiisi\" tuqi.",
+    "To get notifications here, open your profile in Hojiko and press \"Connect Telegram\".": "Asitti beeksisa argachuuf, Hojiko keessatti piroofaayilii kee banii \"Telegram walqabsiisi\" tuqi.",
     "Use a share link from Google Drive, OneDrive, SharePoint, Dropbox or Box.": "Geessituu qooduu Google Drive, OneDrive, SharePoint, Dropbox yookaan Box irraa fayyadami.",
     "Your tasks with due dates in Google Calendar, Outlook or your phone. Add the link as a calendar \"from URL\"; it updates by itself. Keep the link private: anyone with it can see your tasks.": "Hojiiwwan kee guyyaa xumuraa qaban Google Calendar, Outlook yookaan bilbila kee irratti. Geessituu akka kaalaandarii \"from URL\" tti dabali; ofumaan haaromfama. Geessituu dhoksaatti qabadhu: namni isa qabu kamiyyuu hojiiwwan kee arguu danda'a."
 }

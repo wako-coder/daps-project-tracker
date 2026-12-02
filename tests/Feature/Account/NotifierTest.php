@@ -297,7 +297,7 @@ class NotifierTest extends TestCase
 
         $english = $messages[1]->getOriginalMessage();
         $this->assertSame('Abebe Actor assigned BOL-2 Pour the foundation to you', $english->getSubject());
-        $this->assertStringContainsString('Open in Project Tracker', $english->getHtmlBody());
+        $this->assertStringContainsString('Open in Hojiko', $english->getHtmlBody());
 
         $this->assertSame('en', app()->getLocale(), 'Sending in another language does not change the current one.');
     }
