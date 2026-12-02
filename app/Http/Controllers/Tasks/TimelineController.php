@@ -76,7 +76,9 @@ class TimelineController extends Controller
         });
 
         $weeks = [];
-        for ($week = $start; $week->lte($end); $week = $week->addWeek()) {
+        // About ten labels at most, so they stay readable on a long project.
+        $step = max(1, (int) ceil($days / 7 / 10));
+        for ($week = $start; $week->lte($end); $week = $week->addWeeks($step)) {
             $weeks[] = ['label' => $week->format('j M'), 'left' => $at($week)];
         }
 

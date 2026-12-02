@@ -16,7 +16,8 @@
 
     @php($canWrite = $role->canWrite())
 
-    <section class="card">
+    {{-- The drag state covers the whole card: the bars and the dates panel under them share it. --}}
+    <section class="card" x-data="timelineDrag({{ $days }})">
         <div class="mb-3 flex flex-wrap items-end gap-4">
             <form method="GET" class="inline-form">
                 <label>
@@ -68,7 +69,7 @@
             <p class="muted text-sm">{{ __('Each bar runs from a task\'s start date to its due date. Diamonds are milestones; the vertical line is today.') }}
                 @if ($canWrite) {{ __('Drag a bar to move a task, or drag its right end to change the due date.') }} @endif</p>
 
-            <div class="table-wrap" x-data="timelineDrag({{ $days }}, @js($windowStart->toDateString()))">
+            <div class="table-wrap">
                 <table class="min-w-[720px]">
                     <thead>
                         <tr>

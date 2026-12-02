@@ -48,7 +48,7 @@ class Workload
             ->where('organization_id', $organization->id)
             ->whereBetween('spent_on', [$first->toDateString(), $first->addDays(6)->toDateString()])
             ->when($projectId, fn ($q) => $q->where('project_id', $projectId))
-            ->groupBy('user_id')->pluck(DB::raw('sum(minutes)'), 'user_id');
+            ->groupBy('user_id')->selectRaw('user_id, sum(minutes) as minutes')->pluck('minutes', 'user_id');
 
         $rows = $members->map(function ($member) use ($tasks, $weeks, $first, $logged) {
             $cells = [];

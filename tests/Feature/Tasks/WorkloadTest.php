@@ -69,7 +69,11 @@ class WorkloadTest extends TestCase
     {
         $task = $this->task(['title' => 'Order cement', 'due_date' => '2027-01-13', 'estimate_minutes' => 120]);
 
+        // Time logged this week is shown beside the capacity.
+        $this->project->timeEntries()->forceCreate(['organization_id' => $this->organization->id, 'user_id' => $this->almaz->id, 'spent_on' => '2027-01-05', 'minutes' => 150]);
+
         $this->actingAs($this->owner)->get("/orgs/{$this->organization->id}/workload")->assertOk()
+            ->assertSee('2:30 h logged this week')
             ->assertSeeInOrder(['Almaz Bekele', '2:00', '1 task']);
 
         $this->get("/orgs/{$this->organization->id}/workload?member={$this->almaz->id}&week=2027-01-11")->assertOk()->assertSee('Order cement');
