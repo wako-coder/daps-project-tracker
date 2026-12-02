@@ -22,8 +22,8 @@
     --color-warn-soft: var(--warn-bg);
     --color-gold: var(--gold);
     --color-accent-soft: var(--accent-soft);
-    --font-sans: "Inter Variable", "Noto Sans Ethiopic Variable", system-ui, -apple-system, "Segoe UI", Roboto, "Nyala", sans-serif;
-    --font-display: "Fraunces Variable", "Noto Sans Ethiopic Variable", Georgia, "Nyala", serif;
+    --font-sans: "IBM Plex Sans Variable", "Noto Sans Ethiopic Variable", system-ui, -apple-system, "Segoe UI", Roboto, "Nyala", sans-serif;
+    --font-display: var(--font-sans);
 }
 
 :root {
@@ -70,13 +70,12 @@
         font-family: var(--font-sans);
         font-size: 16px;
         line-height: 1.5;
-        font-feature-settings: "cv11", "ss01";
         -webkit-font-smoothing: antialiased;
     }
 
     a { color: var(--accent); text-decoration: underline; }
 
-    h1 { font-family: var(--font-display); font-size: 1.75rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; margin: 0 0 1rem; }
+    h1 { font-family: var(--font-display); font-size: 1.7rem; font-weight: 600; letter-spacing: -0.015em; line-height: 1.2; margin: 0 0 1rem; }
     h2 { font-size: 1.15rem; font-weight: 700; margin: 0 0 .75rem; }
     h3 { font-size: 1rem; font-weight: 700; margin: 1.5rem 0 .25rem; }
     p { margin: 0 0 1rem; }
@@ -116,6 +115,38 @@
     
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin: 0 0 20px; }
     .card-narrow { max-width: 480px; }
+
+    /* The public page (resources/views/home.blade.php). */
+    .hero-title { font-size: clamp(2.2rem, 4.6vw, 3.4rem); font-weight: 600; line-height: 1.1; letter-spacing: -0.025em; margin: 0 0 1.25rem; }
+    .section-title { font-family: var(--font-display); font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; margin: 0 0 1rem; }
+    .button.button-large { padding: 12px 20px; font-size: 1rem; }
+    .button.button-light { background: #fff; color: var(--brand); border-color: #fff; }
+    .plain-list { margin: 0 0 1rem; padding: 0 0 0 1.1em; list-style: disc; display: flex; flex-direction: column; gap: .4rem; }
+    .plain-list li::marker { color: var(--accent); }
+    /* The walk-through of one expense: numbered, in a row on wide screens. */
+    .steps { counter-reset: step; list-style: none; margin: 0; padding: 0; display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    .steps li { counter-increment: step; padding-top: 14px; border-top: 2px solid var(--accent); }
+    .steps li::before { content: counter(step); display: block; margin-bottom: 6px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent); }
+    .also-list { display: grid; gap: 20px 40px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); margin: 0; }
+    .also-list dt { font-weight: 600; }
+    .also-list dd { margin: 2px 0 0; color: var(--muted); }
+    .browser-frame { overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-shadow: 0 1px 2px rgb(0 0 0 / .04), 0 24px 48px -16px rgb(29 92 72 / .28); }
+    .browser-frame img { display: block; width: 100%; height: auto; }
+    .browser-bar { display: flex; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--border); background: var(--bg); }
+    .browser-bar span { width: 10px; height: 10px; border-radius: 50%; background: var(--border); }
+    .local-point { display: flex; flex-direction: column; gap: 4px; padding-left: 14px; border-left: 3px solid var(--gold); font-size: .92rem; }
+    .local-point span { color: var(--muted); }
+    .audience { padding: 20px; border-radius: var(--radius); background: var(--accent-soft); }
+    .audience h3 { margin: 0 0 .4rem; font-size: 1.1rem; font-weight: 600; }
+    .audience p { margin: 0; }
+    .plan-card { display: flex; flex-direction: column; gap: 12px; padding: 24px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+    .plan-card-featured { border: 2px solid var(--accent); box-shadow: 0 18px 40px -20px rgb(29 92 72 / .45); }
+    .plan-price { margin: 0; font-family: var(--font-display); font-size: 1.9rem; font-weight: 600; }
+    .faq { border-bottom: 1px solid var(--border); padding: 16px 0; }
+    .faq summary { cursor: pointer; font-weight: 600; font-size: 1.05rem; }
+    .faq p { margin: .6rem 0 0; color: var(--muted); }
+    .cta-band { background: var(--brand); color: #fff; }
+    .cta-band .section-title { color: #fff; }
 
     /* A heading over a group of links in the sidebar. */
     .nav-group { margin: 1rem 0 0; padding: 0 .5rem; font-size: .72rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }

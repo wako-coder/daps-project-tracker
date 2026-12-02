@@ -28,7 +28,15 @@ class OnboardingTest extends TestCase
             ->assertSee('Know where every birr of a project has gone')
             ->assertSee('Start a free trial')
             ->assertSee('ETB 1,500.00')
-            ->assertSee('ETB 4,500.00');
+            ->assertSee('ETB 4,500.00')
+            // A shared link shows a picture and a summary.
+            ->assertSee('<meta property="og:image" content="'.asset('images/landing/share.jpg').'">', false)
+            ->assertSee('<meta name="description" content="Plan the work', false);
+
+        // The pictures the page shows are in the repository.
+        foreach (['overview', 'budget', 'timeline', 'expenses', 'share'] as $picture) {
+            $this->assertFileExists(public_path("images/landing/{$picture}.jpg"));
+        }
 
         $this->get('/terms')->assertOk()->assertSee('Terms of service')->assertSee('not yet been reviewed by a lawyer');
         $this->get('/privacy')->assertOk()->assertSee('Privacy policy')->assertSee('What we keep');
