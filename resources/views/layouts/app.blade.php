@@ -21,13 +21,6 @@
     @auth
         @php($navOrganization = request()->route('organization') instanceof \App\Models\Organization ? request()->route('organization') : null)
         <div class="md:flex md:min-h-screen" x-data="{ open: false }">
-            {{-- Phone: a top bar with a menu button. The sidebar below is the same element on every screen size. --}}
-            <header class="flex items-center justify-between border-b border-line bg-surface px-4 py-3 md:hidden">
-                <a class="no-underline" href="{{ route('home') }}"><x-logo :size="26" /></a>
-                <button type="button" class="rounded border border-line px-3 py-1 text-sm font-semibold"
-                        x-on:click="open = ! open" x-bind:aria-expanded="open.toString()" aria-controls="sidebar">{{ __('Menu') }}</button>
-            </header>
-
             <aside id="sidebar"
                    class="sidebar hidden w-full shrink-0 flex-col md:sticky md:top-0 md:flex md:h-screen md:w-60 md:overflow-y-auto"
                    x-bind:class="{ 'hidden': ! open, 'flex': open }">
@@ -80,28 +73,34 @@
                     @endif
                 </nav>
 
-                <div class="mt-auto flex flex-col gap-3 border-t border-line px-5 py-4 text-sm">
-                    @if (auth()->user()->is_platform_admin)
-                        <a href="{{ route('platform.organizations') }}" class="text-muted">{{ __('Service admin') }}</a>
-                    @endif
-                    <div data-tour="language">@include('partials.language-switch')</div>
-                    <a href="{{ route('profile.show') }}" class="text-muted">{{ auth()->user()->name }}</a>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button class="link-button" type="submit">{{ __('Log out') }}</button>
-                    </form>
-                </div>
             </aside>
 
-            <main id="main" class="min-w-0 flex-1 px-4 pb-12 pt-6 md:px-8">
-                <div class="mx-auto max-w-5xl">
-                    {{-- Search (inside an organization) and the notification bell, when those modules are installed. --}}
-                    <div class="mb-4 flex items-center justify-end gap-3 empty:hidden">@if ($navOrganization)<div data-tour="search">@includeIf('search.partials.box', ['organization' => $navOrganization])</div>@endif <div data-tour="notifications">@includeIf('notifications.partials.bell')</div></div>
-                    @include('partials.flash')
-                    @yield('content')
-                    @stack('tour')
-                </div>
-            </main>
+            <div class="flex min-w-0 flex-1 flex-col">
+                {{-- The top bar: the menu button and logo on a phone, search, notifications and the person signed in. --}}
+                <header class="topbar">
+                    <button type="button" class="icon-button md:hidden" x-on:click="open = ! open"
+                            x-bind:aria-expanded="open.toString()" aria-controls="sidebar">
+                        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                        <span class="sr-only">{{ __('Menu') }}</span>
+                    </button>
+                    <a class="no-underline md:hidden" href="{{ route('home') }}"><x-logo :size="24" :name="false" /></a>
+                    <div class="min-w-0 flex-1">
+                        @if ($navOrganization)
+                            <div data-tour="search">@includeIf('search.partials.box', ['organization' => $navOrganization])</div>
+                        @endif
+                    </div>
+                    <div data-tour="notifications">@includeIf('notifications.partials.bell')</div>
+                    <x-user-menu />
+                </header>
+
+                <main id="main" class="min-w-0 flex-1 px-4 pb-12 pt-6 md:px-8">
+                    <div class="mx-auto max-w-7xl">
+                        @include('partials.flash')
+                        @yield('content')
+                        @stack('tour')
+                    </div>
+                </main>
+            </div>
         </div>
     @else
         <header class="border-b border-line bg-surface">

@@ -35,6 +35,7 @@ test('the site installs as an app and keeps My tasks for offline reading', async
     expect(await page.evaluate(async () => (await (await caches.open('pt-pages')).keys()).map((r) => new URL(r.url).pathname))).toEqual([myTasks]);
 
     // Logging out removes the offline copy.
+    await page.locator('.avatar-button').click(); // log out is in the account menu
     await page.getByRole('button', { name: 'Log out' }).click();
     await expect.poll(() => page.evaluate(async () => (await caches.keys()).includes('pt-pages'))).toBe(false);
 });

@@ -69,7 +69,7 @@
         <div class="mx-auto grid max-w-6xl gap-8 px-4 py-10 md:grid-cols-[2fr_1fr_1fr]">
             <div>
                 <x-logo />
-                <p class="muted mt-3 max-w-sm text-sm">{{ __('Project budgets you can trust, for teams in Ethiopia. A product of DAPS Analytics.') }}</p>
+                <p class="muted mt-3 max-w-sm text-sm">{{ __('Project budgets you can trust, for teams in Ethiopia.') }} {{ __('Built by :name.', ['name' => 'Wakweya Kumsa']) }}</p>
             </div>
             <nav aria-label="{{ __('Product') }}">
                 <h2 class="mb-2 text-sm">{{ __('Product') }}</h2>
@@ -88,7 +88,7 @@
                 </ul>
             </nav>
         </div>
-        <p class="muted mx-auto max-w-6xl border-t border-line px-4 py-4 text-xs">© {{ now()->year }} DAPS Analytics</p>
+        <p class="muted mx-auto max-w-6xl border-t border-line px-4 py-4 text-xs">© {{ now()->year }} Wakweya Kumsa</p>
     </footer>
 
     @livewireScripts

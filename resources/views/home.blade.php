@@ -20,7 +20,14 @@
             <p class="max-w-xl text-lg text-muted">{{ __('Plan the work, set the budget by category, record expenses with receipts, and approve them. See spent against budget at any moment.') }}</p>
             <p class="mt-6 flex flex-wrap gap-3">
                 <a class="button button-large" href="{{ route('register') }}">{{ __('Start a free trial') }}</a>
-                <a class="button button-quiet button-large" href="#pricing">{{ __('See the plans') }}</a>
+                @if (\App\Support\Demo\DemoAccount::enabled())
+                    <form method="POST" action="{{ route('demo.login') }}" class="contents">
+                        @csrf
+                        <button type="submit" class="button button-quiet button-large">{{ __('Try the demo') }}</button>
+                    </form>
+                @else
+                    <a class="button button-quiet button-large" href="#pricing">{{ __('See the plans') }}</a>
+                @endif
             </p>
             <p class="muted mt-4 text-sm">{{ __(':days days free. No card needed.', ['days' => $trialDays]) }} {{ __('Paid in birr through Chapa.') }}</p>
         </div>

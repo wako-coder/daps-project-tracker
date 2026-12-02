@@ -5,6 +5,7 @@ use App\Http\Middleware\EnsureEmailIsVerified;
 use App\Http\Middleware\EnsureOrganizationMember;
 use App\Http\Middleware\EnsurePlanAllows;
 use App\Http\Middleware\EnsurePlatformAdmin;
+use App\Http\Middleware\LimitDemo;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\SetTenantContext;
@@ -32,7 +33,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // The database must know the tenant before route model binding loads
         // anything, so this runs ahead of SubstituteBindings.
-        $middleware->web(append: [SetTenantContext::class, SetLocale::class, SecurityHeaders::class]);
+        $middleware->web(append: [SetTenantContext::class, SetLocale::class, SecurityHeaders::class, LimitDemo::class]);
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: SetTenantContext::class);
 
         $middleware->redirectGuestsTo('/login');

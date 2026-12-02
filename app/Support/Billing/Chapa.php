@@ -5,6 +5,7 @@ namespace App\Support\Billing;
 use App\Models\Organization;
 use App\Models\Payment;
 use App\Models\User;
+use App\Support\Demo\DemoAccount;
 use App\Support\Tenant;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -42,24 +43,31 @@ class Chapa
     {
         $name = trim((string) $payer->name);
 
+        $request = [
+            'amount' => number_format($payment->amount_santim / 100, 2, '.', ''),
+            'currency' => 'ETB',
+            'email' => $payer->email,
+            'first_name' => Str::limit(Str::before($name, ' ') ?: $name, 50, ''),
+            'last_name' => Str::limit(Str::after($name, ' ') !== $name ? Str::after($name, ' ') : '-', 50, ''),
+            'tx_ref' => $payment->provider_reference,
+            'callback_url' => route('chapa.callback'),
+            'return_url' => route('billing.chapa.return', [$organization, 'tx_ref' => $payment->provider_reference]),
+            'customization' => [
+                'title' => 'Hojiko',
+                // Letters, digits and spaces only: Chapa refuses some punctuation here.
+                'description' => preg_replace('/[^A-Za-z0-9 ]/', '', ucfirst($payment->plan).' plan '.$payment->months.' months'),
+            ],
+            'meta' => ['hide_receipt' => false],
+        ];
+
+        // The demo's people have no real address (App\Support\Demo\DemoAccount); Chapa does not need one.
+        if (DemoAccount::isDemo($payer)) {
+            unset($request['email']);
+        }
+
         $response = Http::withToken((string) config('services.chapa.secret_key'))
             ->acceptJson()->asJson()->timeout(20)
-            ->post(self::API.'/transaction/initialize', [
-                'amount' => number_format($payment->amount_santim / 100, 2, '.', ''),
-                'currency' => 'ETB',
-                'email' => $payer->email,
-                'first_name' => Str::limit(Str::before($name, ' ') ?: $name, 50, ''),
-                'last_name' => Str::limit(Str::after($name, ' ') !== $name ? Str::after($name, ' ') : '-', 50, ''),
-                'tx_ref' => $payment->provider_reference,
-                'callback_url' => route('chapa.callback'),
-                'return_url' => route('billing.chapa.return', [$organization, 'tx_ref' => $payment->provider_reference]),
-                'customization' => [
-                    'title' => 'Hojiko',
-                    // Letters, digits and spaces only: Chapa refuses some punctuation here.
-                    'description' => preg_replace('/[^A-Za-z0-9 ]/', '', ucfirst($payment->plan).' plan '.$payment->months.' months'),
-                ],
-                'meta' => ['hide_receipt' => false],
-            ]);
+            ->post(self::API.'/transaction/initialize', $request);
 
         $url = $response->json('data.checkout_url');
 

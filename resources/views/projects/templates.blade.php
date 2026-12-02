@@ -25,7 +25,7 @@
                     <tbody>
                         @foreach ($templates as $template)
                             <tr>
-                                <td><strong>{{ $template->name }}</strong>@if ($template->description)<br><span class="muted text-sm">{{ $template->description }}</span>@endif</td>
+                                <td class="wrap"><strong>{{ $template->name }}</strong>@if ($template->description)<br><span class="muted text-sm">{{ $template->description }}</span>@endif</td>
                                 <td class="num">{{ count($template->payload['tasks'] ?? []) }}</td>
                                 <td class="whitespace-nowrap">{{ \App\Support\Dates::format($template->created_at) }}</td>
                                 <td class="actions">

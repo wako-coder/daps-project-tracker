@@ -9,12 +9,14 @@ use App\Listeners\RecordLogin;
 use App\Models\Expense;
 use App\Models\Task;
 use App\Models\User;
+use App\Support\Demo\DemoAccount;
 use App\Support\Tenant;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
+use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
@@ -33,6 +35,15 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Nothing is ever emailed to the demo's people (addresses under the reserved .invalid domain).
+        Event::listen(MessageSending::class, function (MessageSending $event) {
+            $to = [...$event->message->getTo(), ...$event->message->getCc(), ...$event->message->getBcc()];
+
+            if ($to !== [] && collect($to)->every(fn ($address) => str_ends_with(strtolower($address->getAddress()), '@'.DemoAccount::DOMAIN))) {
+                return false;
+            }
+        });
+
         // Ids in URLs must look like ids, so junk never reaches a bigint query.
         foreach (['organization', 'project', 'task', 'user', 'invitation', 'milestone', 'comment', 'attachment', 'savedFilter', 'label', 'budgetCategory', 'expense', 'reportExport', 'invoice', 'risk', 'automation'] as $parameter) {
             Route::pattern($parameter, '[0-9]{1,18}');

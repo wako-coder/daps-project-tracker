@@ -10,6 +10,7 @@ use App\Http\Controllers\Organizations\MemberController;
 use App\Http\Controllers\Organizations\OrganizationController;
 use App\Http\Controllers\Organizations\OrganizationSettingsController;
 use App\Http\Controllers\Projects\ProjectController;
+use App\Http\Controllers\Public\DemoController;
 use App\Http\Controllers\Public\IntakeController;
 use App\Http\Controllers\Public\PublicController;
 use App\Http\Controllers\Public\VersionController;
@@ -40,6 +41,9 @@ Route::post('/locale', LocaleController::class)->name('locale.update');
 Route::middleware('guest')->group(function () {
     Route::get('/sso', [SsoController::class, 'show'])->name('sso.show');
     Route::post('/sso', [SsoController::class, 'start'])->middleware('throttle:10,1')->name('sso.start');
+
+    // "Try the demo": the shared demo account, when DEMO_ENABLED is set.
+    Route::post('/demo', DemoController::class)->middleware('throttle:10,1')->name('demo.login');
 });
 Route::get('/sso/callback', [SsoController::class, 'callback'])->middleware('throttle:20,1')->name('sso.callback');
 
