@@ -10,6 +10,7 @@ use App\Models\Label;
 use App\Models\Milestone;
 use App\Models\Organization;
 use App\Models\Project;
+use App\Models\ReportExport;
 use App\Models\SavedFilter;
 use App\Models\Task;
 use App\Models\User;
@@ -50,6 +51,8 @@ class TenantIsolationTest extends TestCase
 
     private Expense $entotoExpense;
 
+    private ReportExport $entotoReportExport;
+
     private Organization $other;
 
     private User $intruder;
@@ -80,6 +83,8 @@ class TenantIsolationTest extends TestCase
         $this->entotoLabel = Label::factory()->for($this->entoto)->create(['name' => 'Secret Entoto Label']);
         $this->entotoExpense = Expense::factory()->for($this->entotoProject)->create(['vendor' => 'Secret Entoto Vendor']);
 
+        $this->entotoReportExport = $this->entoto->reportExports()->create(['user_id' => $this->entotoAdmin->id, 'type' => 'ledger', 'format' => 'csv', 'params' => ['from' => '2026-01-01', 'to' => '2026-01-31'], 'status' => 'done', 'disk' => 'local', 'path' => 'org-0/exports/secret.csv', 'expires_at' => now()->addDay()]);
+
         $this->intruder = User::factory()->create();
         $this->other = $this->organizationWith($this->intruder);
     }
@@ -109,6 +114,8 @@ class TenantIsolationTest extends TestCase
             'label' => $this->entotoLabel->id,
             'budgetCategory' => $this->entoto->budgetCategories()->first()->id,
             'expense' => $this->entotoExpense->id,
+            'reportExport' => $this->entotoReportExport->id,
+            'type' => 'portfolio',
         ];
 
         return route($route->getName(), array_intersect_key($ids, array_flip($route->parameterNames())));

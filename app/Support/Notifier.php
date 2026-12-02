@@ -7,6 +7,7 @@ use App\Models\Comment;
 use App\Models\Expense;
 use App\Models\Organization;
 use App\Models\Project;
+use App\Models\ReportExport;
 use App\Models\Task;
 use App\Models\User;
 use App\Notifications\ActivityEmail;
@@ -30,7 +31,7 @@ use Illuminate\Support\Str;
 class Notifier
 {
     /** Kinds of notification, as stored in notification_preferences.event. */
-    public const EVENTS = ['task_assigned', 'mentioned', 'task_commented', 'task_due', 'member_added', 'expense_submitted', 'expense_decided', 'budget_alert'];
+    public const EVENTS = ['task_assigned', 'mentioned', 'task_commented', 'task_due', 'member_added', 'expense_submitted', 'expense_decided', 'budget_alert', 'report_ready'];
 
     /** Kinds that are emailed as they happen. Every other kind waits for the daily digest. */
     public const EMAILED_AT_ONCE = ['task_assigned', 'mentioned', 'expense_decided', 'budget_alert'];
@@ -54,6 +55,8 @@ class Notifier
     private const TEXT_EXPENSE_REJECTED = ':actor rejected your expense of :amount on :project';
 
     private const TEXT_BUDGET_ALERT = ':project has used :percent% of its budget';
+
+    private const TEXT_REPORT_READY = 'Your report export is ready to download';
 
     /** A task was given to someone (on creation or by changing the assignee). */
     public static function taskAssigned(Task $task, ?User $actor): void
@@ -156,6 +159,25 @@ class Notifier
         }
     }
 
+    /** A report file asked for in the background is ready: tell the person who asked. */
+    public static function reportReady(ReportExport $export): void
+    {
+        $organization = Organization::findOrFail($export->organization_id);
+
+        foreach (self::recipients($organization, [$export->user], null) as $user) {
+            self::send($user, [
+                'event' => 'report_ready',
+                'organization_id' => $organization->getKey(),
+                'organization' => $organization->name,
+                'text_key' => self::TEXT_REPORT_READY,
+                'text_params' => [],
+                'url' => route('reports.index', $organization, false),
+                'actor' => null,
+                'report_export_id' => $export->getKey(),
+            ]);
+        }
+    }
+
     /** @return array<string, mixed> */
     private static function expenseData(string $event, string $textKey, Expense $expense, Organization $organization, ?User $actor): array
     {
@@ -230,6 +252,7 @@ class Notifier
             self::TEXT_EXPENSE_APPROVED => __(':actor approved your expense of :amount on :project', $params),
             self::TEXT_EXPENSE_REJECTED => __(':actor rejected your expense of :amount on :project', $params),
             self::TEXT_BUDGET_ALERT => __(':project has used :percent% of its budget', $params),
+            self::TEXT_REPORT_READY => __('Your report export is ready to download', $params),
             default => __('You have a new notification'),
         };
     }
@@ -250,6 +273,7 @@ class Notifier
             'expense_submitted' => __('An expense is waiting for my approval'),
             'expense_decided' => __('My expense is approved or rejected'),
             'budget_alert' => __('A project reaches 80% or 100% of its budget'),
+            'report_ready' => __('A report I asked for is ready to download'),
         ];
     }
 

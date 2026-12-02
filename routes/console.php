@@ -19,3 +19,5 @@ Schedule::command('notifications:digest')->hourly();
 
 // A safety net: approving an expense already checks its project's budget.
 Schedule::command('budget:check-alerts')->dailyAt('03:30');
+// Report files are kept for 24 hours.
+Schedule::command('reports:prune-exports')->hourly();
