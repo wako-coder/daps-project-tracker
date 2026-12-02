@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Account\LocaleController;
 use App\Http\Controllers\Account\ProfileController;
+use App\Http\Controllers\Auth\SsoController;
 use App\Http\Controllers\Integrations\CalendarFeedController;
 use App\Http\Controllers\Organizations\AuditLogController;
 use App\Http\Controllers\Organizations\InvitationController;
@@ -34,6 +35,13 @@ Route::post('/f/{token}', [IntakeController::class, 'store'])->where('token', '[
 
 // The language switch, for guests and signed-in users alike.
 Route::post('/locale', LocaleController::class)->name('locale.update');
+
+// Single sign-on through a company's own identity provider (see SingleSignOn).
+Route::middleware('guest')->group(function () {
+    Route::get('/sso', [SsoController::class, 'show'])->name('sso.show');
+    Route::post('/sso', [SsoController::class, 'start'])->middleware('throttle:10,1')->name('sso.start');
+});
+Route::get('/sso/callback', [SsoController::class, 'callback'])->middleware('throttle:20,1')->name('sso.callback');
 
 // Login, registration, password reset, email verification and two-factor
 // routes are registered by Fortify (app/Providers/FortifyServiceProvider.php).

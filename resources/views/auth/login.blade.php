@@ -27,6 +27,7 @@
             <button type="submit" class="button">{{ __('Log in') }}</button>
         </form>
 
+        <p class="mt-4"><a href="{{ route('sso.show') }}">{{ __('Sign in with your company account') }}</a></p>
         <p class="muted mt-4"><a href="{{ route('password.request') }}">{{ __('Forgot your password?') }}</a></p>
         <p class="muted">{{ __('No account yet?') }} <a href="{{ route('register') }}">{{ __('Register') }}</a></p>
     </section>

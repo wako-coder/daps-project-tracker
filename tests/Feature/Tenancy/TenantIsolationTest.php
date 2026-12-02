@@ -21,6 +21,7 @@ use App\Models\ProjectTemplate;
 use App\Models\ReportExport;
 use App\Models\SavedFilter;
 use App\Models\ScheduleBaseline;
+use App\Models\SsoDomain;
 use App\Models\Task;
 use App\Models\TaskImport;
 use App\Models\User;
@@ -127,6 +128,7 @@ class TenantIsolationTest extends TestCase
             'form' => IntakeForm::forceCreate(['organization_id' => $this->entoto->id, 'project_id' => $this->entotoProject->id, 'title' => 'Secret Entoto Form', 'token' => str_repeat('c', 32)])->id,
             'document' => Documents::create($this->entotoProject, 'Secret Entoto Document', 'Secret Entoto text', null, $this->entotoAdmin)->id,
             'goal' => Goal::forceCreate(['organization_id' => $this->entoto->id, 'title' => 'Secret Entoto Goal', 'period_start' => '2026-01-01', 'period_end' => '2026-12-31'])->id,
+            'domain' => SsoDomain::forceCreate(['organization_id' => $this->entoto->id, 'domain' => 'secret-entoto.example', 'verification_token' => str_repeat('d', 32)])->id,
             'entry' => $this->entotoProject->timeEntries()->forceCreate(['organization_id' => $this->entoto->id, 'user_id' => $this->entotoAdmin->id, 'spent_on' => '2026-12-01', 'minutes' => 60])->id,
         ];
 
@@ -173,6 +175,7 @@ class TenantIsolationTest extends TestCase
             'guestId' => $this->entotoIds['guest'],
             'formId' => $this->entotoIds['form'],
             'goalId' => $this->entotoIds['goal'],
+            'domainId' => $this->entotoIds['domain'],
             'documentId' => $this->entotoIds['document'],
             'version' => 1,
             'invitationId' => $this->entotoIds['guestInvitation'],

@@ -71,6 +71,14 @@
         <a class="button button-quiet" href="{{ route('integrations.show', $organization) }}">{{ __('Integrations') }}</a>
     </section>
 
+    @if ($role === \App\Enums\Role::Owner)
+        <section class="card">
+            <h2>{{ __('Single sign-on') }}</h2>
+            <p class="muted">{{ __('Let your people sign in with their company account (Google Workspace, Microsoft, Okta).') }}</p>
+            <a class="button button-quiet" href="{{ route('sso.settings', $organization) }}">{{ __('Single sign-on') }}</a>
+        </section>
+    @endif
+
     @if (Route::has('budget-categories.index'))
         <section class="card">
             <h2>{{ __('Budget categories') }}</h2>
