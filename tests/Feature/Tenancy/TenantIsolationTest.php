@@ -8,6 +8,7 @@ use App\Models\Comment;
 use App\Models\CustomField;
 use App\Models\Expense;
 use App\Models\GuestInvitation;
+use App\Models\IntakeForm;
 use App\Models\Invitation;
 use App\Models\Invoice;
 use App\Models\Label;
@@ -121,6 +122,7 @@ class TenantIsolationTest extends TestCase
             'baseline' => ScheduleBaseline::forceCreate(['organization_id' => $this->entoto->id, 'project_id' => $this->entotoProject->id, 'name' => 'Secret Entoto Baseline', 'dates' => []])->id,
             'guest' => ProjectGuest::forceCreate(['organization_id' => $this->entoto->id, 'project_id' => $this->entotoProject->id, 'user_id' => User::factory()->create(['name' => 'Secret Entoto Guest'])->id])->id,
             'guestInvitation' => GuestInvitation::forceCreate(['organization_id' => $this->entoto->id, 'project_id' => $this->entotoProject->id, 'email' => 'secret-entoto-guest@example.et', 'token_hash' => str_repeat('b', 64), 'expires_at' => now()->addDay()])->id,
+            'form' => IntakeForm::forceCreate(['organization_id' => $this->entoto->id, 'project_id' => $this->entotoProject->id, 'title' => 'Secret Entoto Form', 'token' => str_repeat('c', 32)])->id,
             'entry' => $this->entotoProject->timeEntries()->forceCreate(['organization_id' => $this->entoto->id, 'user_id' => $this->entotoAdmin->id, 'spent_on' => '2026-12-01', 'minutes' => 60])->id,
         ];
 
@@ -165,6 +167,7 @@ class TenantIsolationTest extends TestCase
             'importId' => $this->entotoIds['import'],
             'baselineId' => $this->entotoIds['baseline'],
             'guestId' => $this->entotoIds['guest'],
+            'formId' => $this->entotoIds['form'],
             'invitationId' => $this->entotoIds['guestInvitation'],
             'reportExport' => $this->entotoReportExport->id,
             'type' => 'portfolio',

@@ -9,6 +9,7 @@ use App\Http\Controllers\Organizations\MemberController;
 use App\Http\Controllers\Organizations\OrganizationController;
 use App\Http\Controllers\Organizations\OrganizationSettingsController;
 use App\Http\Controllers\Projects\ProjectController;
+use App\Http\Controllers\Public\IntakeController;
 use App\Http\Controllers\Public\PublicController;
 use App\Http\Controllers\Public\VersionController;
 use App\Http\Controllers\Tasks\TaskController;
@@ -26,6 +27,10 @@ Route::get('/version', VersionController::class)->name('version');
 // Calendar feeds for calendar apps: no login, the long token in the address is the key.
 Route::get('/calendar/{token}.ics', [CalendarFeedController::class, 'person'])->where('token', '[A-Za-z0-9]{48}')->middleware('throttle:60,1')->name('calendar.person');
 Route::get('/calendar/project/{token}.ics', [CalendarFeedController::class, 'project'])->where('token', '[A-Za-z0-9]{48}')->middleware('throttle:60,1')->name('calendar.project');
+
+// Public intake forms: anyone with the link creates a task. Limited per address against abuse.
+Route::get('/f/{token}', [IntakeController::class, 'show'])->where('token', '[a-z0-9]{32}')->name('intake.show');
+Route::post('/f/{token}', [IntakeController::class, 'store'])->where('token', '[a-z0-9]{32}')->middleware('throttle:6,1')->name('intake.submit');
 
 // The language switch, for guests and signed-in users alike.
 Route::post('/locale', LocaleController::class)->name('locale.update');
