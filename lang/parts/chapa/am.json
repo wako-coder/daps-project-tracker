@@ -1,0 +1,9 @@
+{
+    "Bank transfer": "የባንክ ዝውውር",
+    "Chapa could not start the payment. Please try again, or pay by bank transfer.": "Chapa ክፍያውን መጀመር አልቻለም። እባክዎ እንደገና ይሞክሩ፣ ወይም በባንክ ዝውውር ይክፈሉ።",
+    "Chapa has not confirmed the payment yet. If you paid, the plan starts as soon as it does; this page shows it.": "Chapa ክፍያውን እስካሁን አላረጋገጠም። ከከፈሉ፣ እንዳረጋገጠ ዕቅዱ ይጀምራል፤ ይህ ገጽ ያሳያል።",
+    "Chapa is in test mode: no real money moves. Use the test numbers on Chapa's checkout page.": "Chapa በሙከራ ሁኔታ ላይ ነው፦ እውነተኛ ገንዘብ አይንቀሳቀስም። በChapa የክፍያ ገጽ ላይ የሙከራ ቁጥሮችን ይጠቀሙ።",
+    "Pay with Chapa": "በChapa ይክፈሉ",
+    "Pay with Chapa by telebirr, CBE Birr, M-Pesa or card, and the plan starts as soon as Chapa confirms the payment. Or pay by bank transfer and quote the reference we give you.": "በChapa በቴሌብር፣ በCBE ብር፣ በM-Pesa ወይም በካርድ ይክፈሉ፤ Chapa ክፍያውን እንዳረጋገጠ ዕቅዱ ይጀምራል። ወይም በባንክ ዝውውር ይክፈሉና የምንሰጥዎን መለያ ቁጥር ይጥቀሱ።",
+    "Payment received. Your :plan plan is active.": "ክፍያው ደርሷል። የ:plan ዕቅድዎ ሥራ ላይ ውሏል።"
+}

@@ -32,8 +32,8 @@ final class Billing
         );
     }
 
-    /** The owner asks to pay for $months of $plan by bank transfer. */
-    public static function request(Organization $organization, string $plan, int $months, User $by): Payment
+    /** The owner asks to pay for $months of $plan, by bank transfer or through a provider such as Chapa. */
+    public static function request(Organization $organization, string $plan, int $months, User $by, string $provider = 'bank_transfer'): Payment
     {
         $price = (int) config("plans.plans.{$plan}.price_santim");
 
@@ -45,13 +45,13 @@ final class Billing
             throw ValidationException::withMessages(['months' => __('Choose between 1 and 24 months.')]);
         }
 
-        return DB::transaction(function () use ($organization, $plan, $months, $price, $by) {
+        return DB::transaction(function () use ($organization, $plan, $months, $price, $by, $provider) {
             // One open request at a time: asking again replaces the earlier one.
             Payment::where('organization_id', $organization->getKey())->where('status', 'pending')->update(['status' => 'failed', 'note' => 'Replaced by a newer request']);
 
             $payment = Payment::forceCreate([
                 'organization_id' => $organization->getKey(),
-                'provider' => 'bank_transfer',
+                'provider' => $provider,
                 'provider_reference' => 'PT-'.$organization->getKey().'-'.Str::upper(Str::random(8)),
                 'plan' => $plan,
                 'months' => $months,
@@ -61,7 +61,7 @@ final class Billing
                 'requested_by' => $by->getKey(),
             ]);
 
-            Audit::record($organization, 'billing.payment_requested', null, ['plan' => $plan, 'months' => $months, 'amount_santim' => $payment->amount_santim], $payment->provider_reference);
+            Audit::record($organization, 'billing.payment_requested', null, ['plan' => $plan, 'months' => $months, 'amount_santim' => $payment->amount_santim, 'provider' => $provider], $payment->provider_reference);
 
             return $payment;
         });

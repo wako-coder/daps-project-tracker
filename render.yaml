@@ -65,3 +65,10 @@ services:
       # goes in the repository secret SCHEDULE_TRIGGER_TOKEN.
       - key: SCHEDULE_TRIGGER_TOKEN
         sync: false
+      # Optional. Payments by Chapa. A test key (CHASECK_TEST-...) takes test
+      # payments only. The webhook secret is the "secret hash" set with the
+      # webhook https://<site>/api/chapa/webhook in Chapa's dashboard.
+      - key: CHAPA_SECRET_KEY
+        sync: false
+      - key: CHAPA_WEBHOOK_SECRET
+        sync: false
