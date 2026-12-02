@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\Role;
 use App\Models\Organization;
 use App\Support\Audit;
+use App\Support\Money;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -33,10 +34,20 @@ class OrganizationSettingsController extends Controller
             'currency' => ['required', Rule::in(self::CURRENCIES)],
             'timezone' => ['required', 'timezone:all'],
             'locale' => ['nullable', Rule::in(array_keys(config('tracker.locales')))],
-        ]);
+            // Expenses above this amount need a receipt before they can be submitted.
+            'receipt_required_above' => ['sometimes', 'required', 'string', 'regex:'.Money::PATTERN],
+        ], ['receipt_required_above.regex' => __('Enter the amount in birr, such as 1500 or 1500.50.')]);
 
-        DB::transaction(function () use ($organization, $data) {
+        $receiptAbove = $data['receipt_required_above'] ?? null;
+        unset($data['receipt_required_above']);
+
+        DB::transaction(function () use ($organization, $data, $receiptAbove) {
             $organization->fill($data);
+
+            if ($receiptAbove !== null) {
+                $organization->receipt_required_above_santim = Money::toSantim($receiptAbove);
+            }
+
             $changes = Audit::dirty($organization);
             $organization->save();
 
