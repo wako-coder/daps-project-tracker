@@ -1,0 +1,22 @@
+{
+    ":task moved.": ":task ተዛውሯል።",
+    "Also move the tasks that wait for it, if they would now start too early (:count).": "እሱን የሚጠብቁ ተግባራት አሁን በጣም ቀድመው የሚጀምሩ ከሆነ እነሱንም አዛውር (:count)።",
+    "Baseline deleted.": "መነሻ ዕቅዱ ተሰርዟል።",
+    "Baseline saved.": "መነሻ ዕቅዱ ተቀምጧል።",
+    "Baseline: :from – :to": "መነሻ ዕቅድ፦ :from – :to",
+    "Compare with": "አወዳድር ከ",
+    "Critical path": "ወሳኝ መስመር",
+    "Critical: no room to slip": "ወሳኝ፦ ለመዘግየት ቦታ የለውም",
+    "Dates of": "ቀኖች፦",
+    "Delete baseline": "መነሻ ዕቅዱን ሰርዝ",
+    "Delete this baseline?": "ይህ መነሻ ዕቅድ ይሰረዝ?",
+    "Drag a bar to move a task, or drag its right end to change the due date.": "ተግባርን ለማዛወር አሞሌውን ይጎትቱ፣ የማብቂያ ቀኑን ለመቀየር ደግሞ የቀኝ ጫፉን ይጎትቱ።",
+    "No baseline": "መነሻ ዕቅድ የለም",
+    "Plan of :date": "የ:date ዕቅድ",
+    "Save baseline": "መነሻ ዕቅድ አስቀምጥ",
+    "The finish is on the date planned in :baseline.": "ማጠናቀቂያው በ:baseline በታቀደው ቀን ነው።",
+    "{1} :task moved, and 1 task that waits for it.|[2,*] :task moved, and :count tasks that wait for it.": "{1} :task ተዛውሯል፣ እሱን የሚጠብቅ 1 ተግባርም።|[2,*] :task ተዛውሯል፣ እሱን የሚጠብቁ :count ተግባራትም።",
+    "{1} Can slip 1 day|[2,*] Can slip :count days": "{1} 1 ቀን ሊዘገይ ይችላል|[2,*] :count ቀናት ሊዘገይ ይችላል",
+    "{1} The finish is 1 day earlier than in :baseline.|[2,*] The finish is :count days earlier than in :baseline.": "{1} ማጠናቀቂያው ከ:baseline 1 ቀን ቀድሟል።|[2,*] ማጠናቀቂያው ከ:baseline :count ቀናት ቀድሟል።",
+    "{1} The finish is 1 day later than in :baseline.|[2,*] The finish is :count days later than in :baseline.": "{1} ማጠናቀቂያው ከ:baseline 1 ቀን ዘግይቷል።|[2,*] ማጠናቀቂያው ከ:baseline :count ቀናት ዘግይቷል።"
+}

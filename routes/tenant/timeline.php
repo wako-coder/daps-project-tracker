@@ -9,4 +9,8 @@ Route::middleware('can:write,organization')->group(function () {
     Route::post('/projects/{project}/tasks/{task}/dependencies', [TimelineController::class, 'store'])->name('dependencies.store');
     Route::delete('/projects/{project}/tasks/{task}/dependencies/{prerequisiteId}', [TimelineController::class, 'destroy'])
         ->whereNumber('prerequisiteId')->name('dependencies.destroy');
+    Route::put('/projects/{project}/timeline/{task}', [TimelineController::class, 'dates'])->name('timeline.dates');
+    Route::post('/projects/{project}/timeline/baselines', [TimelineController::class, 'saveBaseline'])->name('timeline.baselines.store');
+    Route::delete('/projects/{project}/timeline/baselines/{baselineId}', [TimelineController::class, 'deleteBaseline'])
+        ->whereNumber('baselineId')->name('timeline.baselines.destroy');
 });

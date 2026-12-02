@@ -6,8 +6,10 @@ use App\Enums\TaskStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Organization;
 use App\Models\Project;
+use App\Models\ScheduleBaseline;
 use App\Models\Task;
 use App\Support\Tasks\Dependencies;
+use App\Support\Tasks\Schedule;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,7 +19,7 @@ use Illuminate\View\View;
 /** The timeline (Gantt) view of a project, and the links between its tasks. */
 class TimelineController extends Controller
 {
-    public function show(Organization $organization, Project $project): View
+    public function show(Request $request, Organization $organization, Project $project): View
     {
         $tasks = $project->tasks()->with('assignee:id,name')->orderByRaw('coalesce(start_date, due_date) nulls last')->orderBy('number')->get();
         $dated = $tasks->filter(fn (Task $task) => $task->start_date || $task->due_date)->values();
@@ -36,10 +38,27 @@ class TimelineController extends Controller
 
         $at = fn ($date) => round($start->diffInDays(CarbonImmutable::parse($date)->startOfDay()) / $days * 100, 3);
 
-        $waits = DB::table('task_dependencies')->whereIn('task_id', $tasks->pluck('id'))->get(['task_id', 'depends_on_id'])->groupBy('task_id');
+        $links = DB::table('task_dependencies')->whereIn('task_id', $tasks->pluck('id'))->get(['task_id', 'depends_on_id']);
+        $waits = $links->groupBy('task_id');
         $byId = $tasks->keyBy('id');
+        $slack = Schedule::slack($dated, $links);
+        $dependentCount = $links->countBy('depends_on_id');
 
-        $rows = $dated->map(function (Task $task) use ($at, $days, $waits, $byId, $today) {
+        $baselines = ScheduleBaseline::where('project_id', $project->id)->latest('id')->get();
+        $baseline = $request->query('baseline') === 'none' ? null
+            : ($baselines->firstWhere('id', (int) $request->query('baseline')) ?? $baselines->first());
+        $baseBar = function (Task $task) use ($baseline, $at, $days) {
+            [$from, $to] = $baseline?->dates[$task->id] ?? [null, null];
+            if ($from === null && $to === null) {
+                return null;
+            }
+            $from = CarbonImmutable::parse($from ?? $to);
+            $to = CarbonImmutable::parse($to ?? $from);
+
+            return ['left' => $at($from), 'width' => max(round(($from->diffInDays($to) + 1) / $days * 100, 3), 100 / $days), 'from' => $from, 'to' => $to];
+        };
+
+        $rows = $dated->map(function (Task $task) use ($at, $days, $waits, $byId, $today, $slack, $dependentCount, $baseBar) {
             $from = CarbonImmutable::parse($task->start_date ?? $task->due_date);
             $to = CarbonImmutable::parse($task->due_date ?? $task->start_date);
 
@@ -49,6 +68,10 @@ class TimelineController extends Controller
                 'width' => max(round(($from->diffInDays($to) + 1) / $days * 100, 3), 100 / $days),
                 'overdue' => $task->status !== TaskStatus::Done && $to->lt($today),
                 'waits_for' => collect($waits[$task->id] ?? [])->map(fn ($link) => $byId[$link->depends_on_id] ?? null)->filter()->values(),
+                'slack' => $slack[$task->id] ?? null,
+                'critical' => ($slack[$task->id] ?? 1) <= 0 && $task->status !== TaskStatus::Done,
+                'dependents' => (int) ($dependentCount[$task->id] ?? 0),
+                'baseline' => $baseBar($task),
             ];
         });
 
@@ -65,7 +88,43 @@ class TimelineController extends Controller
             'milestones' => $milestones->map(fn ($milestone) => ['milestone' => $milestone, 'left' => $at($milestone->due_date)]),
             'weeks' => $weeks,
             'todayLeft' => $today->betweenIncluded($start, $end) ? $at($today) : null,
+            'days' => $days,
+            'windowStart' => $start,
+            'baselines' => $baselines,
+            'baseline' => $baseline,
+            'slip' => $baseline ? Schedule::slip($project, $baseline) : null,
         ]);
+    }
+
+    /** New dates for a task, from dragging its bar or from the dates form. */
+    public function dates(Request $request, Organization $organization, Project $project, Task $task): RedirectResponse
+    {
+        $data = $request->validate([
+            'start_date' => ['nullable', 'date_format:Y-m-d'],
+            'due_date' => ['nullable', 'date_format:Y-m-d', ...($request->filled('start_date') ? ['after_or_equal:start_date'] : [])],
+        ], ['due_date.after_or_equal' => __('The due date cannot be before the start date.')]);
+
+        $moved = Schedule::move($task, $data['start_date'] ?? null, $data['due_date'] ?? null, $request->boolean('shift_dependents'));
+
+        return redirect()->route('tasks.timeline', [$organization, $project, 'baseline' => $request->query('baseline')])
+            ->with('status', $moved === []
+                ? __(':task moved.', ['task' => $task->reference()])
+                : trans_choice('{1} :task moved, and 1 task that waits for it.|[2,*] :task moved, and :count tasks that wait for it.', count($moved), ['task' => $task->reference()]));
+    }
+
+    public function saveBaseline(Request $request, Organization $organization, Project $project): RedirectResponse
+    {
+        $data = $request->validate(['name' => ['required', 'string', 'max:100']]);
+        $baseline = Schedule::saveBaseline($project, $data['name'], $request->user());
+
+        return redirect()->route('tasks.timeline', [$organization, $project, 'baseline' => $baseline->id])->with('status', __('Baseline saved.'));
+    }
+
+    public function deleteBaseline(Organization $organization, Project $project, int $baselineId): RedirectResponse
+    {
+        ScheduleBaseline::where('project_id', $project->id)->findOrFail($baselineId)->delete();
+
+        return redirect()->route('tasks.timeline', [$organization, $project])->with('status', __('Baseline deleted.'));
     }
 
     public function store(Request $request, Organization $organization, Project $project, Task $task): RedirectResponse
