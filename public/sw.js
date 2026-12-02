@@ -1,11 +1,11 @@
-// Project Tracker service worker: makes the site installable and keeps a little working offline.
+// Hojiko service worker: makes the site installable and keeps a little working offline.
 //
 //  - The app's own files (/build/..., icons, the offline page) are cached; built files have the
 //    version in their name, so a cached copy is never stale.
 //  - "My tasks" pages are kept after each visit so they can be read without a connection.
 //    Nothing else that belongs to a person is stored, and app.js empties this cache on log out.
 //  - Everything else goes to the network as usual; with no connection a page shows offline.html.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const STATIC = `pt-static-${VERSION}`;
 const PAGES = 'pt-pages';
 const PRECACHE = ['/offline.html', '/icons/icon-192.png', '/icons/icon-512.png', '/manifest.webmanifest'];

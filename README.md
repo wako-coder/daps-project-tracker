@@ -1,4 +1,4 @@
-# Project Tracker
+# Hojiko
 
 A small multi-tenant project tracker. Several organizations share one app and one database; each organization sees only its own projects and tasks.
 

@@ -22,7 +22,7 @@ class PublicController extends Controller
             'updated' => '2026-12-02',
             'sections' => [
                 __('The service') => [
-                    __('Project Tracker lets an organization plan projects, set budgets, record expenses and produce reports. You may use it for your own organization\'s work.'),
+                    __('Hojiko lets an organization plan projects, set budgets, record expenses and produce reports. You may use it for your own organization\'s work.'),
                 ],
                 __('Your account') => [
                     __('Keep your password to yourself and tell us if you think someone else has used your account. The owner of an organization decides who its members are and what they may do.'),

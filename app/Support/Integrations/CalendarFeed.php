@@ -101,7 +101,7 @@ class CalendarFeed
         $host = parse_url((string) config('app.url'), PHP_URL_HOST) ?: 'project-tracker';
         $stamp = now()->utc()->format('Ymd\THis\Z');
 
-        $lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Project Tracker//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+        $lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Hojiko//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
             'X-WR-CALNAME:'.self::escape($name), 'REFRESH-INTERVAL;VALUE=DURATION:PT1H', 'X-PUBLISHED-TTL:PT1H'];
 
         foreach ($events as $event) {

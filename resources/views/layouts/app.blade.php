@@ -4,10 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Project Tracker') · Project Tracker</title>
+    <title>@yield('title', 'Hojiko') · Hojiko</title>
     {{-- Installable as an app on phones and computers (public/manifest.webmanifest, public/sw.js). --}}
     <link rel="manifest" href="/manifest.webmanifest">
-    <meta name="theme-color" content="#1f6f5c">
+    <meta name="theme-color" content="#1d5c48">
+    <link rel="icon" type="image/svg+xml" href="/brand/hojiko-mark.svg">
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -22,7 +23,7 @@
         <div class="md:flex md:min-h-screen" x-data="{ open: false }">
             {{-- Phone: a top bar with a menu button. The sidebar below is the same element on every screen size. --}}
             <header class="flex items-center justify-between border-b border-line bg-surface px-4 py-3 md:hidden">
-                <a class="font-bold text-ink no-underline" href="{{ route('organizations.index') }}">Project Tracker</a>
+                <a class="no-underline" href="{{ route('organizations.index') }}"><x-logo :size="26" /></a>
                 <button type="button" class="rounded border border-line px-3 py-1 text-sm font-semibold"
                         x-on:click="open = ! open" x-bind:aria-expanded="open.toString()" aria-controls="sidebar">{{ __('Menu') }}</button>
             </header>
@@ -30,7 +31,7 @@
             <aside id="sidebar"
                    class="hidden w-full shrink-0 flex-col border-b border-line bg-surface md:flex md:w-60 md:border-b-0 md:border-r"
                    x-bind:class="{ 'hidden': ! open, 'flex': open }">
-                <a class="hidden px-5 py-4 text-lg font-bold text-ink no-underline md:block" href="{{ route('organizations.index') }}">Project Tracker</a>
+                <a class="hidden px-5 py-4 no-underline md:block" href="{{ route('organizations.index') }}"><x-logo /></a>
 
                 <nav class="flex flex-col gap-1 px-3 py-2" aria-label="{{ __('Main') }}">
                     <x-nav-link :href="route('organizations.index')" :active="request()->routeIs('organizations.index')">{{ __('Organizations') }}</x-nav-link>
@@ -98,7 +99,7 @@
     @else
         <header class="border-b border-line bg-surface">
             <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-                <a class="font-bold text-ink no-underline" href="{{ url('/') }}">Project Tracker</a>
+                <a class="no-underline" href="{{ url('/') }}"><x-logo /></a>
                 @include('partials.language-switch')
             </div>
         </header>
