@@ -16,3 +16,6 @@ Schedule::command('auth:clear-resets')->everyFifteenMinutes();
 Schedule::command('notifications:due-reminders')->dailyAt('04:00');
 // Hourly, because 08:00 comes at a different hour in each user's time zone.
 Schedule::command('notifications:digest')->hourly();
+
+// Report files are kept for 24 hours.
+Schedule::command('reports:prune-exports')->hourly();
