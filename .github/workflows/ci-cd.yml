@@ -86,7 +86,8 @@ jobs:
   # dragging, the service worker.
   browser:
     name: Browser tests
-    runs-on: ubuntu-latest
+    # Playwright's Chromium needs a supported Ubuntu; ubuntu-latest moved to 26.04 first.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
 
     services:
