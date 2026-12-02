@@ -36,7 +36,8 @@ class LimitsTest extends TestCase
 
             $policy = $response->headers->get('Content-Security-Policy');
             $this->assertStringContainsString("frame-ancestors 'none'", $policy);
-            $this->assertStringContainsString("form-action 'self'", $policy);
+            // Forms post here, and may then be redirected to an https site (Chapa, a sign-on provider, Telegram).
+            $this->assertStringContainsString("form-action 'self' https:", $policy);
             $this->assertStringContainsString("object-src 'none'", $policy);
         }
     }

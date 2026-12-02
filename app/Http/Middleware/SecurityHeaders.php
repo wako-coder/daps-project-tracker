@@ -37,7 +37,10 @@ class SecurityHeaders
                 "connect-src 'self'",
                 "object-src 'none'",
                 "base-uri 'self'",
-                "form-action 'self'",
+                // Browsers apply this to where a submitted form redirects too: paying (Chapa's
+                // checkout), single sign-on (the company's provider) and "Connect Telegram"
+                // (t.me) all post here and are then sent to another https site.
+                "form-action 'self' https:",
                 "frame-ancestors 'none'",
             ]));
         }
