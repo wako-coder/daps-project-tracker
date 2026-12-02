@@ -9,6 +9,8 @@
         {{ $risk->title }}
     </p>
 
+    @include('projects.partials.header')
+
     <section class="card">
         <h1>{{ $risk->title }}</h1>
 

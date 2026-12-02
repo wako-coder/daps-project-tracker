@@ -6,7 +6,6 @@
 <section class="card">
     <h2>{{ __('Tasks') }}</h2>
 
-    @include('tasks.partials.tabs')
 
     @includeIf('search.partials.saved-filters')
 

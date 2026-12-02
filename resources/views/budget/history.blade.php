@@ -15,6 +15,8 @@
         {{ __('History') }}
     </p>
 
+    @include('projects.partials.header')
+
     <div class="heading-row">
         <h1>
             {{ __('Budget history') }}

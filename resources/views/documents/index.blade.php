@@ -10,6 +10,8 @@
         {{ __('Documents') }}
     </p>
 
+    @include('projects.partials.header')
+
     <div class="heading-row">
         <h1>{{ __('Documents') }}</h1>
         @if ($role->canWrite())

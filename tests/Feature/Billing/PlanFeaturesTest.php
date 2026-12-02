@@ -77,8 +77,9 @@ class PlanFeaturesTest extends TestCase
         $this->onPlan($this->organization, 'free');
         $this->actingAs($this->owner);
 
-        $this->get("/orgs/{$this->organization->id}/projects/{$this->project->id}")->assertOk()
-            ->assertDontSee('Save as template')->assertDontSee('>Documents<', false)->assertDontSee('>Forms<', false)
+        $this->get("/orgs/{$this->organization->id}/projects/{$this->project->id}")->assertOk()->assertDontSee('>Documents<', false);
+        $this->get("/orgs/{$this->organization->id}/projects/{$this->project->id}/settings")->assertOk()
+            ->assertDontSee('Save as template')->assertDontSee('<strong>Forms</strong>', false)
             ->assertSee('Task fields')->assertSee('Import tasks');
         $this->get("/orgs/{$this->organization->id}/projects/{$this->project->id}/fields")->assertOk();
         $this->get("/orgs/{$this->organization->id}/projects/{$this->project->id}/import")->assertOk();

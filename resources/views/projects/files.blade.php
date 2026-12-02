@@ -10,6 +10,8 @@
         {{ __('Files') }}
     </p>
 
+    @include('projects.partials.header')
+
     <div class="heading-row">
         <h1>{{ __('Files') }}</h1>
     </div>

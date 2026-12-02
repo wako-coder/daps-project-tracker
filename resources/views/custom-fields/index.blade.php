@@ -10,6 +10,8 @@
         {{ __('Task fields') }}
     </p>
 
+    @include('projects.partials.header')
+
     <h1>{{ __('Task fields') }}</h1>
 
     <section class="card">

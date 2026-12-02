@@ -23,6 +23,10 @@
         {{ __('Expenses') }}
     </p>
 
+    @if ($project)
+        @include('projects.partials.header')
+    @endif
+
     <div class="heading-row">
         <h1>{{ __('Expenses') }}</h1>
         <div class="actions">

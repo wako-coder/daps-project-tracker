@@ -10,6 +10,10 @@
         {{ $project->exists ? $project->name : __('New project') }}
     </p>
 
+    @if ($project->exists)
+        @include('projects.partials.header')
+    @endif
+
     <section class="card card-narrow">
         <h1>{{ $project->exists ? __('Edit project') : __('New project') }}</h1>
 

@@ -10,6 +10,8 @@
         {{ __('Forms') }}
     </p>
 
+    @include('projects.partials.header')
+
     <h1>{{ __('Forms') }}</h1>
 
     <section class="card">

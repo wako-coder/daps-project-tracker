@@ -10,6 +10,8 @@
         {{ __('Guests') }}
     </p>
 
+    @include('projects.partials.header')
+
     <h1>{{ __('Guests') }}</h1>
 
     <section class="card">

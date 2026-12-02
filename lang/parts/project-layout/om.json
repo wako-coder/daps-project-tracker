@@ -1,0 +1,18 @@
+{
+    "Project sections": "Kutaalee pirojektichaa",
+    "Add a milestone": "Sadarkaa ijoo dabali",
+    "Project settings": "Qindaa'ina pirojektii",
+    "Project details": "Bal'ina pirojektii",
+    "Name, code, dates, manager, client and budget.": "Maqaa, koodii, guyyaawwan, hoji-gaggeessaa, maamilaa fi baajata.",
+    "Extra details every task in this project carries, such as floor or contractor.": "Odeeffannoo dabalataa hojiin pirojekticha keessaa hundi qabu, kan akka darbii ykn kontiraaktaraa.",
+    "Rules that assign, move or label tasks when something happens.": "Seerota wanti tokko yeroo ta'u hojiiwwan ramadan, socho'an ykn mallattoo itti godhan.",
+    "Bring tasks in from a spreadsheet.": "Hojiiwwan gabatee lakkoofsaa irraa galchi.",
+    "Let a client or donor follow this project without joining the organization.": "Maamilli ykn deeggaraan dhaabbaticha osoo hin makamin pirojekticha akka hordofu hayyami.",
+    "A public form whose answers become tasks.": "Unka ummataa deebiin isaa hojii ta'u.",
+    "Archive or delete": "Kuusi ykn haqi",
+    "An archived project stays readable but leaves the active list and does not count towards the plan.": "Pirojektiin kuufame dubbifamuu danda'a, garuu tarree hojii irra jiru keessaa ba'a, daangaa karoorichaa keessattis hin lakkaa'amu.",
+    "Deleting removes the project with its tasks, budget and expenses. It cannot be undone.": "Haquun pirojekticha hojiiwwan, baajataa fi baasiiwwan isaa wajjin balleessa. Deebisuun hin danda'amu.",
+    "Work": "Hojii",
+    "Money": "Maallaqa",
+    "Administration": "Bulchiinsa"
+}

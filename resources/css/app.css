@@ -117,6 +117,24 @@
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin: 0 0 20px; }
     .card-narrow { max-width: 480px; }
 
+    /* A heading over a group of links in the sidebar. */
+    .nav-group { margin: 1rem 0 0; padding: 0 .5rem; font-size: .72rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+
+    /* A project's sections (resources/views/projects/partials/header.blade.php). */
+    .project-title { font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; line-height: 1.25; margin: 0 0 .5rem; }
+    .project-title a { color: var(--text); text-decoration: none; }
+    .project-title a:hover { text-decoration: underline; }
+    .tabs { display: flex; gap: 2px; overflow-x: auto; border-bottom: 1px solid var(--border); scrollbar-width: thin; }
+    .tabs a { flex: none; padding: 10px 12px; color: var(--muted); font-size: .92rem; font-weight: 600; text-decoration: none; white-space: nowrap; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+    .tabs a:hover { color: var(--text); }
+    .tabs a[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); }
+
+    /* The project settings page: one tile per set-up area. */
+    .settings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin: 0 0 20px; }
+    .settings-link { display: flex; flex-direction: column; gap: 4px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); text-decoration: none; font-size: .92rem; }
+    .settings-link:hover { border-color: var(--accent); }
+    .settings-link strong { color: var(--accent); font-size: 1rem; }
+
     /* The element the tour is pointing at. */
     .tour-highlight { position: relative; z-index: 45; border-radius: var(--radius); box-shadow: 0 0 0 4px var(--accent), 0 0 0 9999px rgb(0 0 0 / 0.001); background: var(--surface); }
 

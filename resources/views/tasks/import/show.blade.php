@@ -15,6 +15,8 @@
         {{ $import->original_name }}
     </p>
 
+    @include('projects.partials.header')
+
     <h1>{{ __('Import :file', ['file' => $import->original_name]) }}</h1>
 
     @switch($import->status)

@@ -10,6 +10,8 @@
         {{ __('Import tasks') }}
     </p>
 
+    @include('projects.partials.header')
+
     <h1>{{ __('Import tasks') }}</h1>
 
     <section class="card">
