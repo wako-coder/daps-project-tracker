@@ -91,6 +91,8 @@ Route::middleware('auth')->group(function () {
 
             // Everyone in the organization, viewers included: read.
             Route::get('/', [OrganizationController::class, 'show'])->name('organizations.show');
+            // Chosen in the sidebar switcher: becomes the default, opened after every log-in.
+            Route::post('/switch', [OrganizationController::class, 'switch'])->name('organizations.switch');
             Route::get('/projects/{project}', [ProjectController::class, 'show'])->name('projects.show');
 
             // Everyone except viewers: work on tasks.

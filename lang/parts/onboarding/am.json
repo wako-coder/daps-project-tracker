@@ -11,5 +11,9 @@
     "Starts from an empty project.": "ከባዶ ፕሮጀክት ይጀምራል።",
     "Instead, add a finished sample project to look around in first": "በዚህ ፈንታ፣ መጀመሪያ ለመቃኘት የተዘጋጀ ናሙና ፕሮጀክት ጨምር",
     "Were you invited? Open the link in the invitation email, or ask an admin to add you by email.": "ተጋብዘዋል? በግብዣ ኢሜይሉ ውስጥ ያለውን አገናኝ ይክፈቱ፣ ወይም አስተዳዳሪ በኢሜይል እንዲጨምርዎ ይጠይቁ።",
-    "Create another organization": "ሌላ ድርጅት ፍጠር"
+    "Create another organization": "ሌላ ድርጅት ፍጠር",
+    "All organizations": "ሁሉም ድርጅቶች",
+    "Change organization": "ድርጅት ቀይር",
+    "Choose an organization": "ድርጅት ይምረጡ",
+    "default": "ነባሪ"
 }

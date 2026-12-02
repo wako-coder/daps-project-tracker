@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Support\Projects\GuestAccess;
 use App\Support\Tenant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,12 +18,25 @@ class PublicController extends Controller
             return view('home');
         }
 
+        // The organization they chose as their default, while they are still in it.
+        $default = $request->user()->default_organization_id;
+        if ($default && Tenant::bypass(fn () => $request->user()->organizations()->whereKey($default)->exists())) {
+            return redirect()->route('dashboard.show', $default);
+        }
+
         // Most people belong to one organization: take them straight to it.
         $organizations = Tenant::bypass(fn () => $request->user()->organizations()->limit(2)->get(['organizations.id']));
 
-        return $organizations->count() === 1
-            ? redirect()->route('organizations.show', $organizations->first())
-            : redirect()->route('organizations.index');
+        if ($organizations->count() === 1) {
+            return redirect()->route('organizations.show', $organizations->first());
+        }
+
+        // No organization: a guest following a shared project goes there; anyone else sets one up (/orgs shows the form).
+        if ($organizations->isEmpty() && GuestAccess::isGuest($request->user())) {
+            return redirect()->route('shared.index');
+        }
+
+        return redirect()->route('organizations.index');
     }
 
     public function terms(): View

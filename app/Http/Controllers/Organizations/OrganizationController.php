@@ -57,6 +57,8 @@ class OrganizationController extends Controller
             return $organization;
         });
 
+        $request->user()->forceFill(['default_organization_id' => $organization->getKey()])->save();
+
         if (($data['kind'] ?? null) !== null && ! ($data['sample'] ?? false)) {
             $template = ['construction' => 'builtin:building', 'ngo' => 'builtin:ngo'][$data['kind']] ?? null;
 
@@ -68,6 +70,14 @@ class OrganizationController extends Controller
         return redirect()
             ->route('organizations.show', $organization)
             ->with('status', __('Organization created.'));
+    }
+
+    /** Make this organization the one the app opens after log-in, and go to its dashboard. */
+    public function switch(Request $request, Organization $organization): RedirectResponse
+    {
+        $request->user()->forceFill(['default_organization_id' => $organization->getKey()])->save();
+
+        return redirect()->route('dashboard.show', $organization);
     }
 
     public function show(Organization $organization): View

@@ -150,9 +150,57 @@ class OnboardingTest extends TestCase
         $this->actingAs($user)->get('/')->assertRedirect("/orgs/{$organization->id}");
         $this->get("/orgs/{$organization->id}")->assertOk()->assertSee('Getting started')->assertSee('Create your first project');
 
-        // With two, they choose.
+        // With two, and no default chosen, they choose.
         $this->addMember(Organization::factory()->create(), $user);
         $this->get('/')->assertRedirect('/orgs');
         $this->get('/orgs')->assertOk()->assertSee('Your organizations')->assertSee('Create another organization');
+    }
+
+    public function test_the_organization_chosen_in_the_switcher_becomes_the_default_opened_after_log_in(): void
+    {
+        $user = User::factory()->create();
+        $first = Organization::factory()->create(['name' => 'Abay Construction']);
+        $second = Organization::factory()->create(['name' => 'Ethiopian Skylight Hotel']);
+        $other = Organization::factory()->create(['name' => 'Not Mine']);
+        $this->addMember($first, $user, Role::Owner);
+        $this->addMember($second, $user);
+
+        // The switcher shows the organization in use and offers the others, never someone else's.
+        $this->actingAs($user)->get("/orgs/{$first->id}")->assertOk()
+            ->assertSeeInOrder(['Abay Construction', 'Change organization', 'Abay Construction', 'Ethiopian Skylight Hotel', 'Create an organization'])
+            ->assertSee('action="'.route('organizations.switch', $second).'"', false)
+            ->assertDontSee('Not Mine');
+
+        // Choosing one makes it the default and opens its dashboard...
+        $this->post("/orgs/{$second->id}/switch")->assertRedirect("/orgs/{$second->id}/dashboard");
+        $this->assertSame($second->id, $user->fresh()->default_organization_id);
+
+        // ...which is where every later log-in goes. Merely visiting another does not change it.
+        $this->get("/orgs/{$first->id}")->assertOk();
+        $this->post('/logout');
+        $this->post('/login', ['email' => $user->email, 'password' => 'password'])->assertRedirect('/');
+        $this->get('/')->assertRedirect("/orgs/{$second->id}/dashboard");
+
+        // Not an organization they cannot enter, nor one they have left.
+        $this->post("/orgs/{$other->id}/switch")->assertNotFound();
+        $second->users()->detach($user);
+        $this->get('/')->assertRedirect('/orgs/'.$first->id);
+    }
+
+    public function test_a_new_organization_becomes_the_default(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user)->post('/orgs', ['name' => 'Meron Builders', 'sample' => '1']);
+
+        $this->assertSame(Organization::where('name', 'Meron Builders')->value('id'), $user->fresh()->default_organization_id);
+    }
+
+    public function test_someone_without_an_organization_is_asked_to_set_one_up_right_after_signing_in(): void
+    {
+        $user = User::factory()->create();
+
+        $this->post('/login', ['email' => $user->email, 'password' => 'password'])->assertRedirect('/');
+        $this->get('/')->assertRedirect('/orgs');
+        $this->get('/orgs')->assertOk()->assertSee('Set up your organization')->assertSee('What kind of work are your projects?');
     }
 }
