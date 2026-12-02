@@ -17,6 +17,9 @@ Schedule::command('notifications:due-reminders')->dailyAt('04:00');
 // Hourly, because 08:00 comes at a different hour in each user's time zone.
 Schedule::command('notifications:digest')->hourly();
 
+// Repeating tasks, made a week before they are due.
+Schedule::command('tasks:recur')->dailyAt('03:00');
+
 // A safety net: approving an expense already checks its project's budget.
 Schedule::command('budget:check-alerts')->dailyAt('03:30');
 // Report files are kept for 24 hours.

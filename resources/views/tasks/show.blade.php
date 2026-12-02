@@ -170,6 +170,7 @@
     </section>
 
     @include('tasks.partials.dependencies')
+    @include('tasks.partials.recurrence')
 
     @include('time.partials.for-task')
 

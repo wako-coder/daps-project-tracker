@@ -43,6 +43,19 @@
         @endif
     </div>
 
+    @if ($isAdmin)
+        <details class="mb-4">
+            <summary>{{ __('Save as template') }}</summary>
+            <form method="POST" action="{{ route('templates.store', [$organization, $project]) }}" class="inline-form mt-2">
+                @csrf
+                <label>{{ __('Template name') }} <input type="text" name="name" value="{{ old('name', $project->name) }}" maxlength="100" required></label>
+                <label><span>{{ __('Description') }} <span class="muted">{{ __('(optional)') }}</span></span> <input type="text" name="description" maxlength="500"></label>
+                <button type="submit" class="button">{{ __('Save') }}</button>
+            </form>
+            <p class="muted text-sm">{{ __('Keeps the milestones, tasks, labels, fields, automations and budget split, with dates counted from the project start. People and progress are not kept.') }}</p>
+        </details>
+    @endif
+
     @if ($project->isArchived())
         <p class="notice border border-line bg-page">{{ __('This project is archived. It stays readable and can be restored at any time.') }}</p>
     @endif

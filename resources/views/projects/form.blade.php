@@ -54,6 +54,19 @@
                 </select>
             </label>
 
+            @if (($templates ?? collect())->isNotEmpty())
+                <label>
+                    <span>{{ __('Start from a template') }} <span class="muted">{{ __('(optional)') }}</span></span>
+                    <select name="template" aria-describedby="template-hint">
+                        <option value="">{{ __('An empty project') }}</option>
+                        @foreach ($templates as $key => $template)
+                            <option value="{{ $key }}" @selected(old('template') === $key)>{{ $template['name'] }}{{ $template['description'] ? ' — '.$template['description'] : '' }}</option>
+                        @endforeach
+                    </select>
+                    <small id="template-hint" class="muted">{{ __('Milestones, tasks and fields are added with dates counted from the start date (or today). A budget is split across categories as in the template.') }}</small>
+                </label>
+            @endif
+
             <div class="grid grid-cols-1 gap-[14px] sm:grid-cols-2">
                 <label>
                     <span>{{ __('Start date') }} <span class="muted">{{ __('(optional)') }}</span></span>

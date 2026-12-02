@@ -8,11 +8,13 @@ use App\Http\Requests\Projects\ProjectRequest;
 use App\Models\Organization;
 use App\Models\Project;
 use App\Support\Billing\PlanLimits;
+use App\Support\Projects\Templates;
 use App\Support\Tasks\TaskList;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -71,8 +73,19 @@ class ProjectController extends Controller
     {
         PlanLimits::for($organization)->ensureCanAddProject();
 
+        $templates = Templates::choices();
+        $request->validate(['template' => ['nullable', Rule::in($templates->keys()->all())]], ['template.in' => __('Choose one of the templates.')]);
+        $template = $request->filled('template') ? $templates[$request->input('template')] : null;
+
         $project = $organization->projects()->make($request->attributesForModel());
-        $this->save($project);
+
+        DB::transaction(function () use ($project, $template, $request) {
+            $this->save($project);
+
+            if ($template !== null) {
+                Templates::apply($project, $template['payload'], $template['name'], $request->user());
+            }
+        });
 
         return redirect()
             ->route('projects.show', [$organization, $project])
@@ -134,6 +147,8 @@ class ProjectController extends Controller
             'project' => $project,
             'statuses' => ProjectStatus::cases(),
             'members' => $organization->users()->orderBy('name')->get(),
+            // Only a new project starts from a template.
+            'templates' => $project->exists ? collect() : Templates::choices(),
         ]);
     }
 

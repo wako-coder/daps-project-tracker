@@ -15,6 +15,7 @@
     <div class="heading-row">
         <h1>{{ __('Projects') }}</h1>
         @if ($role->canManage())
+            <a class="button button-quiet" href="{{ route('templates.index', $organization) }}">{{ __('Templates') }}</a>
             <a class="button" href="{{ route('projects.create', $organization) }}">{{ __('New project') }}</a>
         @endif
     </div>
