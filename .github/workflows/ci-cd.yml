@@ -22,13 +22,11 @@ jobs:
       postgres:
         image: postgres:18-alpine
         env:
-          POSTGRES_USER: tracker
-          POSTGRES_PASSWORD: tracker
-          POSTGRES_DB: tracker_test
+          POSTGRES_PASSWORD: postgres
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U tracker"
+          --health-cmd "pg_isready -U postgres"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
@@ -38,11 +36,17 @@ jobs:
       DB_HOST: 127.0.0.1
       DB_PORT: 5432
       DB_DATABASE: tracker_test
-      DB_USERNAME: tracker
-      DB_PASSWORD: tracker
+      # An ordinary role, so row-level security applies to the tests as it does in production.
+      DB_USERNAME: tracker_app
+      DB_PASSWORD: tracker_app
 
     steps:
       - uses: actions/checkout@v5
+
+      - name: Create the application role and databases
+        run: psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -f docker/postgres/init.sql
+        env:
+          PGPASSWORD: postgres
 
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
@@ -59,60 +63,62 @@ jobs:
           cp .env.example .env
           php artisan key:generate
 
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+
+      # The tests render pages without the compiled assets; this proves they build.
+      - name: Build CSS and JavaScript
+        run: |
+          npm ci
+          npm run build
+
       - name: Check code style
         run: vendor/bin/pint --test
 
       - name: Run tests
         run: php artisan test
 
-  deploy:
-    name: Deploy
-    # The gate: this job starts only after `test` succeeded, and only for a push to main.
-    # It is skipped until the APP_URL repository variable (the live URL) has been set.
+  # Staging first. Skipped until the STAGING_APP_URL variable and the
+  # STAGING_RENDER_DEPLOY_HOOK_URL secret exist; production then follows directly.
+  deploy-staging:
+    name: Deploy to staging
     needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.APP_URL != ''
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.STAGING_APP_URL != ''
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: ${{ vars.STAGING_APP_URL }}
+
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/deploy
+        with:
+          deploy-hook-url: ${{ secrets.STAGING_RENDER_DEPLOY_HOOK_URL }}
+          app-url: ${{ vars.STAGING_APP_URL }}
+
+  deploy:
+    name: Deploy to production
+    # The gate: this job starts only after `test` succeeded, and only for a push to main.
+    # If a staging environment is configured it must have deployed and passed its
+    # smoke tests first. To require a person's approval as well, add required
+    # reviewers to the "production" environment in the repository settings.
+    # It is skipped until the APP_URL repository variable (the live URL) has been set.
+    needs: [test, deploy-staging]
+    if: >-
+      always() && needs.test.result == 'success'
+      && (needs.deploy-staging.result == 'success' || needs.deploy-staging.result == 'skipped')
+      && github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.APP_URL != ''
     runs-on: ubuntu-latest
     environment:
       name: production
       url: ${{ vars.APP_URL }}
 
     steps:
-      - name: Ask Render to deploy this commit
-        env:
-          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
-        run: |
-          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
-            echo "::error::The RENDER_DEPLOY_HOOK_URL secret is not set."
-            exit 1
-          fi
-          curl --fail --silent --show-error --request POST "${RENDER_DEPLOY_HOOK_URL}&ref=${GITHUB_SHA}"
-
-      # Triggering a deploy is not the same as a deploy that worked. The job
-      # goes green only when the live site reports this exact commit, which
-      # also means the container started and its migrations ran.
-      - name: Wait until this commit is live
-        env:
-          APP_URL: ${{ vars.APP_URL }}
-        run: |
-          if [ -z "$APP_URL" ]; then
-            echo "::error::The APP_URL repository variable is not set."
-            exit 1
-          fi
-          for attempt in $(seq 1 90); do
-            live=$(curl --silent --max-time 20 "${APP_URL}/version" || true)
-            if echo "$live" | grep -q "\"commit\":\"${GITHUB_SHA}\""; then
-              echo "Live: $live"
-              exit 0
-            fi
-            echo "Attempt ${attempt}/90: not live yet"
-            sleep 10
-          done
-          echo "::error::Commit ${GITHUB_SHA} was not live after 15 minutes."
-          exit 1
-
-      - name: Smoke test the live site
-        env:
-          APP_URL: ${{ vars.APP_URL }}
-        run: |
-          curl --fail --silent --show-error --max-time 30 --output /dev/null "${APP_URL}/up"
-          curl --fail --silent --show-error --max-time 30 --output /dev/null "${APP_URL}/login"
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/deploy
+        with:
+          deploy-hook-url: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          app-url: ${{ vars.APP_URL }}

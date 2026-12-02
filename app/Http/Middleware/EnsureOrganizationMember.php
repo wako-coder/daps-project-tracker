@@ -27,6 +27,7 @@ class EnsureOrganizationMember
             : null;
 
         abort_if($role === null, 404);
+        abort_if($organization->isSuspended(), 403, __('This organization has been suspended. Please contact support.'));
 
         View::share('role', $role);
 

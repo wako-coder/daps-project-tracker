@@ -38,6 +38,17 @@ The organization list queries through the user's memberships (`$user->organizati
 
 [tests/Feature/TenantIsolationTest.php](tests/Feature/TenantIsolationTest.php) proves it. The main test walks **every** route under `/orgs/{organization}` with every HTTP method, as a signed-in admin of a different organization, and requires a 404 each time and unchanged data afterwards. New routes are covered automatically. A second test fails if a route is ever added to the group without the middleware.
 
+### The same boundary inside the database
+
+Since phase 0 of the product build the rules above are backed by two more layers, so that a bug in application code cannot leak another organization's rows:
+
+- **Model scope.** Models with an `organization_id` use [BelongsToOrganization](app/Models/Concerns/BelongsToOrganization.php), which limits every query to the current organization.
+- **PostgreSQL row-level security.** Every table with an `organization_id` has a policy ([TenantSchema](app/Support/TenantSchema.php)). [SetTenantContext](app/Http/Middleware/SetTenantContext.php) tells the database which organization a request is for, before any model is loaded, and only if the signed-in user is a member of it. With no organization set, PostgreSQL returns no tenant rows at all.
+
+The application must connect as a role that is neither a superuser nor `BYPASSRLS`, over a direct (not transaction-pooled) connection, because the context lives in the database session. Code that legitimately spans organizations (migrations, seeders, the "my organizations" list, looking up an invitation by its token) says so with `Tenant::bypass()`.
+
+[tests/Feature/TenantDatabaseTest.php](tests/Feature/TenantDatabaseTest.php) proves this with raw queries that skip the application's own checks, and fails if a table with an `organization_id` is ever added without a policy.
+
 ### Where it could leak
 
 - **A query written outside the pattern.** Isolation depends on always going through the relation (`$organization->projects()`). A future `Project::find($id)` or a raw SQL report would bypass it. The route-walking test catches this for HTTP routes, but not for background jobs, exports or console commands.
@@ -121,14 +132,17 @@ An admin types an email address. If it belongs to an account, that person is add
 
 ## Running it locally
 
-Requires PHP 8.2+ with `pdo_pgsql`, Composer and Docker.
+Requires PHP 8.2+ with `pdo_pgsql`, Composer, Node 22 and Docker.
 
 ```bash
-docker compose up -d            # PostgreSQL on port 5544, with a test database
+docker compose up -d            # PostgreSQL 18 on port 5545: role tracker_app, databases tracker and tracker_test
 composer install
+npm install
 cp .env.example .env            # then set DEMO_ADMIN_PASSWORD and DEMO_MEMBER_PASSWORD
 php artisan key:generate
 php artisan migrate --seed
+npm run dev                     # CSS and JavaScript, rebuilt as you edit (npm run build for a one-off build)
 php artisan serve
+php artisan queue:work          # background jobs (or set QUEUE_CONNECTION=sync)
 php artisan test
 ```

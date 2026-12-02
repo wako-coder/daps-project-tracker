@@ -3,32 +3,32 @@
 @section('title', $organization->name)
 
 @section('content')
-    @php($isAdmin = $role === \App\Enums\Role::Admin)
+    @php($isAdmin = $role->canManage())
 
-    <p class="crumbs"><a href="{{ route('organizations.index') }}">Organizations</a> / {{ $organization->name }}</p>
+    <p class="crumbs"><a href="{{ route('organizations.index') }}">{{ __('Organizations') }}</a> / {{ $organization->name }}</p>
 
     <div class="heading-row">
-        <h1>{{ $organization->name }} <span class="badge">you are {{ $role->value }}</span></h1>
+        <h1>{{ $organization->name }} <span class="badge">{{ __('you are :role', ['role' => __($role->value)]) }}</span></h1>
         @if ($isAdmin)
-            <a class="button" href="{{ route('projects.create', $organization) }}">New project</a>
+            <a class="button" href="{{ route('projects.create', $organization) }}">{{ __('New project') }}</a>
         @endif
     </div>
 
     <section class="card">
-        <h2>Projects</h2>
+        <h2>{{ __('Projects') }}</h2>
 
         @if ($projects->isEmpty())
-            <p class="empty">No projects yet.{{ $isAdmin ? '' : ' An admin can create one.' }}</p>
+            <p class="empty">{{ __('No projects yet.') }}{{ $isAdmin ? '' : ' '.__('An admin can create one.') }}</p>
         @else
             <div class="table-wrap">
                 <table>
                     <thead>
                         <tr>
-                            <th>Project</th>
-                            <th class="num">Tasks</th>
-                            <th class="num">Budget</th>
-                            <th class="num">Spent</th>
-                            <th>Spent vs budget</th>
+                            <th>{{ __('Project') }}</th>
+                            <th class="num">{{ __('Tasks') }}</th>
+                            <th class="num">{{ __('Budget') }}</th>
+                            <th class="num">{{ __('Spent') }}</th>
+                            <th>{{ __('Spent vs budget') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -46,19 +46,21 @@
                     </tbody>
                 </table>
             </div>
+
+            <div class="mt-4">{{ $projects->links('partials.pagination') }}</div>
         @endif
     </section>
 
     <section class="card">
-        <h2>Members</h2>
+        <h2 id="members">{{ __('Members') }}</h2>
 
         <div class="table-wrap">
             <table>
                 <thead>
                     <tr>
-                        <th>Name</th>
-                        <th>Email</th>
-                        <th>Role</th>
+                        <th>{{ __('Name') }}</th>
+                        <th>{{ __('Email') }}</th>
+                        <th>{{ __('Role') }}</th>
                         @if ($isAdmin)
                             <th></th>
                         @endif
@@ -70,28 +72,30 @@
                             <td>{{ $member->name }}</td>
                             <td>{{ $member->email }}</td>
                             <td>
-                                @if ($isAdmin)
+                                @if ($isAdmin && $member->pivot->role !== 'owner')
                                     <form method="POST" action="{{ route('members.update', [$organization, $member]) }}" class="inline-form">
                                         @csrf
                                         @method('PUT')
-                                        <select name="role" aria-label="Role for {{ $member->name }}">
+                                        <select name="role" aria-label="{{ __('Role for :name', ['name' => $member->name]) }}">
                                             @foreach ($roles as $option)
                                                 <option value="{{ $option->value }}" @selected($member->pivot->role === $option->value)>{{ $option->label() }}</option>
                                             @endforeach
                                         </select>
-                                        <button type="submit" class="button button-quiet">Save</button>
+                                        <button type="submit" class="button button-quiet">{{ __('Save') }}</button>
                                     </form>
                                 @else
-                                    <span class="badge">{{ $member->pivot->role }}</span>
+                                    <span class="badge">{{ __($member->pivot->role) }}</span>
                                 @endif
                             </td>
                             @if ($isAdmin)
                                 <td class="actions">
-                                    <form method="POST" action="{{ route('members.destroy', [$organization, $member]) }}">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="link-button danger">Remove</button>
-                                    </form>
+                                    @if ($member->pivot->role !== 'owner')
+                                        <form method="POST" action="{{ route('members.destroy', [$organization, $member]) }}">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="link-button danger">{{ __('Remove') }}</button>
+                                        </form>
+                                    @endif
                                 </td>
                             @endif
                         </tr>
@@ -100,16 +104,18 @@
             </table>
         </div>
 
+        <div class="mt-4">{{ $members->links('partials.pagination') }}</div>
+
         @if ($isAdmin)
             @if ($invitations->isNotEmpty())
-                <h3>Pending invitations</h3>
+                <h3>{{ __('Pending invitations') }}</h3>
                 <div class="table-wrap">
                     <table>
                         <thead>
                             <tr>
-                                <th>Email</th>
-                                <th>Role</th>
-                                <th>Expires</th>
+                                <th>{{ __('Email') }}</th>
+                                <th>{{ __('Role') }}</th>
+                                <th>{{ __('Expires') }}</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -117,13 +123,13 @@
                             @foreach ($invitations as $invitation)
                                 <tr>
                                     <td>{{ $invitation->email }}</td>
-                                    <td><span class="badge">{{ $invitation->role->value }}</span></td>
-                                    <td>{{ $invitation->expires_at->format('j M Y') }}</td>
+                                    <td><span class="badge">{{ __($invitation->role->value) }}</span></td>
+                                    <td>{{ \App\Support\Dates::format($invitation->expires_at) }}</td>
                                     <td class="actions">
                                         <form method="POST" action="{{ route('invitations.destroy', [$organization, $invitation]) }}">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="link-button danger">Revoke</button>
+                                            <button type="submit" class="link-button danger">{{ __('Revoke') }}</button>
                                         </form>
                                     </td>
                                 </tr>
@@ -133,28 +139,30 @@
                 </div>
             @endif
 
-            <h3>Add a member</h3>
+            @include('time.partials.rates')
+
+            <h3>{{ __('Add a member') }}</h3>
             @if ($invitationsEnabled)
-                <p class="muted">Enter their email. If they already have an account they are added straight away; otherwise they are emailed an invitation link.</p>
+                <p class="muted">{{ __('Enter their email. If they already have an account they are added straight away; otherwise they are emailed an invitation link.') }}</p>
             @else
-                <p class="muted">They need an account first. Enter the email they registered with.</p>
+                <p class="muted">{{ __('They need an account first. Enter the email they registered with.') }}</p>
             @endif
 
             <form method="POST" action="{{ route('members.store', $organization) }}" class="inline-form">
                 @csrf
                 <label class="grow">
-                    Email
+                    {{ __('Email') }}
                     <input type="email" name="email" value="{{ old('email') }}" required>
                 </label>
                 <label>
-                    Role
+                    {{ __('Role') }}
                     <select name="role">
                         @foreach ($roles as $option)
                             <option value="{{ $option->value }}" @selected(old('role', 'member') === $option->value)>{{ $option->label() }}</option>
                         @endforeach
                     </select>
                 </label>
-                <button type="submit" class="button">Add member</button>
+                <button type="submit" class="button">{{ __('Add member') }}</button>
             </form>
         @endif
     </section>

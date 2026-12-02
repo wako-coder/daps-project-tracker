@@ -24,10 +24,15 @@ services:
         sync: false
       - key: SESSION_DRIVER
         value: database
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
       - key: CACHE_STORE
         value: database
       - key: QUEUE_CONNECTION
         value: sync
+      # The demo has no email service, so accounts are not asked to verify.
+      - key: REQUIRE_EMAIL_VERIFICATION
+        value: "false"
       - key: RUN_DEMO_SEED
         value: "true"
       # Optional. Invitations are off until BREVO_API_KEY is set.
@@ -38,4 +43,22 @@ services:
       - key: DEMO_ADMIN_PASSWORD
         sync: false
       - key: DEMO_MEMBER_PASSWORD
+        sync: false
+      # Plan prices in santim per organization per month (1,500 and 4,500 ETB).
+      - key: PLAN_TEAM_PRICE_SANTIM
+        value: "150000"
+      - key: PLAN_BUSINESS_PRICE_SANTIM
+        value: "450000"
+      # Optional. Telegram notifications: a bot made with @BotFather. The bot is
+      # pointed at the site automatically when the service starts.
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_BOT_USERNAME
+        sync: false
+      - key: TELEGRAM_WEBHOOK_SECRET
+        sync: false
+      # The secret the hourly GitHub Actions workflow sends to run the recurring
+      # jobs (reminders, digest, repeating tasks, trial expiry). The same value
+      # goes in the repository secret SCHEDULE_TRIGGER_TOKEN.
+      - key: SCHEDULE_TRIGGER_TOKEN
         sync: false

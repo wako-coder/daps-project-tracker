@@ -11,9 +11,9 @@ enum TaskStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Todo => 'To do',
-            self::InProgress => 'In progress',
-            self::Done => 'Done',
+            self::Todo => __('To do'),
+            self::InProgress => __('In progress'),
+            self::Done => __('Done'),
         };
     }
 }

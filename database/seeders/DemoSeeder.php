@@ -47,9 +47,11 @@ class DemoSeeder extends Seeder
         DB::transaction(function () use ($adminPassword, $memberPassword) {
             $admin = User::create(['name' => 'Selam Tesfaye', 'email' => self::ADMIN_EMAIL, 'password' => $adminPassword]);
             $member = User::create(['name' => 'Dawit Bekele', 'email' => self::MEMBER_EMAIL, 'password' => $memberPassword]);
+            $admin->markEmailAsVerified();
+            $member->markEmailAsVerified();
 
             $organization = Organization::create(['name' => self::ORGANIZATION]);
-            $organization->users()->attach($admin, ['role' => Role::Admin->value]);
+            $organization->users()->attach($admin, ['role' => Role::Owner->value]);
             $organization->users()->attach($member, ['role' => Role::Member->value]);
 
             $project = $organization->projects()->create([
