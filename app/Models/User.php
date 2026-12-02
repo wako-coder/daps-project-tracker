@@ -42,6 +42,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at' => 'datetime',
             'calendar_token' => 'encrypted',
             'telegram_link_expires_at' => 'datetime',
+            'tour_completed_at' => 'datetime',
             'two_factor_confirmed_at' => 'datetime',
             'last_login_at' => 'datetime',
             'is_platform_admin' => 'boolean',

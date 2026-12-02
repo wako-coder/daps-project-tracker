@@ -1,0 +1,15 @@
+{
+    ":feature is not part of the :plan plan. Upgrade the plan to use it.": ":feature karoora :plan keessa hin jiru. Itti fayyadamuuf karoora ol guddisi.",
+    ":feature is part of the :needs plan. :organization is on the :current plan.": ":feature karoora :needs keessa jira. :organization karoora :current irra jira.",
+    "Anything already entered is kept, and comes back as it was when the plan includes it again.": "Wanti duraan galfame hundi ni eegama, yeroo karoorri deebi'ee of keessatti qabatu akkuma ture deebi'a.",
+    "Ask the owner of :organization to change the plan.": "Karoora jijjiiruuf abbaa dhaabbataa :organization gaafadhu.",
+    "Calendar feeds and Telegram": "Odeeffannoo dhahaa fi Telegram",
+    "Goals and portfolio": "Galmoota fi poortifooliyoo",
+    "Intake forms": "Unkaalee gaaffii galchuu",
+    "Project documents": "Sanadoota pirojektii",
+    "Repeating tasks": "Hojiiwwan irra deddeebi'an",
+    "Schedule baselines": "Karoora bu'uuraa sagantaa",
+    "See plans": "Karooraalee ilaali",
+    "Single sign-on": "Seensa tokkoon (SSO)",
+    "Workload view": "Mul'ata baay'ina hojii"
+}
