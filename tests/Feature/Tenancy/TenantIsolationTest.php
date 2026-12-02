@@ -7,6 +7,7 @@ use App\Models\Attachment;
 use App\Models\Comment;
 use App\Models\CustomField;
 use App\Models\Expense;
+use App\Models\Goal;
 use App\Models\GuestInvitation;
 use App\Models\IntakeForm;
 use App\Models\Invitation;
@@ -125,6 +126,7 @@ class TenantIsolationTest extends TestCase
             'guestInvitation' => GuestInvitation::forceCreate(['organization_id' => $this->entoto->id, 'project_id' => $this->entotoProject->id, 'email' => 'secret-entoto-guest@example.et', 'token_hash' => str_repeat('b', 64), 'expires_at' => now()->addDay()])->id,
             'form' => IntakeForm::forceCreate(['organization_id' => $this->entoto->id, 'project_id' => $this->entotoProject->id, 'title' => 'Secret Entoto Form', 'token' => str_repeat('c', 32)])->id,
             'document' => Documents::create($this->entotoProject, 'Secret Entoto Document', 'Secret Entoto text', null, $this->entotoAdmin)->id,
+            'goal' => Goal::forceCreate(['organization_id' => $this->entoto->id, 'title' => 'Secret Entoto Goal', 'period_start' => '2026-01-01', 'period_end' => '2026-12-31'])->id,
             'entry' => $this->entotoProject->timeEntries()->forceCreate(['organization_id' => $this->entoto->id, 'user_id' => $this->entotoAdmin->id, 'spent_on' => '2026-12-01', 'minutes' => 60])->id,
         ];
 
@@ -170,6 +172,7 @@ class TenantIsolationTest extends TestCase
             'baselineId' => $this->entotoIds['baseline'],
             'guestId' => $this->entotoIds['guest'],
             'formId' => $this->entotoIds['form'],
+            'goalId' => $this->entotoIds['goal'],
             'documentId' => $this->entotoIds['document'],
             'version' => 1,
             'invitationId' => $this->entotoIds['guestInvitation'],
