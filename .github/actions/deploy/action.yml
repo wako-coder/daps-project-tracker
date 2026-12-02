@@ -1,0 +1,60 @@
+# Deploy this commit to one Render service and prove it is live.
+# Used by the staging and production jobs in .github/workflows/ci-cd.yml.
+name: Deploy to Render
+description: Trigger a Render deploy of this commit, wait until the site reports it, then smoke test it.
+
+inputs:
+  deploy-hook-url:
+    description: The service's Render deploy hook URL (a secret).
+    required: true
+  app-url:
+    description: The site's public address, e.g. https://daps-project-tracker.onrender.com
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Ask Render to deploy this commit
+      shell: bash
+      env:
+        DEPLOY_HOOK_URL: ${{ inputs.deploy-hook-url }}
+      run: |
+        if [ -z "$DEPLOY_HOOK_URL" ]; then
+          echo "::error::The Render deploy hook secret is not set."
+          exit 1
+        fi
+        curl --fail --silent --show-error --request POST "${DEPLOY_HOOK_URL}&ref=${GITHUB_SHA}" > /dev/null
+
+    # Triggering a deploy is not the same as a deploy that worked. This goes
+    # green only when the site reports this exact commit, which also means the
+    # container started and its migrations ran.
+    - name: Wait until this commit is live
+      shell: bash
+      env:
+        APP_URL: ${{ inputs.app-url }}
+      run: |
+        if [ -z "$APP_URL" ]; then
+          echo "::error::The site address is not set."
+          exit 1
+        fi
+        for attempt in $(seq 1 90); do
+          live=$(curl --silent --max-time 20 "${APP_URL}/version" || true)
+          if echo "$live" | grep -q "\"commit\":\"${GITHUB_SHA}\""; then
+            echo "Live: $live"
+            exit 0
+          fi
+          echo "Attempt ${attempt}/90: not live yet"
+          sleep 10
+        done
+        echo "::error::Commit ${GITHUB_SHA} was not live after 15 minutes."
+        exit 1
+
+    - name: Smoke test the live site
+      shell: bash
+      env:
+        APP_URL: ${{ inputs.app-url }}
+      run: |
+        for path in /up /login / /developers; do
+          curl --fail --silent --show-error --max-time 30 --output /dev/null "${APP_URL}${path}"
+          echo "OK ${path}"
+        done
