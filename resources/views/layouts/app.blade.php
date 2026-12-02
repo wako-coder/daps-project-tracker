@@ -29,7 +29,7 @@
             </header>
 
             <aside id="sidebar"
-                   class="hidden w-full shrink-0 flex-col border-b border-line bg-surface md:flex md:w-60 md:border-b-0 md:border-r"
+                   class="sidebar hidden w-full shrink-0 flex-col md:sticky md:top-0 md:flex md:h-screen md:w-60 md:overflow-y-auto"
                    x-bind:class="{ 'hidden': ! open, 'flex': open }">
                 <a class="hidden px-5 py-4 no-underline md:block" href="{{ route('home') }}"><x-logo /></a>
 
