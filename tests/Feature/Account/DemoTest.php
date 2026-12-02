@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Support\Demo\DemoAccount;
 use App\Support\Tenant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
@@ -95,13 +96,13 @@ class DemoTest extends TestCase
     public function test_the_demo_can_pay_with_chapa_only_in_test_mode_and_sends_no_email_address(): void
     {
         config(['tracker.demo' => true, 'services.chapa' => ['secret_key' => 'CHASECK_TEST-abc', 'webhook_secret' => 'x']]);
-        \Illuminate\Support\Facades\Http::fake(['api.chapa.co/*' => \Illuminate\Support\Facades\Http::response(['status' => 'success', 'data' => ['checkout_url' => 'https://checkout.chapa.co/checkout/payment/demo']])]);
+        Http::fake(['api.chapa.co/*' => Http::response(['status' => 'success', 'data' => ['checkout_url' => 'https://checkout.chapa.co/checkout/payment/demo']])]);
         $this->post('/demo');
         $company = $this->company();
 
         $this->post("/orgs/{$company->id}/settings/billing/chapa", ['plan' => 'business', 'months' => 1])
             ->assertRedirect('https://checkout.chapa.co/checkout/payment/demo');
-        \Illuminate\Support\Facades\Http::assertSent(fn ($request) => ! array_key_exists('email', $request->data()) && $request['first_name'] === 'Selam');
+        Http::assertSent(fn ($request) => ! array_key_exists('email', $request->data()) && $request['first_name'] === 'Selam');
 
         // With a live key, the demo cannot pay.
         config(['services.chapa.secret_key' => 'CHASECK-live']);

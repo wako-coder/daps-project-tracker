@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\Public\DemoController;
 use App\Http\Controllers\Account\LocaleController;
 use App\Http\Controllers\Account\ProfileController;
 use App\Http\Controllers\Auth\SsoController;
@@ -11,6 +10,7 @@ use App\Http\Controllers\Organizations\MemberController;
 use App\Http\Controllers\Organizations\OrganizationController;
 use App\Http\Controllers\Organizations\OrganizationSettingsController;
 use App\Http\Controllers\Projects\ProjectController;
+use App\Http\Controllers\Public\DemoController;
 use App\Http\Controllers\Public\IntakeController;
 use App\Http\Controllers\Public\PublicController;
 use App\Http\Controllers\Public\VersionController;
