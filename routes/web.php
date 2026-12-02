@@ -8,11 +8,15 @@ use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\OrganizationSettingsController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\PublicController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\VersionController;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/orgs');
+// The public pages: what the service is, its plans, and the legal texts.
+Route::get('/', [PublicController::class, 'home'])->name('home');
+Route::get('/terms', [PublicController::class, 'terms'])->name('legal.terms');
+Route::get('/privacy', [PublicController::class, 'privacy'])->name('legal.privacy');
 
 // Which commit is live. The deploy pipeline polls this to confirm a release.
 Route::get('/version', VersionController::class)->name('version');

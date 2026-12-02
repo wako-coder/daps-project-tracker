@@ -6,6 +6,7 @@ use App\Enums\Role;
 use App\Models\Organization;
 use App\Support\Audit;
 use App\Support\InvitationMailer;
+use App\Support\Onboarding;
 use App\Support\Tenant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -33,15 +34,22 @@ class OrganizationController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
+            'sample' => ['nullable', 'boolean'],
         ]);
 
         // The creator becomes the first admin; both rows or neither.
         $organization = DB::transaction(function () use ($request, $data) {
-            $organization = Organization::create($data);
+            $organization = Organization::create(['name' => $data['name']]);
             $organization->users()->attach($request->user(), ['role' => Role::Owner->value]);
 
             // The new organization becomes the tenant for the rest of this request.
-            Tenant::run($organization, fn () => Audit::record($organization, 'organization.created', $organization, [], $organization->name));
+            Tenant::run($organization, function () use ($organization, $request, $data) {
+                Audit::record($organization, 'organization.created', $organization, [], $organization->name);
+
+                if ($data['sample'] ?? false) {
+                    Onboarding::createSampleProject($organization, $request->user());
+                }
+            });
 
             return $organization;
         });

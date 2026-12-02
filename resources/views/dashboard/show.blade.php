@@ -16,6 +16,8 @@
 
     <h1>{{ __('Dashboard') }}</h1>
 
+    @include('dashboard.partials.getting-started')
+
     <section class="card" aria-labelledby="dashboard-totals">
         <h2 id="dashboard-totals">{{ __('Where the money stands') }}</h2>
 

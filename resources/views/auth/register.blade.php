@@ -32,6 +32,7 @@
             <button type="submit" class="button">{{ __('Register') }}</button>
         </form>
 
+        <p class="muted text-sm">{{ __('By registering you agree to the') }} <a href="{{ route('legal.terms') }}">{{ __('Terms of service') }}</a> {{ __('and the') }} <a href="{{ route('legal.privacy') }}">{{ __('Privacy policy') }}</a>.</p>
         <p class="muted">{{ __('Already registered?') }} <a href="{{ route('login') }}">{{ __('Log in') }}</a></p>
     </section>
 @endsection

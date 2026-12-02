@@ -36,6 +36,11 @@
                 {{ __('Name') }}
                 <input type="text" name="name" value="{{ old('name') }}" required maxlength="255">
             </label>
+            <label class="flex-row items-center gap-2 font-normal">
+                <input type="hidden" name="sample" value="0">
+                <input type="checkbox" name="sample" value="1" checked>
+                {{ __('Add a sample project to look around in') }}
+            </label>
             <button type="submit" class="button">{{ __('Create') }}</button>
         </form>
     </section>

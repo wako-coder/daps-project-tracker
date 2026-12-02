@@ -52,7 +52,7 @@
     </section>
 
     <section class="card">
-        <h2>{{ __('Members') }}</h2>
+        <h2 id="members">{{ __('Members') }}</h2>
 
         <div class="table-wrap">
             <table>
