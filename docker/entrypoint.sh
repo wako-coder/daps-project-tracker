@@ -46,6 +46,10 @@ case "${APP_ROLE:-web}" in
             migrate
         fi
         cache
+        # Point the Telegram bot at this address, if a bot is configured. A failure must not stop the site.
+        if [ -n "$TELEGRAM_BOT_TOKEN" ]; then
+            php artisan telegram:set-webhook || echo "Telegram webhook not set; notifications by Telegram stay off until it is." >&2
+        fi
         exec frankenphp run --config /app/docker/Caddyfile --adapter caddyfile
         ;;
     *)

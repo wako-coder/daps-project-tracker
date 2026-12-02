@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\ApiController;
+use App\Http\Controllers\Integrations\ScheduledJobsController;
 use App\Http\Controllers\Integrations\TelegramWebhookController;
 use Illuminate\Support\Facades\Route;
 
@@ -9,6 +10,9 @@ use Illuminate\Support\Facades\Route;
  * ("Authorization: Bearer pt_..."); the token decides the organization.
  * Described for developers at /developers.
  */
+// The hourly trigger for recurring jobs on hosts without a scheduler (see ScheduledJobsController).
+Route::post('/internal/run-scheduled-jobs', ScheduledJobsController::class)->middleware('throttle:10,1')->name('scheduled-jobs.run');
+
 // Messages to the Telegram bot, from Telegram (see TelegramWebhookController).
 Route::post('/telegram/{secret}', TelegramWebhookController::class)->middleware('throttle:120,1')->name('telegram.webhook');
 

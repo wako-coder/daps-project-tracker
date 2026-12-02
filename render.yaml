@@ -49,3 +49,16 @@ services:
         value: "150000"
       - key: PLAN_BUSINESS_PRICE_SANTIM
         value: "450000"
+      # Optional. Telegram notifications: a bot made with @BotFather. The bot is
+      # pointed at the site automatically when the service starts.
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_BOT_USERNAME
+        sync: false
+      - key: TELEGRAM_WEBHOOK_SECRET
+        sync: false
+      # The secret the hourly GitHub Actions workflow sends to run the recurring
+      # jobs (reminders, digest, repeating tasks, trial expiry). The same value
+      # goes in the repository secret SCHEDULE_TRIGGER_TOKEN.
+      - key: SCHEDULE_TRIGGER_TOKEN
+        sync: false

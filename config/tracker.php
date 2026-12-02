@@ -2,6 +2,10 @@
 
 return [
 
+    // The secret a scheduled GitHub Actions workflow sends to run the recurring
+    // jobs on a host without a scheduler process. Empty: the trigger URL is off.
+    'schedule_trigger_token' => env('SCHEDULE_TRIGGER_TOKEN', ''),
+
     // The git commit this build was made from. Render sets RENDER_GIT_COMMIT
     // on every deploy; GET /version reports it.
     'commit' => env('RENDER_GIT_COMMIT'),
