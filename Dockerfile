@@ -21,7 +21,7 @@ RUN npm run build
 # --- Stage 3: runtime ---
 FROM dunglas/frankenphp:1-php8.3
 
-RUN install-php-extensions pdo_pgsql opcache
+RUN install-php-extensions pdo_pgsql opcache zip
 
 # The image gives the frankenphp binary the "bind to ports below 1024" capability.
 # Hosts that drop all capabilities (Render does) then refuse to start it:

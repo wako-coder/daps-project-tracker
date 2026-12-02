@@ -89,6 +89,12 @@
         </section>
 
         <section class="card">
+            <h2>{{ __('Your data') }}</h2>
+            <p class="muted">{{ __('Download everything this organization has entered as one Excel file: members, projects, budgets, tasks, expenses, comments and the audit log.') }}</p>
+            <a class="button button-quiet" href="{{ route('organizations.export', $organization) }}">{{ __('Download all data') }}</a>
+        </section>
+
+        <section class="card">
             <h2 class="danger">{{ __('Danger zone') }}</h2>
 
             <h3>{{ __('Transfer ownership') }}</h3>

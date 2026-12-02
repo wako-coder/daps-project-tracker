@@ -9,7 +9,7 @@
         <p class="notice notice-ok" role="status">{{ __('Saved.') }}</p>
     @endif
 
-    @foreach (['updateProfileInformation', 'updatePassword', 'confirmTwoFactorAuthentication', 'logoutOtherSessions'] as $bag)
+    @foreach (['updateProfileInformation', 'updatePassword', 'confirmTwoFactorAuthentication', 'logoutOtherSessions', 'deleteAccount'] as $bag)
         @if ($errors->getBag($bag)->any())
             <div class="notice notice-error" role="alert">
                 <ul>
@@ -182,4 +182,20 @@
             </form>
         </section>
     @endif
+
+    <section class="card">
+        <h2 class="danger">{{ __('Delete your account') }}</h2>
+        <p class="muted">{{ __('Your login is removed and you leave every organization. Work you did stays with its organization, without your name. This cannot be undone.') }}</p>
+
+        <form method="POST" action="{{ route('account.destroy') }}" class="inline-form"
+              onsubmit="return confirm(@js(__('Delete your account for good?')))">
+            @csrf
+            @method('DELETE')
+            <label>
+                {{ __('Your password') }}
+                <input type="password" name="password" required autocomplete="current-password">
+            </label>
+            <button type="submit" class="button button-danger">{{ __('Delete my account') }}</button>
+        </form>
+    </section>
 @endsection

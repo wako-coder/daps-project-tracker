@@ -24,3 +24,6 @@ Schedule::command('reports:prune-exports')->hourly();
 
 // Trials and paid periods that have ended.
 Schedule::command('billing:expire')->dailyAt('02:30');
+
+// Organizations deleted more than 30 days ago are erased for good.
+Schedule::command('organizations:purge')->dailyAt('01:30');

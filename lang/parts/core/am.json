@@ -39,7 +39,12 @@
     "Current plan": "የአሁኑ ዕቅድ",
     "Dashboard": "ዳሽቦርድ",
     "Date": "ቀን",
+    "Delete my account": "መለያዬን አጥፋ",
+    "Delete your account": "መለያዎን ያጥፉ",
+    "Delete your account for good?": "መለያዎ ለዘለቄታው ይጥፋ?",
     "Deleted": "የጠፋ",
+    "Download all data": "ሁሉንም መረጃ አውርድ",
+    "Download everything this organization has entered as one Excel file: members, projects, budgets, tasks, expenses, comments and the audit log.": "ይህ ድርጅት ያስገባውን ሁሉ በአንድ የኤክሴል ፋይል ያውርዱ፦ አባላት፣ ፕሮጀክቶች፣ በጀቶች፣ ተግባራት፣ ወጪዎች፣ አስተያየቶች እና የክትትል መዝገብ።",
     "Draft": "ረቂቅ",
     "Expenses": "ወጪዎች",
     "Exporting reports is not part of the :plan plan. Upgrade the plan to use it.": "ሪፖርቶችን ማውረድ በ:plan ዕቅድ ውስጥ አይካተትም። ለመጠቀም ዕቅዱን ያሻሽሉ።",
@@ -126,5 +131,9 @@
     "We will send you the bank details by email.": "የባንክ ዝርዝሮችን በኢሜይል እንልክልዎታለን።",
     "What you are using": "እየተጠቀሙበት ያለው",
     "You asked for :months months of the :plan plan. It starts as soon as we receive the payment.": "የ:plan ዕቅድ ለ:months ወራት ጠይቀዋል። ክፍያውን እንደተቀበልን ይጀምራል።",
-    "You cannot approve your own expense. Ask another admin.": "የራስዎን ወጪ ማጽደቅ አይችሉም። ሌላ አስተዳዳሪ ይጠይቁ።"
+    "You cannot approve your own expense. Ask another admin.": "የራስዎን ወጪ ማጽደቅ አይችሉም። ሌላ አስተዳዳሪ ይጠይቁ።",
+    "You own :organizations. Transfer ownership or delete the organization first.": "የ:organizations ባለቤት ነዎት። መጀመሪያ ባለቤትነቱን ያስተላልፉ ወይም ድርጅቱን ያጥፉ።",
+    "Your account has been deleted.": "መለያዎ ጠፍቷል።",
+    "Your data": "የእርስዎ መረጃ",
+    "Your login is removed and you leave every organization. Work you did stays with its organization, without your name. This cannot be undone.": "መግቢያዎ ይወገዳል፤ ከሁሉም ድርጅቶች ይወጣሉ። የሠሩት ሥራ ያለ ስምዎ በድርጅቱ ይቆያል። ይህ ሊቀለበስ አይችልም።"
 }
