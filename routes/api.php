@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\ApiController;
+use App\Http\Controllers\Integrations\TelegramWebhookController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -8,6 +9,9 @@ use Illuminate\Support\Facades\Route;
  * ("Authorization: Bearer pt_..."); the token decides the organization.
  * Described for developers at /developers.
  */
+// Messages to the Telegram bot, from Telegram (see TelegramWebhookController).
+Route::post('/telegram/{secret}', TelegramWebhookController::class)->middleware('throttle:120,1')->name('telegram.webhook');
+
 Route::prefix('v1')->middleware(['api.token', 'throttle:api-token'])->group(function () {
     Route::get('/organization', [ApiController::class, 'organizationInfo'])->name('api.organization');
     Route::get('/projects', [ApiController::class, 'projects'])->name('api.projects');

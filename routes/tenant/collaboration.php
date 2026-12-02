@@ -19,5 +19,6 @@ Route::middleware('can:write,organization')->group(function () {
     Route::delete('/projects/{project}/tasks/{task}/comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
 
     Route::post('/projects/{project}/tasks/{task}/attachments', [AttachmentController::class, 'store'])->middleware('throttle:20,1')->name('attachments.store');
+    Route::post('/projects/{project}/tasks/{task}/attachments/link', [AttachmentController::class, 'storeLink'])->middleware('throttle:20,1')->name('attachments.link');
     Route::delete('/attachments/{attachment}', [AttachmentController::class, 'destroy'])->name('attachments.destroy');
 });

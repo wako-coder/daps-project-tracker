@@ -89,6 +89,53 @@ final class AttachmentStore
         }
     }
 
+    /** Where a link may point: the cloud file services people use. */
+    public const LINK_HOSTS = [
+        'drive.google.com' => 'Google Drive', 'docs.google.com' => 'Google Docs', 'onedrive.live.com' => 'OneDrive',
+        '1drv.ms' => 'OneDrive', 'sharepoint.com' => 'SharePoint', 'dropbox.com' => 'Dropbox', 'www.dropbox.com' => 'Dropbox',
+        'box.com' => 'Box', 'app.box.com' => 'Box',
+    ];
+
+    /** The service a link points to, or null if it is not one we accept. */
+    public static function linkService(string $url): ?string
+    {
+        $parts = parse_url($url);
+        if (($parts['scheme'] ?? '') !== 'https' || empty($parts['host']) || isset($parts['user']) || isset($parts['pass'])) {
+            return null;
+        }
+
+        $host = strtolower($parts['host']);
+        foreach (self::LINK_HOSTS as $domain => $service) {
+            if ($host === $domain || str_ends_with($host, '.'.$domain)) {
+                return $service;
+            }
+        }
+
+        return null;
+    }
+
+    /** Attach a link to a file kept in a cloud service. Nothing is uploaded or counted against storage. */
+    public static function link(Task $task, string $url, ?string $title, User $by): Attachment
+    {
+        return DB::transaction(function () use ($task, $url, $title, $by) {
+            $attachment = $task->attachments()->create([
+                'organization_id' => $task->organization_id,
+                'project_id' => $task->project_id,
+                'uploaded_by' => $by->getKey(),
+                'disk' => 'link',
+                'path' => null,
+                'url' => $url,
+                'original_name' => self::displayName(filled($title) ? $title : (self::linkService($url) ?? __('Link'))),
+                'mime' => 'text/uri-list',
+                'size_bytes' => 0,
+            ]);
+
+            Audit::record($task->organization_id, 'attachment.linked', $attachment, ['url' => $url], $attachment->original_name, $task->project_id);
+
+            return $attachment;
+        });
+    }
+
     /** Delete the row and then its file. */
     public static function delete(Attachment $attachment): void
     {
@@ -98,7 +145,9 @@ final class AttachmentStore
             Audit::record($attachment->organization_id, 'attachment.deleted', $attachment, [], $attachment->original_name, $attachment->project_id);
         });
 
-        self::disk($attachment)->delete($attachment->path);
+        if ($attachment->path !== null) {
+            self::disk($attachment)->delete($attachment->path);
+        }
     }
 
     /**
@@ -118,7 +167,7 @@ final class AttachmentStore
         });
 
         DB::afterCommit(function () use ($attachments) {
-            foreach ($attachments as $attachment) {
+            foreach ($attachments->whereNotNull('path') as $attachment) {
                 self::disk($attachment)->delete($attachment->path);
             }
         });
@@ -130,6 +179,11 @@ final class AttachmentStore
      */
     public static function download(Attachment $attachment): Response
     {
+        // A link leaves for the service that keeps the file.
+        if ($attachment->url !== null) {
+            return redirect()->away($attachment->url);
+        }
+
         $disk = self::disk($attachment);
         $disposition = self::disposition($attachment);
 

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Account\LocaleController;
 use App\Http\Controllers\Account\ProfileController;
+use App\Http\Controllers\Integrations\CalendarFeedController;
 use App\Http\Controllers\Organizations\AuditLogController;
 use App\Http\Controllers\Organizations\InvitationController;
 use App\Http\Controllers\Organizations\MemberController;
@@ -21,6 +22,10 @@ Route::view('/developers', 'developers')->name('developers');
 
 // Which commit is live. The deploy pipeline polls this to confirm a release.
 Route::get('/version', VersionController::class)->name('version');
+
+// Calendar feeds for calendar apps: no login, the long token in the address is the key.
+Route::get('/calendar/{token}.ics', [CalendarFeedController::class, 'person'])->where('token', '[A-Za-z0-9]{48}')->middleware('throttle:60,1')->name('calendar.person');
+Route::get('/calendar/project/{token}.ics', [CalendarFeedController::class, 'project'])->where('token', '[A-Za-z0-9]{48}')->middleware('throttle:60,1')->name('calendar.project');
 
 // The language switch, for guests and signed-in users alike.
 Route::post('/locale', LocaleController::class)->name('locale.update');

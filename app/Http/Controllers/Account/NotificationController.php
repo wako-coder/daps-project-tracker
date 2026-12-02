@@ -50,6 +50,7 @@ class NotificationController extends Controller
             'preferences.*' => ['array'],
             'preferences.*.in_app' => ['nullable', 'boolean'],
             'preferences.*.email' => ['nullable', 'boolean'],
+            'preferences.*.telegram' => ['nullable', 'boolean'],
         ]);
 
         $chosen = $data['preferences'] ?? [];
@@ -62,6 +63,8 @@ class NotificationController extends Controller
             $request->user()->notificationPreferences()->updateOrCreate(['event' => $event], [
                 'in_app' => (bool) ($chosen[$event]['in_app'] ?? false),
                 'email' => (bool) ($chosen[$event]['email'] ?? false),
+                // Only on the form when Telegram is connected; otherwise left as it was.
+                ...($request->user()->telegram_chat_id ? ['telegram' => (bool) ($chosen[$event]['telegram'] ?? false)] : []),
             ]);
         }
 

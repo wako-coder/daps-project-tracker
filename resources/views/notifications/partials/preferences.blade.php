@@ -17,13 +17,16 @@
                         <th scope="col">{{ __('Tell me when') }}</th>
                         <th scope="col">{{ __('In the app') }}</th>
                         <th scope="col">{{ __('Email') }}</th>
+                        @if (auth()->user()->telegram_chat_id)
+                            <th scope="col">{{ __('Telegram') }}</th>
+                        @endif
                     </tr>
                 </thead>
                 <tbody>
                     @foreach (\App\Support\Notifications\Notifier::eventLabels() as $event => $label)
                         <tr>
                             <th scope="row" class="font-normal">{{ $label }}</th>
-                            @foreach (['in_app' => __('In the app'), 'email' => __('Email')] as $channel => $channelLabel)
+                            @foreach (['in_app' => __('In the app'), 'email' => __('Email'), ...(auth()->user()->telegram_chat_id ? ['telegram' => __('Telegram')] : [])] as $channel => $channelLabel)
                                 <td>
                                     <input type="checkbox" name="preferences[{{ $event }}][{{ $channel }}]" value="1"
                                            aria-label="{{ $label }}: {{ $channelLabel }}"

@@ -54,6 +54,26 @@
             </form>
             <p class="muted text-sm">{{ __('Keeps the milestones, tasks, labels, fields, automations and budget split, with dates counted from the project start. People and progress are not kept.') }}</p>
         </details>
+        <details class="mb-4">
+            <summary>{{ __('Calendar feed of this project') }}</summary>
+            <p class="muted text-sm">{{ __('The tasks and milestones of this project in any calendar app. Anyone with the link can see them, so share it only with the people who need it.') }}</p>
+            @if ($feed = \App\Support\Integrations\CalendarFeed::url($project))
+                <p><input type="text" readonly value="{{ $feed }}" class="w-full font-mono text-sm" onclick="this.select()" aria-label="{{ __('Calendar link') }}"></p>
+            @endif
+            <div class="flex flex-wrap gap-2">
+                <form method="POST" action="{{ route('projects.calendar.reset', [$organization, $project]) }}">
+                    @csrf
+                    <button type="submit" class="button button-quiet">{{ $feed ? __('Make a new link') : __('Make a calendar link') }}</button>
+                </form>
+                @if ($feed)
+                    <form method="POST" action="{{ route('projects.calendar.stop', [$organization, $project]) }}">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="link-button danger">{{ __('Turn off') }}</button>
+                    </form>
+                @endif
+            </div>
+        </details>
     @endif
 
     @if ($project->isArchived())

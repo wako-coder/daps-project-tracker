@@ -21,9 +21,13 @@
             @foreach ($attachments as $attachment)
                 <li class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line pb-3 last:border-b-0 last:pb-0">
                     <div class="min-w-0">
-                        <a class="break-all" href="{{ route('attachments.show', [$organization, $attachment]) }}" download>{{ $attachment->original_name }}</a>
+                        @if ($attachment->url)
+                            <a class="break-all" href="{{ $attachment->url }}" target="_blank" rel="noopener noreferrer">{{ $attachment->original_name }} ↗</a>
+                        @else
+                            <a class="break-all" href="{{ route('attachments.show', [$organization, $attachment]) }}" download>{{ $attachment->original_name }}</a>
+                        @endif
                         <p class="muted m-0 text-sm">
-                            {{ \App\Support\Collaboration\AttachmentStore::readableSize($attachment->size_bytes) }}
+                            {{ $attachment->url ? __('Link to :service', ['service' => \App\Support\Collaboration\AttachmentStore::linkService($attachment->url) ?? __('a file')]) : \App\Support\Collaboration\AttachmentStore::readableSize($attachment->size_bytes) }}
                             &middot; {{ $attachment->uploader?->name ?? __('Deleted user') }}
                             &middot; <time datetime="{{ $attachment->created_at->toIso8601String() }}">{{ \App\Support\Dates::format($attachment->created_at->timezone($viewer->timezone), time: true) }}</time>
                         </p>
@@ -57,5 +61,15 @@
             </label>
             <button type="submit" class="button">{{ __('Upload') }}</button>
         </form>
+
+        <details class="mt-3" @if ($errors->has('url')) open @endif>
+            <summary>{{ __('Or add a link to a file in Google Drive, OneDrive, Dropbox or Box') }}</summary>
+            <form method="POST" action="{{ route('attachments.link', [$organization, $project, $task]) }}" class="inline-form mt-2">
+                @csrf
+                <label>{{ __('Share link') }} <input type="url" name="url" required maxlength="2000" placeholder="https://drive.google.com/…" value="{{ old('url') }}"></label>
+                <label><span>{{ __('Name') }} <span class="muted">{{ __('(optional)') }}</span></span> <input type="text" name="title" maxlength="200" value="{{ old('title') }}"></label>
+                <button type="submit" class="button button-quiet">{{ __('Add link') }}</button>
+            </form>
+        </details>
     @endif
 </section>

@@ -3,6 +3,7 @@
 namespace App\Support\Notifications;
 
 use App\Enums\ExpenseStatus;
+use App\Jobs\SendTelegramMessage;
 use App\Models\Comment;
 use App\Models\Expense;
 use App\Models\Organization;
@@ -12,6 +13,7 @@ use App\Models\Task;
 use App\Models\User;
 use App\Notifications\ActivityEmail;
 use App\Notifications\ActivityNotification;
+use App\Support\Integrations\Telegram;
 use App\Support\Money;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
@@ -363,6 +365,18 @@ class Notifier
         if ($emailNow) {
             // A mail problem must not undo the thing that was just done.
             rescue(fn () => $user->notify((new ActivityEmail($data))->locale(self::localeFor($user))));
+        }
+
+        if ($user->telegram_chat_id && Telegram::enabled() && ($preference?->telegram ?? true)) {
+            $previous = app()->getLocale();
+            app()->setLocale(self::localeFor($user));
+            try {
+                $text = self::text($data);
+            } finally {
+                app()->setLocale($previous);
+            }
+            $link = self::safePath($data['url'] ?? null);
+            rescue(fn () => SendTelegramMessage::dispatch((int) $user->telegram_chat_id, $text.($link ? "\n".url($link) : '')));
         }
     }
 }

@@ -47,6 +47,22 @@ class AttachmentController extends Controller
         return redirect()->to(TaskPage::url($organization, $project, $task, 'files'))->with('status', __('File uploaded.'));
     }
 
+    public function storeLink(Request $request, Organization $organization, Project $project, Task $task): RedirectResponse
+    {
+        $data = $request->validate([
+            'url' => ['required', 'string', 'max:2000', 'url:https', function (string $attribute, mixed $value, \Closure $fail) {
+                if (AttachmentStore::linkService((string) $value) === null) {
+                    $fail(__('Use a share link from Google Drive, OneDrive, SharePoint, Dropbox or Box.'));
+                }
+            }],
+            'title' => ['nullable', 'string', 'max:200'],
+        ]);
+
+        AttachmentStore::link($task, $data['url'], $data['title'] ?? null, $request->user());
+
+        return redirect()->to(TaskPage::url($organization, $project, $task, 'files'))->with('status', __('Link added.'));
+    }
+
     public function show(Organization $organization, Attachment $attachment): Response
     {
         return AttachmentStore::download($attachment);

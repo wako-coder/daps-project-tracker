@@ -4,6 +4,7 @@ namespace App\Support\Integrations;
 
 use App\Jobs\DeliverWebhook;
 use App\Models\AuditEvent;
+use App\Models\Organization;
 use App\Models\WebhookDelivery;
 use App\Models\WebhookEndpoint;
 use Illuminate\Support\Facades\DB;
@@ -74,6 +75,28 @@ final class Webhooks
                 'changes' => $event->changes,
             ],
         ];
+    }
+
+    /**
+     * A one-line message for a chat channel, e.g.
+     * "Gondar Builders · task.updated · Pour slab (status: todo → done)".
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    public static function message(array $payload): string
+    {
+        $data = $payload['data'] ?? [];
+        $changes = collect($data['changes'] ?? [])
+            ->except(['via_api_token', 'via_automation'])
+            ->map(fn ($value, $field) => is_array($value) && array_is_list($value) && count($value) === 2
+                ? "{$field}: ".($value[0] ?? '—').' → '.($value[1] ?? '—')
+                : "{$field}: ".(is_scalar($value) ? $value : json_encode($value)))
+            ->take(5)->implode(', ');
+
+        $organization = Organization::find($payload['organization_id'] ?? 0)?->name;
+        $link = isset($data['project_id']) ? ' '.url("/orgs/{$payload['organization_id']}/projects/{$data['project_id']}") : '';
+
+        return trim(implode(' · ', array_filter([$organization, $payload['event'] ?? null, $data['label'] ?? null])).($changes !== '' ? " ({$changes})" : '').$link);
     }
 
     /** The signature header value: HMAC-SHA256 of "timestamp.body" with the endpoint's secret. */

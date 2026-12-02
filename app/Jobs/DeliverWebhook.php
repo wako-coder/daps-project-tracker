@@ -52,7 +52,8 @@ class DeliverWebhook implements ShouldQueue
                 return;
             }
 
-            $body = json_encode($delivery->payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+            // A chat channel (Slack, Teams) gets a readable message; other systems get the signed payload.
+            $body = json_encode($delivery->endpoint->format === 'json' ? $delivery->payload : ['text' => Webhooks::message($delivery->payload)], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
             $timestamp = now()->timestamp;
 
             try {

@@ -78,6 +78,7 @@ class IntegrationController extends Controller
             'url' => ['required', 'url:https', 'max:500'],
             'events' => ['required', 'array', 'min:1'],
             'events.*' => [Rule::in(Webhooks::EVENTS)],
+            'format' => ['sometimes', Rule::in(['json', 'slack', 'teams'])],
         ]);
 
         if (! Webhooks::isSafeUrl($data['url'])) {
@@ -92,6 +93,7 @@ class IntegrationController extends Controller
             'secret' => $secret,
             'events' => array_values(array_unique($data['events'])),
             'active' => true,
+            'format' => $data['format'] ?? 'json',
             'created_by' => $request->user()->id,
         ]);
 

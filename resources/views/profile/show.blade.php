@@ -152,6 +152,7 @@
     </section>
 
     @includeIf('notifications.partials.preferences')
+    @include('account.connections')
 
     @if ($sessions !== [])
         <section class="card">

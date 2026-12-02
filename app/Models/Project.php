@@ -30,6 +30,7 @@ class Project extends Model
     {
         return [
             'budget_santim' => 'integer',
+            'calendar_token' => 'encrypted',
             'status' => ProjectStatus::class,
             'start_date' => 'date',
             'end_date' => 'date',

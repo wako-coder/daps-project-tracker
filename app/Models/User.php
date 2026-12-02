@@ -28,6 +28,8 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $attributes = ['timezone' => 'Africa/Addis_Ababa', 'calendar' => 'gregorian'];
 
     protected $hidden = [
+        'calendar_token',
+        'telegram_link_code',
         'password',
         'remember_token',
         'two_factor_secret',
@@ -38,6 +40,8 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return [
             'email_verified_at' => 'datetime',
+            'calendar_token' => 'encrypted',
+            'telegram_link_expires_at' => 'datetime',
             'two_factor_confirmed_at' => 'datetime',
             'last_login_at' => 'datetime',
             'is_platform_admin' => 'boolean',

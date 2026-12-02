@@ -126,7 +126,7 @@
                     <tbody>
                         @foreach ($endpoints as $endpoint)
                             <tr>
-                                <td class="break-all">{{ $endpoint->url }}</td>
+                                <td class="break-all">{{ $endpoint->url }}@if ($endpoint->format !== 'json') <span class="badge">{{ ['slack' => 'Slack', 'teams' => 'Teams'][$endpoint->format] }}</span>@endif</td>
                                 <td class="text-sm">{{ implode(', ', $endpoint->events) }}</td>
                                 <td><span class="badge {{ $endpoint->active ? 'badge-done' : '' }}">{{ $endpoint->active ? __('On') : __('Off') }}</span></td>
                                 <td class="actions">
@@ -159,6 +159,14 @@
                 <label>
                     {{ __('Address (https)') }}
                     <input type="url" name="url" required maxlength="500" placeholder="https://example.com/hooks/tracker">
+                </label>
+                <label>
+                    {{ __('Send as') }}
+                    <select name="format">
+                        <option value="json">{{ __('Signed JSON, for your own systems') }}</option>
+                        <option value="slack">{{ __('A message to a Slack channel (incoming webhook)') }}</option>
+                        <option value="teams">{{ __('A message to a Microsoft Teams channel (workflow webhook)') }}</option>
+                    </select>
                 </label>
                 <fieldset class="m-0 border-0 p-0">
                     <legend class="mb-2 text-sm font-semibold">{{ __('Events') }}</legend>
