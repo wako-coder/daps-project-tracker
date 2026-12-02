@@ -11,5 +11,9 @@
     "Starts from an empty project.": "Pirojektii duwwaa irraa jalqaba.",
     "Instead, add a finished sample project to look around in first": "Kanaa mannaa, jalqaba keessa naannawuuf pirojektii fakkeenyaa qophaa'e dabali",
     "Were you invited? Open the link in the invitation email, or ask an admin to add you by email.": "Afeeramteettaa? Liinkii imeelii afeerraa keessa jiru bani, ykn bulchaan imeeliin akka si dabalu gaafadhu.",
-    "Create another organization": "Dhaabbata biraa uumi"
+    "Create another organization": "Dhaabbata biraa uumi",
+    "All organizations": "Dhaabbilee hunda",
+    "Change organization": "Dhaabbata jijjiiri",
+    "Choose an organization": "Dhaabbata filadhu",
+    "default": "durtii"
 }

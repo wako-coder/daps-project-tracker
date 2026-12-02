@@ -23,7 +23,7 @@
         <div class="md:flex md:min-h-screen" x-data="{ open: false }">
             {{-- Phone: a top bar with a menu button. The sidebar below is the same element on every screen size. --}}
             <header class="flex items-center justify-between border-b border-line bg-surface px-4 py-3 md:hidden">
-                <a class="no-underline" href="{{ route('organizations.index') }}"><x-logo :size="26" /></a>
+                <a class="no-underline" href="{{ route('home') }}"><x-logo :size="26" /></a>
                 <button type="button" class="rounded border border-line px-3 py-1 text-sm font-semibold"
                         x-on:click="open = ! open" x-bind:aria-expanded="open.toString()" aria-controls="sidebar">{{ __('Menu') }}</button>
             </header>
@@ -31,10 +31,11 @@
             <aside id="sidebar"
                    class="hidden w-full shrink-0 flex-col border-b border-line bg-surface md:flex md:w-60 md:border-b-0 md:border-r"
                    x-bind:class="{ 'hidden': ! open, 'flex': open }">
-                <a class="hidden px-5 py-4 no-underline md:block" href="{{ route('organizations.index') }}"><x-logo /></a>
+                <a class="hidden px-5 py-4 no-underline md:block" href="{{ route('home') }}"><x-logo /></a>
+
+                <x-organization-switcher :current="$navOrganization" />
 
                 <nav class="flex flex-col gap-1 px-3 py-2" aria-label="{{ __('Main') }}">
-                    <x-nav-link :href="route('organizations.index')" :active="request()->routeIs('organizations.index')">{{ __('Organizations') }}</x-nav-link>
                     @if (auth()->check() && \App\Support\Projects\GuestAccess::isGuest(auth()->user()))
                         <x-nav-link :href="route('shared.index')" :active="request()->routeIs('shared.*')">{{ __('Shared with me') }}</x-nav-link>
                     @endif
@@ -42,7 +43,6 @@
                     @if ($navOrganization)
                         @php($navPlan = \App\Support\Billing\PlanLimits::for($navOrganization))
                         @php($inProject = request()->route('project') !== null)
-                        <p class="nav-group">{{ $navOrganization->name }}</p>
                         <x-nav-link :href="route('organizations.show', $navOrganization)" :active="request()->routeIs('organizations.show')">{{ __('Overview') }}</x-nav-link>
                         @if (Route::has('dashboard.show'))
                             <x-nav-link :href="route('dashboard.show', $navOrganization)" :active="request()->routeIs('dashboard.*')">{{ __('Dashboard') }}</x-nav-link>

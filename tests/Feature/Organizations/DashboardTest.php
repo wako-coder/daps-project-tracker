@@ -420,10 +420,10 @@ class DashboardTest extends TestCase
         $this->assertOrder([
             'Jul 2026', 'ETB 1,000.00',
             'Aug 2026', 'ETB 2,000.00',
-            'Sep 2026', 'width: 100%', 'ETB 3,000.50',
-            'Oct 2026', 'width: 0%', 'ETB 0.00',
-            'Nov 2026', 'width: 0%', 'ETB 0.00',
-            'Dec 2026', 'width: 18%', 'ETB 550.25',
+            'Sep 2026', 'height: 100%', 'ETB 3,000.50',
+            'Oct 2026', 'height: 0%', 'ETB 0.00',
+            'Nov 2026', 'height: 0%', 'ETB 0.00',
+            'Dec 2026', 'height: 18%', 'ETB 550.25',
         ], $chart);
         $this->assertStringNotContainsString('Jun 2026', $chart);
         $this->assertSame(6, substr_count($chart, 'data-month='));

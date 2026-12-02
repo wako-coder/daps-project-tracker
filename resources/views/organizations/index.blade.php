@@ -59,7 +59,7 @@
 
         <div class="mb-5">{{ $organizations->links('partials.pagination') }}</div>
 
-        <details class="card">
+        <details class="card" id="create" @if (request()->boolean('create')) open @endif>
             <summary class="cursor-pointer font-semibold">{{ __('Create another organization') }}</summary>
             <p class="muted mt-3">{{ __('You become its first admin.') }}</p>
 
