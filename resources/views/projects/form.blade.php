@@ -64,7 +64,7 @@
                     <select name="template" aria-describedby="template-hint">
                         <option value="">{{ __('An empty project') }}</option>
                         @foreach ($templates as $key => $template)
-                            <option value="{{ $key }}" @selected(old('template') === $key)>{{ $template['name'] }}{{ $template['description'] ? ' — '.$template['description'] : '' }}</option>
+                            <option value="{{ $key }}" @selected(old('template', request('template')) === $key)>{{ $template['name'] }}{{ $template['description'] ? ' — '.$template['description'] : '' }}</option>
                         @endforeach
                     </select>
                     <small id="template-hint" class="muted">{{ __('Milestones, tasks and fields are added with dates counted from the start date (or today). A budget is split across categories as in the template.') }}</small>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Support\Tenant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -12,7 +13,16 @@ class PublicController extends Controller
 {
     public function home(Request $request): View|RedirectResponse
     {
-        return $request->user() ? redirect()->route('organizations.index') : view('home');
+        if (! $request->user()) {
+            return view('home');
+        }
+
+        // Most people belong to one organization: take them straight to it.
+        $organizations = Tenant::bypass(fn () => $request->user()->organizations()->limit(2)->get(['organizations.id']));
+
+        return $organizations->count() === 1
+            ? redirect()->route('organizations.show', $organizations->first())
+            : redirect()->route('organizations.index');
     }
 
     public function terms(): View

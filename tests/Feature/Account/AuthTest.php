@@ -17,7 +17,7 @@ class AuthTest extends TestCase
             'email' => 'hana@example.com',
             'password' => 'a-long-password',
             'password_confirmation' => 'a-long-password',
-        ])->assertRedirect('/orgs');
+        ])->assertRedirect('/');
 
         $this->assertAuthenticated();
         $this->assertDatabaseHas('users', ['email' => 'hana@example.com']);
@@ -42,7 +42,7 @@ class AuthTest extends TestCase
     {
         $user = User::factory()->create(['password' => 'correct-password']);
 
-        $this->post('/login', ['email' => $user->email, 'password' => 'correct-password'])->assertRedirect('/orgs');
+        $this->post('/login', ['email' => $user->email, 'password' => 'correct-password'])->assertRedirect('/');
         $this->assertAuthenticatedAs($user);
 
         $this->post('/logout')->assertRedirect('/login');
@@ -65,12 +65,12 @@ class AuthTest extends TestCase
             'email' => '  Hana@Example.COM ',
             'password' => 'a-long-password',
             'password_confirmation' => 'a-long-password',
-        ])->assertRedirect('/orgs');
+        ])->assertRedirect('/');
 
         $this->assertDatabaseHas('users', ['email' => 'hana@example.com']);
 
         $this->post('/logout');
-        $this->post('/login', ['email' => 'HANA@example.com', 'password' => 'a-long-password'])->assertRedirect('/orgs');
+        $this->post('/login', ['email' => 'HANA@example.com', 'password' => 'a-long-password'])->assertRedirect('/');
         $this->assertAuthenticated();
     }
 }

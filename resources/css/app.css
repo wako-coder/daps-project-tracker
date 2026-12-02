@@ -160,6 +160,17 @@
     .tabs a:hover { color: var(--text); }
     .tabs a[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); }
 
+    /* The side of the log-in and sign-up pages (resources/views/layouts/auth.blade.php). */
+    .auth-panel { flex-direction: column; justify-content: center; gap: 16px; overflow: hidden; padding: 64px 0 0 64px; background: var(--brand); color: #fff; }
+    .auth-panel-title { margin: 0; max-width: 30rem; font-size: 2rem; font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; }
+    .auth-panel-shot { width: 120%; max-width: none; margin-top: 24px; border-radius: 12px 0 0 0; box-shadow: 0 24px 60px -20px rgb(0 0 0 / .5); }
+
+    /* A radio choice shown as a card (the first-time setup). */
+    .choice { flex-direction: row; align-items: flex-start; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); font-weight: 400; cursor: pointer; }
+    .choice:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+    .choice input { margin-top: 3px; }
+    .choice span { display: flex; flex-direction: column; gap: 2px; }
+
     /* The project settings page: one tile per set-up area. */
     .settings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin: 0 0 20px; }
     .settings-link { display: flex; flex-direction: column; gap: 4px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); text-decoration: none; font-size: .92rem; }

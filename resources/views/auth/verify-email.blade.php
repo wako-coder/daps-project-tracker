@@ -1,9 +1,9 @@
-@extends('layouts.app')
+@extends('layouts.auth')
 
 @section('title', __('Check your email'))
 
 @section('content')
-    <section class="card card-narrow">
+    <section>
         <h1>{{ __('Check your email') }}</h1>
 
         <p>{{ __('We sent a link to :email. Open it to confirm the address is yours, then you can continue.', ['email' => auth()->user()->email]) }}</p>

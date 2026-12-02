@@ -1,9 +1,9 @@
-@extends('layouts.app')
+@extends('layouts.auth')
 
 @section('title', __('Choose a new password'))
 
 @section('content')
-    <section class="card card-narrow">
+    <section>
         <h1>{{ __('Choose a new password') }}</h1>
 
         <form method="POST" action="{{ route('password.update') }}" class="stack">

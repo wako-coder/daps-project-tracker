@@ -121,4 +121,38 @@ class OnboardingTest extends TestCase
 
         $this->actingAs($member)->get("/orgs/{$organization->id}/dashboard")->assertOk()->assertDontSee('Getting started');
     }
+
+    public function test_a_first_visit_sets_up_the_organization_and_goes_straight_to_its_first_project(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user)->get('/orgs')->assertOk()->assertSee('Set up your organization')->assertDontSee('Your organizations');
+
+        $response = $this->post('/orgs', ['name' => 'Abay Construction', 'kind' => 'construction', 'sample' => '0']);
+        $organization = Organization::where('name', 'Abay Construction')->sole();
+        $response->assertRedirect("/orgs/{$organization->id}/projects/create?template=builtin%3Abuilding");
+
+        // The building template is already chosen on the form.
+        $this->get("/orgs/{$organization->id}/projects/create?template=builtin:building")->assertOk()
+            ->assertSee('value="builtin:building" selected', false);
+
+        // Something else: an empty project. A sample project instead: the organization page.
+        $this->post('/orgs', ['name' => 'Second', 'kind' => 'other'])->assertRedirect('/orgs/'.Organization::where('name', 'Second')->value('id').'/projects/create');
+        $this->post('/orgs', ['name' => 'Third', 'kind' => 'ngo', 'sample' => '1'])->assertRedirect('/orgs/'.Organization::where('name', 'Third')->value('id'));
+        $this->post('/orgs', ['name' => 'Fourth', 'kind' => 'mining'])->assertSessionHasErrors('kind');
+    }
+
+    public function test_someone_in_one_organization_goes_straight_to_it_and_sees_what_to_do_first(): void
+    {
+        $user = User::factory()->create();
+        $organization = Organization::factory()->create();
+        $this->addMember($organization, $user, Role::Owner);
+
+        $this->actingAs($user)->get('/')->assertRedirect("/orgs/{$organization->id}");
+        $this->get("/orgs/{$organization->id}")->assertOk()->assertSee('Getting started')->assertSee('Create your first project');
+
+        // With two, they choose.
+        $this->addMember(Organization::factory()->create(), $user);
+        $this->get('/')->assertRedirect('/orgs');
+        $this->get('/orgs')->assertOk()->assertSee('Your organizations')->assertSee('Create another organization');
+    }
 }

@@ -1,9 +1,9 @@
-@extends('layouts.app')
+@extends('layouts.auth')
 
 @section('title', __('Reset password'))
 
 @section('content')
-    <section class="card card-narrow">
+    <section>
         <h1>{{ __('Reset password') }}</h1>
         <p class="muted">{{ __('Enter your email and we will send you a link to choose a new password.') }}</p>
 

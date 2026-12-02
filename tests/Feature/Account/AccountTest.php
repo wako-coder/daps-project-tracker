@@ -223,7 +223,7 @@ class AccountTest extends TestCase
         // A recovery code works, once.
         $recoveryCode = $user->fresh()->recoveryCodes()[0];
         $this->post('/login', ['email' => $user->email, 'password' => 'correct-password']);
-        $this->post('/two-factor-challenge', ['recovery_code' => $recoveryCode])->assertRedirect('/orgs');
+        $this->post('/two-factor-challenge', ['recovery_code' => $recoveryCode])->assertRedirect('/');
         $this->assertAuthenticatedAs($user);
         $this->assertNotContains($recoveryCode, $user->fresh()->recoveryCodes());
     }
