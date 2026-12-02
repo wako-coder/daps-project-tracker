@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Attachment;
 use App\Models\Expense;
+use App\Models\Organization;
 use App\Models\Task;
 use App\Models\User;
 use Illuminate\Contracts\Filesystem\Filesystem;
@@ -46,6 +47,8 @@ final class AttachmentStore
      */
     public static function put(Task|Expense $task, UploadedFile $file, User $uploader): Attachment
     {
+        PlanLimits::for(Organization::findOrFail($task->organization_id))->ensureCanStore((int) $file->getSize());
+
         $disk = (string) config('tracker.attachments_disk');
 
         // The name on disk is ours alone: a random id plus the extension that

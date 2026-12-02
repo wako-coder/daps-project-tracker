@@ -12,6 +12,7 @@ use App\Models\Project;
 use App\Support\AttachmentStore;
 use App\Support\Audit;
 use App\Support\Money;
+use App\Support\PlanLimits;
 use App\Support\Tenant;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -226,6 +227,8 @@ class ExpenseController extends Controller
             : $query->orderByDesc('spent_on')->orderByDesc('id');
 
         if ($request->query('export') === 'csv') {
+            PlanLimits::for($organization)->ensureAllows('exports', 'export');
+
             return $this->csv($query, $organization, $project);
         }
 

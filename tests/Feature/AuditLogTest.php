@@ -26,7 +26,7 @@ class AuditLogTest extends TestCase
     {
         parent::setUp();
 
-        $this->organization = Organization::factory()->create();
+        $this->organization = $this->onPlan(Organization::factory()->create(), 'business');
         $this->owner = $this->addMember($this->organization, User::factory()->create(), Role::Owner);
     }
 

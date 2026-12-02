@@ -9,6 +9,7 @@ use App\Reports\ExpenseLedger;
 use App\Reports\PdfRenderer;
 use App\Reports\PortfolioSummary;
 use App\Reports\ProjectBudgetReport;
+use App\Support\PlanLimits;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -80,6 +81,10 @@ class ReportController extends Controller
             'earned-value' => EarnedValue::build($organization, $organization->projects()->findOrFail($input['project_id']), $input['as_of'] ?? $today, $today),
             'portfolio' => PortfolioSummary::build($organization, (bool) ($input['archived'] ?? false), $today),
         };
+
+        if (($input['format'] ?? null) !== null) {
+            PlanLimits::for($organization)->ensureAllows('exports', 'format');
+        }
 
         return match ($input['format'] ?? null) {
             'pdf' => $this->pdf($request, $organization, $type, $report),

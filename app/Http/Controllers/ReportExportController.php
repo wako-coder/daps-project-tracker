@@ -7,6 +7,7 @@ use App\Models\Organization;
 use App\Models\ReportExport;
 use App\Reports\ExpenseLedger;
 use App\Reports\Sheet;
+use App\Support\PlanLimits;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -35,6 +36,10 @@ class ReportExportController extends Controller
         }
 
         $input = $validator->validated();
+
+        if ($input['format'] !== 'screen') {
+            PlanLimits::for($organization)->ensureAllows('exports', 'format');
+        }
         $ledger = ExpenseLedger::for($organization, $input);
 
         if ($input['format'] === 'screen') {

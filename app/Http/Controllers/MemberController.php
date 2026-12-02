@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Support\Audit;
 use App\Support\InvitationMailer;
 use App\Support\Notifier;
+use App\Support\PlanLimits;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -29,6 +30,14 @@ class MemberController extends Controller
         ]);
 
         $email = Str::lower(trim($data['email']));
+
+        if ($data['role'] === Role::Viewer->value) {
+            PlanLimits::for($organization)->ensureAllows('viewers', 'role');
+        }
+
+        if (! $organization->users()->where('email', $email)->exists()) {
+            PlanLimits::for($organization)->ensureCanAddMember();
+        }
         $user = User::where('email', $email)->first();
 
         if ($user === null) {
@@ -58,6 +67,10 @@ class MemberController extends Controller
         ]);
 
         $newRole = Role::from($data['role']);
+
+        if ($newRole === Role::Viewer) {
+            PlanLimits::for($organization)->ensureAllows('viewers', 'role');
+        }
 
         $oldRole = $user->roleIn($organization);
         $this->ensureNotOwner($oldRole);

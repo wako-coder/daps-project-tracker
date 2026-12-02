@@ -6,6 +6,7 @@ use App\Enums\ProjectStatus;
 use App\Http\Requests\ProjectRequest;
 use App\Models\Organization;
 use App\Models\Project;
+use App\Support\PlanLimits;
 use App\Support\TaskList;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -67,6 +68,8 @@ class ProjectController extends Controller
 
     public function store(ProjectRequest $request, Organization $organization): RedirectResponse
     {
+        PlanLimits::for($organization)->ensureCanAddProject();
+
         $project = $organization->projects()->make($request->attributesForModel());
         $this->save($project);
 
@@ -112,6 +115,8 @@ class ProjectController extends Controller
     {
         // Only an archived project is reopened; any other status is left as it is.
         if ($project->isArchived()) {
+            PlanLimits::for($organization)->ensureCanAddProject();
+
             $project->status = ProjectStatus::Active;
             $this->save($project);
         }

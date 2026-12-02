@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Role;
+use App\Support\Billing;
 use App\Support\Tenant;
 use Database\Factories\OrganizationFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -23,7 +24,11 @@ class Organization extends Model
     {
         // A stable, readable handle for the organization; unique by construction.
         // Every organization starts with the standard budget categories.
-        static::created(fn (self $organization) => Tenant::run($organization, fn () => BudgetCategory::createDefaultsFor($organization)));
+        // ... and a trial of the paid plan.
+        static::created(fn (self $organization) => Tenant::run($organization, function () use ($organization) {
+            BudgetCategory::createDefaultsFor($organization);
+            Billing::startTrial($organization);
+        }));
 
         static::creating(function (self $organization) {
             $organization->slug ??= (Str::slug($organization->name) ?: 'org').'-'.Str::lower(Str::random(6));
@@ -44,6 +49,21 @@ class Organization extends Model
     public function invitations(): HasMany
     {
         return $this->hasMany(Invitation::class);
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class)->latest('id');
+    }
+
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class)->latest('id');
+    }
+
+    public function isSuspended(): bool
+    {
+        return $this->suspended_at !== null;
     }
 
     public function budgetCategories(): HasMany

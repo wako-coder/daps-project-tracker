@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AuditEvent;
 use App\Models\Organization;
+use App\Support\PlanLimits;
 use App\Support\Tenant;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -31,6 +32,8 @@ class AuditLogController extends Controller
             ->latest('created_at')->latest('id');
 
         if ($request->query('export') === 'csv') {
+            PlanLimits::for($organization)->ensureAllows('audit_export', 'export');
+
             return $this->csv($query, $organization);
         }
 

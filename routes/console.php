@@ -21,3 +21,6 @@ Schedule::command('notifications:digest')->hourly();
 Schedule::command('budget:check-alerts')->dailyAt('03:30');
 // Report files are kept for 24 hours.
 Schedule::command('reports:prune-exports')->hourly();
+
+// Trials and paid periods that have ended.
+Schedule::command('billing:expire')->dailyAt('02:30');
