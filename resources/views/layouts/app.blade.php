@@ -29,6 +29,9 @@
 
                 <nav class="flex flex-col gap-1 px-3 py-2" aria-label="{{ __('Main') }}">
                     <x-nav-link :href="route('organizations.index')" :active="request()->routeIs('organizations.index')">{{ __('Organizations') }}</x-nav-link>
+                    @if (auth()->check() && \App\Support\Projects\GuestAccess::isGuest(auth()->user()))
+                        <x-nav-link :href="route('shared.index')" :active="request()->routeIs('shared.*')">{{ __('Shared with me') }}</x-nav-link>
+                    @endif
 
                     @if ($navOrganization)
                         <p class="mb-0 mt-4 px-2 text-xs font-semibold uppercase tracking-wide text-muted">{{ $navOrganization->name }}</p>

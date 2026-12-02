@@ -99,6 +99,7 @@
         <a href="{{ route('custom-fields.index', [$organization, $project]) }}">{{ __('Task fields') }}</a>
         @if ($isAdmin)
             <a href="{{ route('imports.create', [$organization, $project]) }}">{{ __('Import tasks') }}</a>
+            <a href="{{ route('guests.index', [$organization, $project]) }}">{{ __('Guests') }}</a>
         @endif
         @if (Route::has('projects.files'))
             <a href="{{ route('projects.files', [$organization, $project]) }}">{{ __('All files in this project') }}</a>

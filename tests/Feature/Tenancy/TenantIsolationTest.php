@@ -7,12 +7,14 @@ use App\Models\Attachment;
 use App\Models\Comment;
 use App\Models\CustomField;
 use App\Models\Expense;
+use App\Models\GuestInvitation;
 use App\Models\Invitation;
 use App\Models\Invoice;
 use App\Models\Label;
 use App\Models\Milestone;
 use App\Models\Organization;
 use App\Models\Project;
+use App\Models\ProjectGuest;
 use App\Models\ProjectTemplate;
 use App\Models\ReportExport;
 use App\Models\SavedFilter;
@@ -117,6 +119,8 @@ class TenantIsolationTest extends TestCase
             'template' => ProjectTemplate::forceCreate(['organization_id' => $this->entoto->id, 'name' => 'Secret Entoto Template', 'payload' => ['tasks' => []]])->id,
             'import' => TaskImport::forceCreate(['organization_id' => $this->entoto->id, 'project_id' => $this->entotoProject->id, 'original_name' => 'secret.csv', 'path' => 'org-0/imports/secret.csv', 'mapping' => ['title']])->id,
             'baseline' => ScheduleBaseline::forceCreate(['organization_id' => $this->entoto->id, 'project_id' => $this->entotoProject->id, 'name' => 'Secret Entoto Baseline', 'dates' => []])->id,
+            'guest' => ProjectGuest::forceCreate(['organization_id' => $this->entoto->id, 'project_id' => $this->entotoProject->id, 'user_id' => User::factory()->create(['name' => 'Secret Entoto Guest'])->id])->id,
+            'guestInvitation' => GuestInvitation::forceCreate(['organization_id' => $this->entoto->id, 'project_id' => $this->entotoProject->id, 'email' => 'secret-entoto-guest@example.et', 'token_hash' => str_repeat('b', 64), 'expires_at' => now()->addDay()])->id,
             'entry' => $this->entotoProject->timeEntries()->forceCreate(['organization_id' => $this->entoto->id, 'user_id' => $this->entotoAdmin->id, 'spent_on' => '2026-12-01', 'minutes' => 60])->id,
         ];
 
@@ -160,6 +164,8 @@ class TenantIsolationTest extends TestCase
             'templateId' => $this->entotoIds['template'],
             'importId' => $this->entotoIds['import'],
             'baselineId' => $this->entotoIds['baseline'],
+            'guestId' => $this->entotoIds['guest'],
+            'invitationId' => $this->entotoIds['guestInvitation'],
             'reportExport' => $this->entotoReportExport->id,
             'type' => 'portfolio',
         ];
