@@ -39,7 +39,6 @@
     "Yes. Invite them as a guest to one project: they see its tasks, milestones and files, but never its money, and they do not join your organization.": "Eeyyee. Pirojektii tokkoof akka keessummaatti afeeri: hojiiwwan, sadarkaalee ijoo fi faayilota isaa argu, maallaqa isaa garuu gonkumaa hin argan, dhaabbata keessanis hin makaman.",
     "Features": "Amaloota",
     "Pricing": "Gatii",
-    "Project budgets you can trust, for teams in Ethiopia. A product of DAPS Analytics.": "Baajata pirojektii amanamaa, gareewwan Itoophiyaa keessaaf. Oomisha DAPS Analytics.",
     "Product": "Oomisha",
     "Legal": "Seeraa",
     "A client or donor can follow the tasks of one project as a guest, without seeing its money.": "Maamilli ykn deeggaraan akka keessummaatti hojiiwwan pirojektii tokkoo hordofuu danda'a, maallaqa isaa garuu hin argu.",
@@ -71,5 +70,7 @@
     "The schedule": "Sagantaa yeroo",
     "The whole interface, and English too. Each person picks a language.": "Fuula guutuu, Afaan Ingiliffaas dabalatee. Namni tokkoon tokkoon afaan filata.",
     "Try it on your next project": "Pirojektii kee isa itti aanu irratti yaali",
-    "Who uses it": "Eenyutu itti fayyadama"
+    "Who uses it": "Eenyutu itti fayyadama",
+    "Project budgets you can trust, for teams in Ethiopia.": "Baajata pirojektii amanamaa, gareewwan Itoophiyaa keessaaf.",
+    "Built by :name.": ":name tiin kan hojjetame."
 }

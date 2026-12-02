@@ -10,6 +10,9 @@ return [
     // on every deploy; GET /version reports it.
     'commit' => env('RENDER_GIT_COMMIT'),
 
+    // The shared demo behind "Try the demo" (App\Support\Demo\DemoAccount). Off unless set.
+    'demo' => (bool) env('DEMO_ENABLED', false),
+
     // Interface languages, in the order the switch shows them. Each needs a
     // lang/{code}.json file (English is the text in the code itself).
     'locales' => [

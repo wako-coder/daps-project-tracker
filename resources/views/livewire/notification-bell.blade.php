@@ -1,12 +1,12 @@
 <div class="relative" wire:poll.60s x-data="{ open: false }" x-on:keydown.escape="open = false" x-on:click.outside="open = false">
-    <button type="button" class="button button-quiet inline-flex items-center gap-2"
+    <button type="button" class="icon-button relative"
             x-on:click="open = ! open" x-bind:aria-expanded="open.toString()" aria-expanded="false" aria-controls="notification-menu"
             aria-label="{{ $unread > 0 ? __('Notifications (:count unread)', ['count' => $unread]) : __('Notifications') }}">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
         </svg>
         @if ($unread > 0)
-            <span class="badge badge-done" aria-hidden="true">{{ $unread > 99 ? '99+' : $unread }}</span>
+            <span class="count-dot" aria-hidden="true">{{ $unread > 99 ? '99+' : $unread }}</span>
         @endif
     </button>
 

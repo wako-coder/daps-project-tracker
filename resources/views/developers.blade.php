@@ -18,15 +18,15 @@
             <table>
                 <thead><tr><th>{{ __('Request') }}</th><th>{{ __('What it does') }}</th></tr></thead>
                 <tbody>
-                    <tr><td><code>GET /api/v1/organization</code></td><td>{{ __('The organization the token belongs to.') }}</td></tr>
-                    <tr><td><code>GET /api/v1/projects</code></td><td>{{ __('Projects with budget, spent, waiting and planned amounts. 50 a page; add ?page=2.') }}</td></tr>
-                    <tr><td><code>GET /api/v1/projects/{id}</code></td><td>{{ __('One project.') }}</td></tr>
-                    <tr><td><code>GET /api/v1/projects/{id}/budget</code></td><td>{{ __('The budget by category with spent, waiting and remaining.') }}</td></tr>
-                    <tr><td><code>GET /api/v1/projects/{id}/tasks</code></td><td>{{ __('Tasks; filter with ?status=todo|in_progress|done.') }}</td></tr>
-                    <tr><td><code>POST /api/v1/projects/{id}/tasks</code></td><td>{{ __('Create a task: title and estimated_cost_santim required; description, status, priority, start_date, due_date and assignee_id optional.') }}</td></tr>
-                    <tr><td><code>PATCH /api/v1/projects/{id}/tasks/{taskId}</code></td><td>{{ __('Change any of the same fields.') }}</td></tr>
-                    <tr><td><code>"fields": {"Floor": "3"}</code></td><td>{{ __('The task fields set up on the project, read and written by name. Every task in a response has them.') }}</td></tr>
-                    <tr><td><code>GET /api/v1/expenses</code></td><td>{{ __('Expenses; filter with ?status, ?project_id, ?from and ?to (dates spent).') }}</td></tr>
+                    <tr><td><code>GET /api/v1/organization</code></td><td class="wrap">{{ __('The organization the token belongs to.') }}</td></tr>
+                    <tr><td><code>GET /api/v1/projects</code></td><td class="wrap">{{ __('Projects with budget, spent, waiting and planned amounts. 50 a page; add ?page=2.') }}</td></tr>
+                    <tr><td><code>GET /api/v1/projects/{id}</code></td><td class="wrap">{{ __('One project.') }}</td></tr>
+                    <tr><td><code>GET /api/v1/projects/{id}/budget</code></td><td class="wrap">{{ __('The budget by category with spent, waiting and remaining.') }}</td></tr>
+                    <tr><td><code>GET /api/v1/projects/{id}/tasks</code></td><td class="wrap">{{ __('Tasks; filter with ?status=todo|in_progress|done.') }}</td></tr>
+                    <tr><td><code>POST /api/v1/projects/{id}/tasks</code></td><td class="wrap">{{ __('Create a task: title and estimated_cost_santim required; description, status, priority, start_date, due_date and assignee_id optional.') }}</td></tr>
+                    <tr><td><code>PATCH /api/v1/projects/{id}/tasks/{taskId}</code></td><td class="wrap">{{ __('Change any of the same fields.') }}</td></tr>
+                    <tr><td><code>"fields": {"Floor": "3"}</code></td><td class="wrap">{{ __('The task fields set up on the project, read and written by name. Every task in a response has them.') }}</td></tr>
+                    <tr><td><code>GET /api/v1/expenses</code></td><td class="wrap">{{ __('Expenses; filter with ?status, ?project_id, ?from and ?to (dates spent).') }}</td></tr>
                 </tbody>
             </table>
         </div>

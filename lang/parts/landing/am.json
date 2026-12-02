@@ -39,7 +39,6 @@
     "Yes. Invite them as a guest to one project: they see its tasks, milestones and files, but never its money, and they do not join your organization.": "አዎ። ለአንድ ፕሮጀክት እንደ እንግዳ ይጋብዟቸው፦ ተግባራቱን፣ ምዕራፎቹን እና ፋይሎቹን ያያሉ፤ ገንዘቡን ግን በጭራሽ አያዩም፣ ድርጅትዎንም አይቀላቀሉም።",
     "Features": "ባህሪያት",
     "Pricing": "ዋጋ",
-    "Project budgets you can trust, for teams in Ethiopia. A product of DAPS Analytics.": "በኢትዮጵያ ላሉ ቡድኖች የሚታመን የፕሮጀክት በጀት። የDAPS Analytics ምርት።",
     "Product": "ምርት",
     "Legal": "ሕጋዊ",
     "A client or donor can follow the tasks of one project as a guest, without seeing its money.": "ደንበኛ ወይም ለጋሽ የአንድ ፕሮጀክት ተግባራትን እንደ እንግዳ ሊከታተል ይችላል፤ ገንዘቡን ግን አያይም።",
@@ -71,5 +70,7 @@
     "The schedule": "የጊዜ ሰሌዳው",
     "The whole interface, and English too. Each person picks a language.": "መላው ገጽታ፣ እንግሊዝኛም ጭምር። እያንዳንዱ ሰው ቋንቋ ይመርጣል።",
     "Try it on your next project": "በሚቀጥለው ፕሮጀክትዎ ይሞክሩት",
-    "Who uses it": "ማን ይጠቀምበታል"
+    "Who uses it": "ማን ይጠቀምበታል",
+    "Project budgets you can trust, for teams in Ethiopia.": "በኢትዮጵያ ላሉ ቡድኖች የሚታመን የፕሮጀክት በጀት።",
+    "Built by :name.": "በ:name የተሠራ።"
 }

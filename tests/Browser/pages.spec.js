@@ -5,6 +5,7 @@ import { login, ids, watchErrors } from './helpers.js';
 // whose Alpine component points at something missing (the timeline drag panel
 // once did) fails here.
 test('the main pages load without JavaScript errors', async ({ page }) => {
+    test.setTimeout(180_000); // two dozen pages, one after another
     const problems = watchErrors(page);
     await login(page);
     const { org, project } = await ids(page);
