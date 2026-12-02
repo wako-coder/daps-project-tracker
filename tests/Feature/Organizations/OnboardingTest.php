@@ -28,7 +28,7 @@ class OnboardingTest extends TestCase
             ->assertSee('Know where every birr of a project has gone')
             ->assertSee('Start a free trial')
             ->assertSee('ETB 1,500.00')
-            ->assertSee('On request');
+            ->assertSee('ETB 4,500.00');
 
         $this->get('/terms')->assertOk()->assertSee('Terms of service')->assertSee('not yet been reviewed by a lawyer');
         $this->get('/privacy')->assertOk()->assertSee('Privacy policy')->assertSee('What we keep');

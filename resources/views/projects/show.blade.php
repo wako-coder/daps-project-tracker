@@ -43,7 +43,8 @@
         @endif
     </div>
 
-    @if ($isAdmin)
+    @php($plan = \App\Support\Billing\PlanLimits::for($organization))
+    @if ($isAdmin && $plan->allows('templates'))
         <details class="mb-4">
             <summary>{{ __('Save as template') }}</summary>
             <form method="POST" action="{{ route('templates.store', [$organization, $project]) }}" class="inline-form mt-2">
@@ -54,6 +55,8 @@
             </form>
             <p class="muted text-sm">{{ __('Keeps the milestones, tasks, labels, fields, automations and budget split, with dates counted from the project start. People and progress are not kept.') }}</p>
         </details>
+    @endif
+    @if ($isAdmin && $plan->allows('connections'))
         <details class="mb-4">
             <summary>{{ __('Calendar feed of this project') }}</summary>
             <p class="muted text-sm">{{ __('The tasks and milestones of this project in any calendar app. Anyone with the link can see them, so share it only with the people who need it.') }}</p>
@@ -95,13 +98,19 @@
         @endif
         <a href="{{ route('risks.index', [$organization, $project]) }}">{{ __('Risks and issues') }}</a>
         <a href="{{ route('time.project', [$organization, $project]) }}">{{ __('Time') }}</a>
-        <a href="{{ route('documents.index', [$organization, $project]) }}">{{ __('Documents') }}</a>
+        @if ($plan->allows('documents'))
+            <a href="{{ route('documents.index', [$organization, $project]) }}">{{ __('Documents') }}</a>
+        @endif
         <a href="{{ route('automations.index', [$organization, $project]) }}">{{ __('Automations') }}</a>
         <a href="{{ route('custom-fields.index', [$organization, $project]) }}">{{ __('Task fields') }}</a>
         @if ($isAdmin)
             <a href="{{ route('imports.create', [$organization, $project]) }}">{{ __('Import tasks') }}</a>
-            <a href="{{ route('guests.index', [$organization, $project]) }}">{{ __('Guests') }}</a>
-            <a href="{{ route('intake.index', [$organization, $project]) }}">{{ __('Forms') }}</a>
+            @if ($plan->allows('guests'))
+                <a href="{{ route('guests.index', [$organization, $project]) }}">{{ __('Guests') }}</a>
+            @endif
+            @if ($plan->allows('intake_forms'))
+                <a href="{{ route('intake.index', [$organization, $project]) }}">{{ __('Forms') }}</a>
+            @endif
         @endif
         @if (Route::has('projects.files'))
             <a href="{{ route('projects.files', [$organization, $project]) }}">{{ __('All files in this project') }}</a>

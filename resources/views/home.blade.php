@@ -64,7 +64,7 @@
                             <td class="num">{{ $plan['members'] ?? __('No limit') }}</td>
                             <td class="num">{{ $plan['active_projects'] ?? __('No limit') }}</td>
                             <td class="num">{{ \App\Support\Collaboration\AttachmentStore::readableSize($plan['storage_mb'] * 1024 * 1024) }}</td>
-                            <td class="text-sm">{{ collect([$plan['exports'] ? __('Report exports') : null, $plan['viewers'] ? __('Viewer role') : null, $plan['audit_export'] ? __('Audit log export') : null, ($plan['api'] ?? false) ? __('API and webhooks') : null])->filter()->implode(', ') ?: '—' }}</td>
+                            <td class="text-sm">{{ collect(\App\Support\Billing\PlanLimits::FEATURES)->filter(fn ($feature) => $plan[$feature] ?? false)->map(fn ($feature) => \App\Support\Billing\PlanLimits::featureName($feature))->implode(', ') ?: '—' }}</td>
                             <td class="num">{{ $key === 'free' ? __('Free') : ($plan['price_santim'] > 0 ? $money::format($plan['price_santim']) : __('On request')) }}</td>
                         </tr>
                     @endforeach

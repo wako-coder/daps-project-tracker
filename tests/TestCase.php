@@ -40,13 +40,13 @@ abstract class TestCase extends BaseTestCase
     }
 
     /** Put an organization on a paid plan (or back on Free) for a test. */
-    protected function onPlan(Organization $organization, string $plan): Organization
+    protected function onPlan(Organization $organization, string $plan, ?\DateTimeInterface $until = null): Organization
     {
         Subscription::updateOrCreate(
             ['organization_id' => $organization->id],
             $plan === 'free'
                 ? ['plan' => 'free', 'status' => 'canceled', 'trial_ends_at' => null, 'current_period_end' => null]
-                : ['plan' => $plan, 'status' => 'active', 'trial_ends_at' => null, 'current_period_start' => now(), 'current_period_end' => now()->addMonth()],
+                : ['plan' => $plan, 'status' => 'active', 'trial_ends_at' => null, 'current_period_start' => now(), 'current_period_end' => $until ?? now()->addMonth()],
         );
 
         return $organization;

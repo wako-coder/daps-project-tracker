@@ -8,6 +8,7 @@ use App\Models\ProjectGuest;
 use App\Models\User;
 use App\Notifications\GuestInvited;
 use App\Support\Audit;
+use App\Support\Billing\PlanLimits;
 use App\Support\Tenant;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -87,7 +88,8 @@ class GuestAccess
     {
         return Tenant::bypass(fn () => ProjectGuest::with(['project' => fn ($q) => $q->whereNull('archived_at'), 'project.organization'])
             ->where('user_id', $user->id)->get()
-            ->filter(fn (ProjectGuest $guest) => $guest->project !== null && ! $guest->project->organization->isSuspended())
+            ->filter(fn (ProjectGuest $guest) => $guest->project !== null && ! $guest->project->organization->isSuspended()
+                && PlanLimits::for($guest->project->organization)->allows('guests'))
             ->values());
     }
 

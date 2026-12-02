@@ -34,7 +34,7 @@ class ScheduleTest extends TestCase
         parent::setUp();
 
         $this->travelTo('2027-01-01 09:00:00');
-        $this->organization = Organization::factory()->create();
+        $this->organization = $this->onPlan(Organization::factory()->create(), 'business');
         $this->member = $this->addMember($this->organization, User::factory()->create());
         $this->project = Project::factory()->for($this->organization)->create();
 

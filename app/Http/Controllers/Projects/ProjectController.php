@@ -73,7 +73,7 @@ class ProjectController extends Controller
     {
         PlanLimits::for($organization)->ensureCanAddProject();
 
-        $templates = Templates::choices();
+        $templates = PlanLimits::for($organization)->allows('templates') ? Templates::choices() : collect();
         $request->validate(['template' => ['nullable', Rule::in($templates->keys()->all())]], ['template.in' => __('Choose one of the templates.')]);
         $template = $request->filled('template') ? $templates[$request->input('template')] : null;
 
@@ -148,7 +148,7 @@ class ProjectController extends Controller
             'statuses' => ProjectStatus::cases(),
             'members' => $organization->users()->orderBy('name')->get(),
             // Only a new project starts from a template.
-            'templates' => $project->exists ? collect() : Templates::choices(),
+            'templates' => $project->exists || ! PlanLimits::for($organization)->allows('templates') ? collect() : Templates::choices(),
         ]);
     }
 

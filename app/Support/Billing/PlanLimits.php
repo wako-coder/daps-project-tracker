@@ -91,6 +91,43 @@ final class PlanLimits
         ];
     }
 
+    /** The plan features that switch on a part of the product, in the order plans list them. */
+    public const FEATURES = ['exports', 'viewers', 'audit_export', 'api', 'templates', 'recurring', 'workload', 'documents', 'intake_forms', 'guests', 'connections', 'goals', 'baselines', 'sso'];
+
+    /** A feature as people know it. */
+    public static function featureName(string $feature): string
+    {
+        return match ($feature) {
+            'exports' => __('Report exports'),
+            'viewers' => __('Viewer role'),
+            'audit_export' => __('Audit log export'),
+            'api' => __('API and webhooks'),
+            'templates' => __('Project templates'),
+            'recurring' => __('Repeating tasks'),
+            'workload' => __('Workload view'),
+            'documents' => __('Project documents'),
+            'intake_forms' => __('Intake forms'),
+            'guests' => __('Guests'),
+            'connections' => __('Calendar feeds and Telegram'),
+            'goals' => __('Goals and portfolio'),
+            'baselines' => __('Schedule baselines'),
+            'sso' => __('Single sign-on'),
+            default => $feature,
+        };
+    }
+
+    /** The cheapest plan that has the feature, e.g. "Team". */
+    public static function cheapestWith(string $feature): ?string
+    {
+        foreach (config('plans.plans') as $plan) {
+            if ($plan[$feature] ?? false) {
+                return $plan['name'];
+            }
+        }
+
+        return null;
+    }
+
     public function allows(string $feature): bool
     {
         return (bool) ($this->limits()[$feature] ?? false);
@@ -130,7 +167,7 @@ final class PlanLimits
                 'exports' => __('Exporting reports is not part of the :plan plan. Upgrade the plan to use it.', ['plan' => $this->name()]),
                 'viewers' => __('The viewer role is not part of the :plan plan. Upgrade the plan to use it.', ['plan' => $this->name()]),
                 'audit_export' => __('Exporting the audit log is not part of the :plan plan. Upgrade the plan to use it.', ['plan' => $this->name()]),
-                default => __('This is not part of the :plan plan.', ['plan' => $this->name()]),
+                default => __(':feature is not part of the :plan plan. Upgrade the plan to use it.', ['feature' => self::featureName($feature), 'plan' => $this->name()]),
             });
         }
     }

@@ -8,6 +8,7 @@ use App\Models\Organization;
 use App\Models\Project;
 use App\Models\ScheduleBaseline;
 use App\Models\Task;
+use App\Support\Billing\PlanLimits;
 use App\Support\Tasks\Dependencies;
 use App\Support\Tasks\Schedule;
 use Carbon\CarbonImmutable;
@@ -44,7 +45,9 @@ class TimelineController extends Controller
         $slack = Schedule::slack($dated, $links);
         $dependentCount = $links->countBy('depends_on_id');
 
-        $baselines = ScheduleBaseline::where('project_id', $project->id)->latest('id')->get();
+        $baselines = PlanLimits::for($organization)->allows('baselines')
+            ? ScheduleBaseline::where('project_id', $project->id)->latest('id')->get()
+            : collect();
         $baseline = $request->query('baseline') === 'none' ? null
             : ($baselines->firstWhere('id', (int) $request->query('baseline')) ?? $baselines->first());
         $baseBar = function (Task $task) use ($baseline, $at, $days) {

@@ -15,9 +15,11 @@
     @include('tasks.partials.tabs')
 
     @php($canWrite = $role->canWrite())
+    @php($baselinesAllowed = \App\Support\Billing\PlanLimits::for($organization)->allows('baselines'))
 
     {{-- The drag state covers the whole card: the bars and the dates panel under them share it. --}}
     <section class="card" x-data="timelineDrag({{ $days }})">
+        @if ($baselinesAllowed)
         <div class="mb-3 flex flex-wrap items-end gap-4">
             <form method="GET" class="inline-form">
                 <label>
@@ -61,6 +63,8 @@
                     {{ __('The finish is on the date planned in :baseline.', ['baseline' => $baseline->name]) }}
                 @endif
             </p>
+        @endif
+
         @endif
 
         @if ($rows->isEmpty())

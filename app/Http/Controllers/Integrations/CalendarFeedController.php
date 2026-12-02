@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Organization;
 use App\Models\Project;
 use App\Models\User;
+use App\Support\Billing\PlanLimits;
 use App\Support\Integrations\CalendarFeed;
 use App\Support\Tenant;
 use Illuminate\Http\RedirectResponse;
@@ -32,7 +33,8 @@ class CalendarFeedController extends Controller
         abort_if($found === null, 404);
 
         return Tenant::run($found->organization_id, function () use ($found) {
-            $project = Project::whereNull('archived_at')->findOrFail($found->id);
+            $project = Project::with('organization')->whereNull('archived_at')->findOrFail($found->id);
+            abort_unless(PlanLimits::for($project->organization)->allows('connections') && ! $project->organization->isSuspended(), 404);
 
             return $this->ics(CalendarFeed::forProject($project));
         });

@@ -23,7 +23,7 @@ class ProjectGuestController extends Controller
         return view('projects.guests', [
             'organization' => $organization,
             'project' => $project,
-            'allowed' => PlanLimits::for($organization)->allows('viewers'),
+            'allowed' => PlanLimits::for($organization)->allows('guests'),
             'guests' => ProjectGuest::with('user:id,name,email')->where('project_id', $project->id)->get(),
             'invitations' => GuestInvitation::where('project_id', $project->id)->where('expires_at', '>', now())->get(),
         ]);
@@ -31,7 +31,7 @@ class ProjectGuestController extends Controller
 
     public function store(Request $request, Organization $organization, Project $project): RedirectResponse
     {
-        PlanLimits::for($organization)->ensureAllows('viewers', 'email');
+        PlanLimits::for($organization)->ensureAllows('guests', 'email');
 
         $data = $request->validate([
             'email' => ['required', 'email:rfc', 'max:255'],

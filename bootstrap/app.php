@@ -3,6 +3,7 @@
 use App\Http\Middleware\AuthenticateApiToken;
 use App\Http\Middleware\EnsureEmailIsVerified;
 use App\Http\Middleware\EnsureOrganizationMember;
+use App\Http\Middleware\EnsurePlanAllows;
 use App\Http\Middleware\EnsurePlatformAdmin;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
@@ -26,6 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'verified' => EnsureEmailIsVerified::class,
             'platform' => EnsurePlatformAdmin::class,
             'api.token' => AuthenticateApiToken::class,
+            'plan' => EnsurePlanAllows::class,
         ]);
 
         // The database must know the tenant before route model binding loads

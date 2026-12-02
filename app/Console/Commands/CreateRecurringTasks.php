@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Organization;
 use App\Models\TaskRecurrence;
+use App\Support\Billing\PlanLimits;
 use App\Support\Tasks\Recurrences;
 use App\Support\Tenant;
 use Carbon\CarbonImmutable;
@@ -25,6 +26,10 @@ class CreateRecurringTasks extends Command
         $made = 0;
 
         Organization::query()->orderBy('id')->each(function (Organization $organization) use (&$made) {
+            if (! PlanLimits::for($organization)->allows('recurring')) {
+                return;
+            }
+
             $made += Tenant::run($organization, function () use ($organization) {
                 $today = CarbonImmutable::now($organization->timezone ?: config('app.timezone'))->startOfDay();
                 $count = 0;

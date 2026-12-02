@@ -7,6 +7,7 @@ use App\Models\Milestone;
 use App\Models\Project;
 use App\Models\Task;
 use App\Models\User;
+use App\Support\Billing\PlanLimits;
 use App\Support\Tenant;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -45,6 +46,10 @@ class CalendarFeed
 
         // The person's own memberships, then each organization in its own tenant context.
         foreach (Tenant::bypass(fn () => $user->organizations()->get()) as $organization) {
+            if ($organization->isSuspended() || ! Tenant::run($organization, fn () => PlanLimits::for($organization)->allows('connections'))) {
+                continue;
+            }
+
             $events = $events->merge(Tenant::run($organization, fn () => Task::with('project:id,code,name,organization_id')
                 ->where('assignee_id', $user->id)
                 ->whereNotNull('due_date')

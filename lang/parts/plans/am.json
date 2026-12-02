@@ -1,0 +1,15 @@
+{
+    ":feature is not part of the :plan plan. Upgrade the plan to use it.": ":feature የ:plan ዕቅድ አካል አይደለም። ለመጠቀም ዕቅዱን ያሳድጉ።",
+    ":feature is part of the :needs plan. :organization is on the :current plan.": ":feature የ:needs ዕቅድ አካል ነው። :organization በ:current ዕቅድ ላይ ነው።",
+    "Anything already entered is kept, and comes back as it was when the plan includes it again.": "አስቀድሞ የገባ ማንኛውም ነገር ይጠበቃል፤ ዕቅዱ እንደገና ሲያካትተው እንዳለ ይመለሳል።",
+    "Ask the owner of :organization to change the plan.": "ዕቅዱን እንዲቀይሩ የ:organization ባለቤትን ይጠይቁ።",
+    "Calendar feeds and Telegram": "የቀን መቁጠሪያ ምግቦችና ቴሌግራም",
+    "Goals and portfolio": "ግቦችና የፕሮጀክቶች ስብስብ",
+    "Intake forms": "የመቀበያ ቅጾች",
+    "Project documents": "የፕሮጀክት ሰነዶች",
+    "Repeating tasks": "የሚደጋገሙ ተግባራት",
+    "Schedule baselines": "የጊዜ ሰሌዳ መነሻ ዕቅዶች",
+    "See plans": "ዕቅዶችን ይመልከቱ",
+    "Single sign-on": "ነጠላ መግቢያ (SSO)",
+    "Workload view": "የሥራ ጫና ዕይታ"
+}

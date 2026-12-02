@@ -46,9 +46,14 @@
                             <x-nav-link :href="route('tasks.mine', $navOrganization)" :active="request()->routeIs('tasks.mine')">{{ __('My tasks') }}</x-nav-link>
                         @endif
                         <x-nav-link :href="route('time.mine', $navOrganization)" :active="request()->routeIs('time.mine')">{{ __('My time') }}</x-nav-link>
-                        <x-nav-link :href="route('workload.show', $navOrganization)" :active="request()->routeIs('workload.*')">{{ __('Workload') }}</x-nav-link>
-                        <x-nav-link :href="route('portfolio.show', $navOrganization)" :active="request()->routeIs('portfolio.*')">{{ __('Portfolio') }}</x-nav-link>
-                        <x-nav-link :href="route('goals.index', $navOrganization)" :active="request()->routeIs('goals.*')">{{ __('Goals') }}</x-nav-link>
+                        @php($navPlan = \App\Support\Billing\PlanLimits::for($navOrganization))
+                        @if ($navPlan->allows('workload'))
+                            <x-nav-link :href="route('workload.show', $navOrganization)" :active="request()->routeIs('workload.*')">{{ __('Workload') }}</x-nav-link>
+                        @endif
+                        @if ($navPlan->allows('goals'))
+                            <x-nav-link :href="route('portfolio.show', $navOrganization)" :active="request()->routeIs('portfolio.*')">{{ __('Portfolio') }}</x-nav-link>
+                            <x-nav-link :href="route('goals.index', $navOrganization)" :active="request()->routeIs('goals.*')">{{ __('Goals') }}</x-nav-link>
+                        @endif
                         @if (Route::has('expenses.index'))
                             <x-nav-link :href="route('expenses.index', $navOrganization)" :active="request()->routeIs('expenses.*')">{{ __('Expenses') }}</x-nav-link>
                         @endif

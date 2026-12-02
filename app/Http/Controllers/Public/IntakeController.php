@@ -10,6 +10,7 @@ use App\Models\IntakeSubmission;
 use App\Models\Label;
 use App\Models\Organization;
 use App\Support\Audit;
+use App\Support\Billing\PlanLimits;
 use App\Support\Notifications\Notifier;
 use App\Support\Tasks\CustomFields;
 use App\Support\Tenant;
@@ -109,7 +110,10 @@ class IntakeController extends Controller
         $organization = Tenant::bypass(fn () => Organization::find($found->organization_id));
         abort_if($organization === null || $organization->isSuspended(), 404);
 
-        return Tenant::run($organization, function () use ($found, $callback) {
+        return Tenant::run($organization, function () use ($organization, $found, $callback) {
+            // Read inside the organization: its subscription is behind row-level security too.
+            abort_unless(PlanLimits::for($organization)->allows('intake_forms'), 404);
+
             $form = IntakeForm::with('project.organization')->findOrFail($found->id);
             abort_if($form->project === null || $form->project->archived_at !== null, 404);
 

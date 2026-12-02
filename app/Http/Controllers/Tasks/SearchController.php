@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Tasks;
 
 use App\Http\Controllers\Controller;
 use App\Models\Organization;
+use App\Support\Billing\PlanLimits;
 use App\Support\Search\Search;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -19,7 +20,7 @@ class SearchController extends Controller
             'organization' => $organization,
             'term' => $term,
             'projects' => Search::projects($organization, $term),
-            'documents' => Search::documents($organization, $term),
+            'documents' => PlanLimits::for($organization)->allows('documents') ? Search::documents($organization, $term) : collect(),
             'tasks' => $term === '' ? null : Search::tasks($organization, $term)->appends(['q' => $term]),
         ]);
     }

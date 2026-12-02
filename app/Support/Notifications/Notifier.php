@@ -14,6 +14,7 @@ use App\Models\Task;
 use App\Models\User;
 use App\Notifications\ActivityEmail;
 use App\Notifications\ActivityNotification;
+use App\Support\Billing\PlanLimits;
 use App\Support\Integrations\Telegram;
 use App\Support\Money;
 use Carbon\CarbonInterface;
@@ -121,6 +122,14 @@ class Notifier
                 'actor' => $actor?->name,
             ]);
         }
+    }
+
+    /** Telegram is part of the plan of the organization the notification is about. */
+    private static function telegramAllowed(array $data): bool
+    {
+        $organization = isset($data['organization_id']) ? Organization::find($data['organization_id']) : null;
+
+        return $organization !== null && PlanLimits::for($organization)->allows('connections');
     }
 
     /** Someone was added to an organization. */
@@ -393,7 +402,7 @@ class Notifier
             rescue(fn () => $user->notify((new ActivityEmail($data))->locale(self::localeFor($user))));
         }
 
-        if ($user->telegram_chat_id && Telegram::enabled() && ($preference?->telegram ?? true)) {
+        if ($user->telegram_chat_id && Telegram::enabled() && ($preference?->telegram ?? true) && self::telegramAllowed($data)) {
             $previous = app()->getLocale();
             app()->setLocale(self::localeFor($user));
             try {

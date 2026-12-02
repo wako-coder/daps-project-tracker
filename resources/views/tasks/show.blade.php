@@ -176,7 +176,9 @@
     </section>
 
     @include('tasks.partials.dependencies')
-    @include('tasks.partials.recurrence')
+    @if (\App\Support\Billing\PlanLimits::for($organization)->allows('recurring'))
+        @include('tasks.partials.recurrence')
+    @endif
 
     @include('time.partials.for-task')
 

@@ -168,7 +168,8 @@ class GuestAccessTest extends TestCase
         $this->actingAs($this->owner)->post($this->url(), ['email' => 'member@gondar.et'])->assertSessionHasErrors('email');
 
         $this->onPlan($this->organization, 'free');
-        $this->post($this->url(), ['email' => 'hanna@client.et'])->assertSessionHasErrors('email');
+        $this->post($this->url(), ['email' => 'hanna@client.et'])->assertSessionHasErrors('plan');
+        $this->get($this->url())->assertForbidden()->assertSee('Guests is part of the Team plan.');
         $this->assertSame(0, GuestInvitation::count());
     }
 }

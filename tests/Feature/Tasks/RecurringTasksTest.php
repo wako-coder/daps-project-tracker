@@ -31,7 +31,8 @@ class RecurringTasksTest extends TestCase
         parent::setUp();
 
         $this->travelTo('2027-01-04 09:00:00'); // a Monday
-        $this->organization = Organization::factory()->create(['timezone' => 'Africa/Addis_Ababa']);
+        // These tests travel months ahead; the plan runs past them.
+        $this->organization = $this->onPlan(Organization::factory()->create(['timezone' => 'Africa/Addis_Ababa']), 'team', now()->addYears(5));
         $this->member = $this->addMember($this->organization, User::factory()->create(['timezone' => 'Africa/Addis_Ababa']));
         $this->project = Project::factory()->for($this->organization)->create();
     }

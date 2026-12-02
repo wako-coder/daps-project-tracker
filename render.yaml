@@ -44,3 +44,8 @@ services:
         sync: false
       - key: DEMO_MEMBER_PASSWORD
         sync: false
+      # Plan prices in santim per organization per month (1,500 and 4,500 ETB).
+      - key: PLAN_TEAM_PRICE_SANTIM
+        value: "150000"
+      - key: PLAN_BUSINESS_PRICE_SANTIM
+        value: "450000"
