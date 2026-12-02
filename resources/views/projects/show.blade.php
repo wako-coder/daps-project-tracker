@@ -68,28 +68,7 @@
     <section class="card">
         <h2>{{ __('Spent vs budget') }}</h2>
 
-        <dl class="stats">
-            <div>
-                <dt>{{ __('Budget') }}</dt>
-                <dd>{{ $money::format($project->budget_santim) }}</dd>
-            </div>
-            <div>
-                <dt>{{ __('Spent') }} <small>{{ __('(approved expenses)') }}</small></dt>
-                <dd>{{ $money::format($project->spent()) }}</dd>
-            </div>
-            <div>
-                <dt>{{ __('Remaining') }}</dt>
-                <dd class="{{ $project->spent() > $project->budget_santim ? 'danger' : '' }}">
-                    {{ $money::format($project->budget_santim - $project->spent()) }}
-                </dd>
-            </div>
-            <div>
-                <dt>{{ __('Planned') }} <small>{{ __('(all tasks)') }}</small></dt>
-                <dd class="{{ $project->isOverBudget() ? 'danger' : '' }}">{{ $money::format($project->committed()) }}</dd>
-            </div>
-        </dl>
-
-        @include('partials.budget-bar', ['project' => $project])
+        @include('dashboard.partials.project-figures', ['project' => $project])
     </section>
 
     @include('tasks.partials.list')
