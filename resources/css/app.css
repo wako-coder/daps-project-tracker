@@ -165,6 +165,9 @@
         --accent: #f1c56b; --color-accent: var(--accent);
         background: var(--sidebar-bg);
         color: var(--text);
+        /* On a short screen the sidebar scrolls by itself: a thin bar in its own colours. */
+        scrollbar-width: thin;
+        scrollbar-color: rgb(255 255 255 / .25) transparent;
     }
     .sidebar a, .sidebar .link-button { color: var(--muted); }
     .sidebar a:hover, .sidebar .link-button:hover { color: var(--text); }
