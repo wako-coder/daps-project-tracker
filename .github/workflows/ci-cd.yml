@@ -109,7 +109,7 @@ jobs:
       DB_DATABASE: tracker
       DB_USERNAME: tracker_app
       DB_PASSWORD: tracker_app
-      APP_ENV: testing
+      APP_ENV: local
       APP_URL: http://127.0.0.1:8000
       QUEUE_CONNECTION: sync
       MAIL_MAILER: log
