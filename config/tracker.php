@@ -15,6 +15,7 @@ return [
     'locales' => [
         'en' => 'English',
         'am' => 'አማርኛ',
+        'om' => 'Afaan Oromoo',
     ],
 
     // Organization pages require a verified email address. Switch off only for

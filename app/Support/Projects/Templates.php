@@ -28,7 +28,7 @@ use Illuminate\Support\Facades\DB;
  * not kept: tasks start unassigned, and automations that assign are left out.
  *
  * Built-in templates come from config/templates.php; their texts may be
- * given per language, as ['en' => ..., 'am' => ...].
+ * given per language, as ['en' => ..., 'am' => ..., 'om' => ...].
  */
 class Templates
 {

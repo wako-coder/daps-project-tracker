@@ -1,0 +1,9 @@
+{
+    "Bank transfer": "Dabarsa baankii",
+    "Chapa could not start the payment. Please try again, or pay by bank transfer.": "Chapa kaffaltii jalqabuu hin dandeenye. Maaloo irra deebi'ii yaali, ykn dabarsa baankiitiin kaffali.",
+    "Chapa has not confirmed the payment yet. If you paid, the plan starts as soon as it does; this page shows it.": "Chapa ammallee kaffaltii hin mirkaneessine. Yoo kaffalte, akkuma mirkaneesseen karoorri jalqaba; fuulli kun ni agarsiisa.",
+    "Chapa is in test mode: no real money moves. Use the test numbers on Chapa's checkout page.": "Chapa haala yaalii irra jira: maallaqni dhugaa hin socho'u. Lakkoofsota yaalii fuula kaffaltii Chapa irra jiran fayyadami.",
+    "Pay with Chapa": "Chapaan kaffali",
+    "Pay with Chapa by telebirr, CBE Birr, M-Pesa or card, and the plan starts as soon as Chapa confirms the payment. Or pay by bank transfer and quote the reference we give you.": "Chapa dhaan telebirr, CBE Birr, M-Pesa ykn kaardiin kaffali, akkuma Chapa kaffaltii mirkaneesseen karoorri jalqaba. Ykn dabarsa baankiitiin kaffaliitii lakkoofsa wabii nuti siif kennu caqasi.",
+    "Payment received. Your :plan plan is active.": "Kaffaltiin fudhatameera. Karoorri kee :plan hojii irra jira."
+}

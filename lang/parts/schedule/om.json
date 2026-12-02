@@ -1,0 +1,22 @@
+{
+    ":task moved.": ":task ce'eera.",
+    "Also move the tasks that wait for it, if they would now start too early (:count).": "Hojiiwwan isa eegan, amma baay'ee dursanii kan jalqaban yoo ta'e isaanis ce'i (:count).",
+    "Baseline deleted.": "Karoorri bu'uuraa haqameera.",
+    "Baseline saved.": "Karoorri bu'uuraa olkaa'ameera.",
+    "Baseline: :from – :to": "Karoora bu'uuraa: :from – :to",
+    "Compare with": "Waliin madaali",
+    "Critical path": "Karaa murteessaa",
+    "Critical: no room to slip": "Murteessaa: turuuf carraan hin jiru",
+    "Dates of": "Guyyoota",
+    "Delete baseline": "Karoora bu'uuraa haqi",
+    "Delete this baseline?": "Karoora bu'uuraa kana haqi?",
+    "Drag a bar to move a task, or drag its right end to change the due date.": "Hojii ce'uuf sarara harkisi, ykn guyyaa xumuraa jijjiiruuf fiixee isaa mirgaa harkisi.",
+    "No baseline": "Karoora bu'uuraa malee",
+    "Plan of :date": "Karoora :date",
+    "Save baseline": "Karoora bu'uuraa olkaa'i",
+    "The finish is on the date planned in :baseline.": "Xumurri guyyaa :baseline keessatti karoorfame irratti.",
+    "{1} :task moved, and 1 task that waits for it.|[2,*] :task moved, and :count tasks that wait for it.": "{1} :task fi hojiin isa eegu 1 ce'aniiru.|[2,*] :task fi hojiiwwan isa eegan :count ce'aniiru.",
+    "{1} Can slip 1 day|[2,*] Can slip :count days": "{1} Guyyaa 1 turuu danda'a|[2,*] Guyyaa :count turuu danda'a",
+    "{1} The finish is 1 day earlier than in :baseline.|[2,*] The finish is :count days earlier than in :baseline.": "{1} Xumurri :baseline caalaa guyyaa 1 dursa.|[2,*] Xumurri :baseline caalaa guyyaa :count dursa.",
+    "{1} The finish is 1 day later than in :baseline.|[2,*] The finish is :count days later than in :baseline.": "{1} Xumurri :baseline caalaa guyyaa 1 tura.|[2,*] Xumurri :baseline caalaa guyyaa :count tura."
+}

@@ -154,6 +154,15 @@
     @includeIf('notifications.partials.preferences')
     @include('account.connections')
 
+    <section class="card">
+        <h2>{{ __('Tour') }}</h2>
+        <p class="muted text-sm">{{ __('The short tour of the screen that new people see on their first visit.') }}</p>
+        <form method="POST" action="{{ route('tour.restart') }}">
+            @csrf
+            <button type="submit" class="button button-quiet">{{ __('Show the tour again') }}</button>
+        </form>
+    </section>
+
     @if ($sessions !== [])
         <section class="card">
             <h2>{{ __('Where you are signed in') }}</h2>

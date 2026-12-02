@@ -164,3 +164,78 @@ document.addEventListener('alpine:init', () => {
     }));
 });
 
+// The first-visit tour (resources/views/partials/tour.blade.php).
+document.addEventListener('alpine:init', () => {
+    window.Alpine.data('tour', (steps, doneUrl, csrf) => ({
+        steps,
+        index: 0,
+        open: true,
+        position: '',
+        highlighted: null,
+
+        get step() {
+            return this.steps[this.index];
+        },
+
+        init() {
+            this.$nextTick(() => this.go(0));
+            window.addEventListener('resize', () => this.open && this.place());
+        },
+
+        go(index) {
+            this.index = index;
+            this.$nextTick(() => {
+                this.place();
+                this.$refs.next?.focus();
+            });
+        },
+
+        // Next to the step's element when it is on the screen; otherwise in the middle.
+        place() {
+            this.highlighted?.classList.remove('tour-highlight');
+            const el = this.step.target ? document.querySelector(`[data-tour="${this.step.target}"]`) : null;
+            const box = el?.getBoundingClientRect();
+            const visible = box && box.width > 0 && box.height > 0;
+
+            if (!visible) {
+                this.highlighted = null;
+                this.position = 'left: 50%; top: 50%; transform: translate(-50%, -50%);';
+                return;
+            }
+
+            el.scrollIntoView({ block: 'nearest' });
+            el.classList.add('tour-highlight');
+            this.highlighted = el;
+            const r = el.getBoundingClientRect();
+            const width = Math.min(352, window.innerWidth - 32);
+            const left = Math.max(16, Math.min(r.left, window.innerWidth - width - 16));
+            const below = r.bottom + 12;
+            const top = below + 200 < window.innerHeight ? below : Math.max(16, r.top - 212);
+            this.position = `left: ${left}px; top: ${top}px;`;
+        },
+
+        async finish() {
+            this.open = false;
+            this.highlighted?.classList.remove('tour-highlight');
+            try {
+                await fetch(doneUrl, { method: 'POST', headers: { 'X-CSRF-TOKEN': csrf, Accept: 'application/json' }, credentials: 'same-origin' });
+            } catch (e) {
+                // Shown again next time; nothing is lost.
+            }
+        },
+    }));
+});
+
+// Installable app (public/sw.js). On log out, pages kept for offline reading are removed,
+// so the next person on a shared phone cannot read them.
+if ('serviceWorker' in navigator && window.isSecureContext) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+
+    document.addEventListener('submit', (event) => {
+        if (event.target.action && new URL(event.target.action).pathname === '/logout') {
+            navigator.serviceWorker.controller?.postMessage('clear-pages');
+            if (window.caches) caches.delete('pt-pages');
+        }
+    });
+}
+

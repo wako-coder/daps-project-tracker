@@ -45,8 +45,8 @@ class SingleSignOnTest extends TestCase
         SingleSignOn::resolveTxtUsing(fn (string $domain) => $domain === 'gondar.et' ? ['v=spf1 -all', SsoDomain::first()?->record()] : []);
         Cache::flush();
 
-        // The fake provider's signing key (a fixed, test-only key: tests/Fixtures).
-        $private = file_get_contents(base_path('tests/Fixtures/sso-test-key.pem'));
+        // The fake provider's signing key, made fresh for each test (nothing key-shaped is kept in the repository).
+        $private = self::newPrivateKey();
         $details = openssl_pkey_get_details(openssl_pkey_get_private($private))['rsa'];
         $b64 = fn (string $bin) => rtrim(strtr(base64_encode($bin), '+/', '-_'), '=');
         $this->key = ['private' => $private, 'n' => $b64($details['n']), 'e' => $b64($details['e'])];
@@ -61,6 +61,28 @@ class SingleSignOnTest extends TestCase
             self::ISSUER.'/jwks' => Http::response(['keys' => [['kty' => 'RSA', 'kid' => 'k1', 'use' => 'sig', 'alg' => 'RS256', 'n' => $this->key['n'], 'e' => $this->key['e']]]]),
             self::ISSUER.'/token' => fn () => Http::response(['id_token' => JWT::encode($this->claims, $this->key['private'], 'RS256', 'k1'), 'token_type' => 'Bearer']),
         ]);
+    }
+
+    /** A new 2048-bit RSA private key in PEM form. */
+    private static function newPrivateKey(): string
+    {
+        $options = ['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA];
+        $key = openssl_pkey_new($options);
+
+        // PHP on Windows often has no default OpenSSL configuration; use one that ships with PHP or Git.
+        if ($key === false) {
+            foreach ([getenv('OPENSSL_CONF'), dirname(PHP_BINARY).'/extras/ssl/openssl.cnf', 'C:/Program Files/Git/usr/ssl/openssl.cnf'] as $config) {
+                if ($config && is_file($config) && ($key = openssl_pkey_new($options + ['config' => $config])) !== false) {
+                    break;
+                }
+            }
+        }
+
+        if ($key === false || ! openssl_pkey_export($key, $pem, null, isset($config) && $config ? ['config' => $config] : [])) {
+            self::markTestSkipped('This PHP cannot make RSA keys (no OpenSSL configuration found).');
+        }
+
+        return $pem;
     }
 
     protected function tearDown(): void
@@ -130,7 +152,7 @@ class SingleSignOnTest extends TestCase
         // A token signed by another key.
         $redirect = $this->post('/sso', ['email' => 'almaz@gondar.et'])->headers->get('Location');
         parse_str(parse_url($redirect, PHP_URL_QUERY), $query);
-        $this->key['private'] = file_get_contents(base_path('tests/Fixtures/sso-other-key.pem'));
+        $this->key['private'] = self::newPrivateKey();
         $this->claims = ['iss' => self::ISSUER, 'aud' => 'tracker-app', 'email' => 'almaz@gondar.et', 'nonce' => $query['nonce'], 'exp' => time() + 300];
         $this->get('/sso/callback?'.http_build_query(['code' => 'c', 'state' => $query['state']]))->assertRedirect('/sso');
         $this->assertGuest();

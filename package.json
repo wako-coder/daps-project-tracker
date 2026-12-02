@@ -6,6 +6,7 @@
         "build": "vite build"
     },
     "devDependencies": {
+        "@playwright/test": "1.56.1",
         "@tailwindcss/vite": "^4.1.0",
         "laravel-vite-plugin": "^2.0.0",
         "sortablejs": "^1.15.7",

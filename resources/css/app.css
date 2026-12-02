@@ -106,6 +106,9 @@
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin: 0 0 20px; }
     .card-narrow { max-width: 480px; }
 
+    /* The element the tour is pointing at. */
+    .tour-highlight { position: relative; z-index: 45; border-radius: var(--radius); box-shadow: 0 0 0 4px var(--accent), 0 0 0 9999px rgb(0 0 0 / 0.001); background: var(--surface); }
+
     /* A project document rendered from Markdown. */
     .prose-doc { line-height: 1.65; overflow-wrap: anywhere; }
     .prose-doc h1, .prose-doc h2, .prose-doc h3, .prose-doc h4 { margin: 1.2em 0 0.4em; line-height: 1.3; }

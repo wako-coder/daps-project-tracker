@@ -81,11 +81,104 @@ jobs:
       - name: Run tests
         run: php artisan test
 
+  # Real Chromium against a running copy of the app (tests/Browser). Catches what
+  # the PHP tests cannot see: JavaScript errors, Content-Security-Policy blocks,
+  # dragging, the service worker.
+  browser:
+    name: Browser tests
+    # Playwright's Chromium needs a supported Ubuntu; ubuntu-latest moved to 26.04 first.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: tracker
+      DB_USERNAME: tracker_app
+      DB_PASSWORD: tracker_app
+      APP_ENV: local
+      APP_URL: http://127.0.0.1:8000
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: log
+      # A made-up bot, so "Connect Telegram" appears; the test never reaches Telegram.
+      TELEGRAM_BOT_TOKEN: browser-test-token
+      TELEGRAM_BOT_USERNAME: BrowserTestBot
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Create the application role and databases
+        run: psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -f docker/postgres/init.sql
+        env:
+          PGPASSWORD: postgres
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_pgsql, mbstring
+          coverage: none
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Build the app
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          npm ci
+          npm run build
+          php artisan migrate --force
+          php artisan db:seed --class=BrowserTestSeeder --force
+
+      - name: Start the app
+        run: |
+          php artisan serve --host=127.0.0.1 --port=8000 > storage/logs/serve.log 2>&1 &
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:8000/up > /dev/null && exit 0; sleep 1; done
+          cat storage/logs/serve.log; exit 1
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run the browser tests
+        run: npx playwright test
+
+      - name: Keep the report and the app log when something failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-test-report
+          path: |
+            playwright-report/
+            test-results/
+            storage/logs/
+          retention-days: 7
+
   # Staging first. Skipped until the STAGING_APP_URL variable and the
   # STAGING_RENDER_DEPLOY_HOOK_URL secret exist; production then follows directly.
   deploy-staging:
     name: Deploy to staging
-    needs: test
+    needs: [test, browser]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.STAGING_APP_URL != ''
     runs-on: ubuntu-latest
     environment:
@@ -106,9 +199,9 @@ jobs:
     # smoke tests first. To require a person's approval as well, add required
     # reviewers to the "production" environment in the repository settings.
     # It is skipped until the APP_URL repository variable (the live URL) has been set.
-    needs: [test, deploy-staging]
+    needs: [test, browser, deploy-staging]
     if: >-
-      always() && needs.test.result == 'success'
+      always() && needs.test.result == 'success' && needs.browser.result == 'success'
       && (needs.deploy-staging.result == 'success' || needs.deploy-staging.result == 'skipped')
       && github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.APP_URL != ''
     runs-on: ubuntu-latest

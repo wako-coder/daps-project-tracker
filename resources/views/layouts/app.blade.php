@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Project Tracker') · Project Tracker</title>
+    {{-- Installable as an app on phones and computers (public/manifest.webmanifest, public/sw.js). --}}
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#1f6f5c">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
     @stack('head')
@@ -40,10 +45,10 @@
                             <x-nav-link :href="route('dashboard.show', $navOrganization)" :active="request()->routeIs('dashboard.*')">{{ __('Dashboard') }}</x-nav-link>
                         @endif
                         @if (Route::has('projects.index'))
-                            <x-nav-link :href="route('projects.index', $navOrganization)" :active="request()->routeIs('projects.*', 'tasks.*') && ! request()->routeIs('tasks.mine')">{{ __('Projects') }}</x-nav-link>
+                            <x-nav-link data-tour="projects" :href="route('projects.index', $navOrganization)" :active="request()->routeIs('projects.*', 'tasks.*') && ! request()->routeIs('tasks.mine')">{{ __('Projects') }}</x-nav-link>
                         @endif
                         @if (Route::has('tasks.mine'))
-                            <x-nav-link :href="route('tasks.mine', $navOrganization)" :active="request()->routeIs('tasks.mine')">{{ __('My tasks') }}</x-nav-link>
+                            <x-nav-link data-tour="my-tasks" :href="route('tasks.mine', $navOrganization)" :active="request()->routeIs('tasks.mine')">{{ __('My tasks') }}</x-nav-link>
                         @endif
                         <x-nav-link :href="route('time.mine', $navOrganization)" :active="request()->routeIs('time.mine')">{{ __('My time') }}</x-nav-link>
                         @php($navPlan = \App\Support\Billing\PlanLimits::for($navOrganization))
@@ -61,7 +66,7 @@
                             <x-nav-link :href="route('reports.index', $navOrganization)" :active="request()->routeIs('reports.*')">{{ __('Reports') }}</x-nav-link>
                         @endif
                         @if (($role ?? null)?->canManage())
-                            <x-nav-link :href="route('organizations.settings', $navOrganization)" :active="request()->routeIs('organizations.settings')">{{ __('Settings') }}</x-nav-link>
+                            <x-nav-link data-tour="settings" :href="route('organizations.settings', $navOrganization)" :active="request()->routeIs('organizations.settings')">{{ __('Settings') }}</x-nav-link>
                             <x-nav-link :href="route('organizations.audit-log', $navOrganization)" :active="request()->routeIs('organizations.audit-log')">{{ __('Audit log') }}</x-nav-link>
                         @endif
                     @endif
@@ -71,7 +76,7 @@
                     @if (auth()->user()->is_platform_admin)
                         <a href="{{ route('platform.organizations') }}" class="text-muted">{{ __('Service admin') }}</a>
                     @endif
-                    @include('partials.language-switch')
+                    <div data-tour="language">@include('partials.language-switch')</div>
                     <a href="{{ route('profile.show') }}" class="text-muted">{{ auth()->user()->name }}</a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
@@ -83,9 +88,10 @@
             <main id="main" class="min-w-0 flex-1 px-4 pb-12 pt-6 md:px-8">
                 <div class="mx-auto max-w-5xl">
                     {{-- Search (inside an organization) and the notification bell, when those modules are installed. --}}
-                    <div class="mb-4 flex items-center justify-end gap-3 empty:hidden">@if ($navOrganization)@includeIf('search.partials.box', ['organization' => $navOrganization])@endif @includeIf('notifications.partials.bell')</div>
+                    <div class="mb-4 flex items-center justify-end gap-3 empty:hidden">@if ($navOrganization)<div data-tour="search">@includeIf('search.partials.box', ['organization' => $navOrganization])</div>@endif <div data-tour="notifications">@includeIf('notifications.partials.bell')</div></div>
                     @include('partials.flash')
                     @yield('content')
+                    @stack('tour')
                 </div>
             </main>
         </div>

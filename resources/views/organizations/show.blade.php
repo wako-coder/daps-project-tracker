@@ -3,6 +3,12 @@
 @section('title', $organization->name)
 
 @section('content')
+    @if (auth()->user()->tour_completed_at === null)
+        @push('tour')
+            @include('partials.tour', ['organization' => $organization])
+        @endpush
+    @endif
+
     @php($isAdmin = $role->canManage())
 
     <p class="crumbs"><a href="{{ route('organizations.index') }}">{{ __('Organizations') }}</a> / {{ $organization->name }}</p>
@@ -10,7 +16,7 @@
     <div class="heading-row">
         <h1>{{ $organization->name }} <span class="badge">{{ __('you are :role', ['role' => __($role->value)]) }}</span></h1>
         @if ($isAdmin)
-            <a class="button" href="{{ route('projects.create', $organization) }}">{{ __('New project') }}</a>
+            <a class="button" data-tour="new-project" href="{{ route('projects.create', $organization) }}">{{ __('New project') }}</a>
         @endif
     </div>
 

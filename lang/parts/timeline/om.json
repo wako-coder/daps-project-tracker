@@ -1,0 +1,20 @@
+{
+    ":task already waits, through other tasks, for this one. Linking them would make a loop.": ":task duraanuu hojiiwwan biroo keessa darbee kana eegaa jira. Walitti hidhuun naanna'aa uuma.",
+    ":task now waits for :other.": ":task amma :other eega.",
+    "A task cannot wait for itself.": "Hojiin tokko of eeguu hin danda'u.",
+    "Add link": "Walitti hidhamiinsa dabali",
+    "After :tasks": ":tasks booda",
+    "Choose a task of the same project.": "Hojii pirojektii wal fakkaatu keessaa filadhu.",
+    "Each bar runs from a task's start date to its due date. Diamonds are milestones; the vertical line is today.": "Sararri tokkoon tokkoon guyyaa jalqabaa hojii irraa hanga guyyaa xumuraa isaatti deema. Daayimandiin sadarkaalee ijoo dha; sararri olii gadii har'a dha.",
+    "Link removed.": "Walitti hidhamiinsi haqameera.",
+    "No task has a start or due date yet. Give tasks dates to see them here.": "Ammallee hojiin guyyaa jalqabaa ykn guyyaa xumuraa qabu hin jiru. Asitti arguuf hojiiwwaniif guyyaa kenni.",
+    "Not on the timeline (no dates)": "Sarara yeroo irra hin jiru (guyyaa hin qabu)",
+    "Remove link": "Walitti hidhamiinsa haqi",
+    "Some of the tasks this one waits for are not done yet.": "Hojiiwwan inni kun eegu keessaa tokko tokko ammallee hin xumuramne.",
+    "This task does not wait for any other task.": "Hojiin kun hojii biraa tokkollee hin eegu.",
+    "This task waits for": "Hojiin kun kan eegu",
+    "Timeline": "Sarara yeroo",
+    "Timeline of :project": "Sarara yeroo :project",
+    "Waiting for this task": "Hojii kana kan eegan",
+    "Waits for": "Kan eegu"
+}
