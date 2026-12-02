@@ -9,6 +9,8 @@
         {{ $document->exists ? $document->title : __('New page') }}
     </p>
 
+    @include('projects.partials.header')
+
     <h1>{{ $document->exists ? __('Edit :title', ['title' => $document->title]) : __('New page') }}</h1>
 
     <section class="card">

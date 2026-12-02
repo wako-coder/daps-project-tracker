@@ -14,6 +14,10 @@
         {{ $editing ? __('Edit expense') : __('Add expense') }}
     </p>
 
+    @if ($project ?? null)
+        @include('projects.partials.header')
+    @endif
+
     <section class="card card-narrow">
         <h1>{{ $editing ? __('Edit expense') : __('Add expense') }}</h1>
 

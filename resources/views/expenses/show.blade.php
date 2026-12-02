@@ -27,6 +27,10 @@
         #{{ $expense->id }}
     </p>
 
+    @if ($project ?? null)
+        @include('projects.partials.header')
+    @endif
+
     <div class="heading-row">
         <h1>
             {{ $expense->vendor ?? __('Expense #:id', ['id' => $expense->id]) }}

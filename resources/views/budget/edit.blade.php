@@ -17,6 +17,8 @@
         {{ __('Revise') }}
     </p>
 
+    @include('projects.partials.header')
+
     <h1>{{ __('Revise budget') }}</h1>
 
     <section class="card card-narrow">

@@ -16,7 +16,9 @@ test('dragging a card to another column on the board changes its status', async 
         await expect(card('todo')).toBeVisible();
     }
 
-    await card('todo').locator('.badge').dragTo(column('done'));
+    // A drag cannot scroll, so the card and the column must both be on the screen, however long To do is.
+    await page.setViewportSize({ width: 1280, height: 2400 });
+    await card('todo').locator('.badge').dragTo(column('done'), { targetPosition: { x: 40, y: 12 } });
 
     await expect(card('done')).toBeVisible();
     await expect(card('todo')).toHaveCount(0);

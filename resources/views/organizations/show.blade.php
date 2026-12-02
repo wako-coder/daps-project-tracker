@@ -20,11 +20,16 @@
         @endif
     </div>
 
+    @include('dashboard.partials.getting-started')
+
     <section class="card">
         <h2>{{ __('Projects') }}</h2>
 
         @if ($projects->isEmpty())
             <p class="empty">{{ __('No projects yet.') }}{{ $isAdmin ? '' : ' '.__('An admin can create one.') }}</p>
+            @if ($isAdmin)
+                <p class="mb-0"><a class="button" href="{{ route('projects.create', $organization) }}">{{ __('Create your first project') }}</a></p>
+            @endif
         @else
             <div class="table-wrap">
                 <table>

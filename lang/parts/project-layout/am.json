@@ -1,0 +1,18 @@
+{
+    "Project sections": "የፕሮጀክቱ ክፍሎች",
+    "Add a milestone": "ምዕራፍ አክል",
+    "Project settings": "የፕሮጀክት ቅንብሮች",
+    "Project details": "የፕሮጀክት ዝርዝሮች",
+    "Name, code, dates, manager, client and budget.": "ስም፣ ኮድ፣ ቀኖች፣ ሥራ አስኪያጅ፣ ደንበኛ እና በጀት።",
+    "Extra details every task in this project carries, such as floor or contractor.": "በዚህ ፕሮጀክት ውስጥ ያለ እያንዳንዱ ተግባር የሚይዛቸው ተጨማሪ ዝርዝሮች፣ ለምሳሌ ፎቅ ወይም ተቋራጭ።",
+    "Rules that assign, move or label tasks when something happens.": "አንድ ነገር ሲከሰት ተግባሮችን የሚመድቡ፣ የሚያንቀሳቅሱ ወይም መለያ የሚሰጡ ደንቦች።",
+    "Bring tasks in from a spreadsheet.": "ተግባሮችን ከተመን ሉህ አስገባ።",
+    "Let a client or donor follow this project without joining the organization.": "ደንበኛ ወይም ለጋሽ ድርጅቱን ሳይቀላቀል ይህን ፕሮጀክት እንዲከታተል ፍቀድ።",
+    "A public form whose answers become tasks.": "መልሶቹ ተግባር የሚሆኑ የሕዝብ ቅጽ።",
+    "Archive or delete": "ወደ ማህደር ማስገባት ወይም መሰረዝ",
+    "An archived project stays readable but leaves the active list and does not count towards the plan.": "ወደ ማህደር የገባ ፕሮጀክት ሊነበብ ይችላል፤ ነገር ግን ከንቁ ዝርዝሩ ይወጣል፣ በዕቅዱ ገደብም አይቆጠርም።",
+    "Deleting removes the project with its tasks, budget and expenses. It cannot be undone.": "መሰረዝ ፕሮጀክቱን ከተግባሮቹ፣ ከበጀቱ እና ከወጪዎቹ ጋር ያስወግዳል። መልሶ ማምጣት አይቻልም።",
+    "Work": "ሥራ",
+    "Money": "ገንዘብ",
+    "Administration": "አስተዳደር"
+}

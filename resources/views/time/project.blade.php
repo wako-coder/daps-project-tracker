@@ -13,6 +13,8 @@
         {{ __('Time') }}
     </p>
 
+    @include('projects.partials.header')
+
     <h1>{{ __('Time on :project', ['project' => $project->name]) }}</h1>
 
     <section class="card">

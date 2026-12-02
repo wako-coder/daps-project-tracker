@@ -11,7 +11,7 @@ test('the main pages load without JavaScript errors', async ({ page }) => {
 
     const pages = [
         `/orgs/${org}`, `/orgs/${org}/dashboard`, `/orgs/${org}/projects`, `/orgs/${org}/projects/${project}`,
-        `/orgs/${org}/projects/${project}/board`, `/orgs/${org}/projects/${project}/calendar`, `/orgs/${org}/projects/${project}/timeline`,
+        `/orgs/${org}/projects/${project}/board`, `/orgs/${org}/projects/${project}/settings`, `/orgs/${org}/projects/${project}/calendar`, `/orgs/${org}/projects/${project}/timeline`,
         `/orgs/${org}/projects/${project}/budget`, `/orgs/${org}/projects/${project}/risks`, `/orgs/${org}/projects/${project}/time`,
         `/orgs/${org}/projects/${project}/fields`, `/orgs/${org}/projects/${project}/automations`, `/orgs/${org}/projects/${project}/docs`,
         `/orgs/${org}/my-tasks`, `/orgs/${org}/workload`, `/orgs/${org}/portfolio`, `/orgs/${org}/goals`, `/orgs/${org}/expenses`,

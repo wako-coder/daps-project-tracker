@@ -11,9 +11,10 @@
         {{ __('Timeline') }}
     </p>
 
+    @include('projects.partials.header')
+
     <h1>{{ __('Timeline of :project', ['project' => $project->name]) }}</h1>
 
-    @include('tasks.partials.tabs')
 
     @php($canWrite = $role->canWrite())
     @php($baselinesAllowed = \App\Support\Billing\PlanLimits::for($organization)->allows('baselines'))

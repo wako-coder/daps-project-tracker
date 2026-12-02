@@ -13,9 +13,10 @@
         {{ __('Calendar') }}
     </p>
 
-    <h1>{{ $project->name }}</h1>
+    @include('projects.partials.header')
 
-    @include('tasks.partials.tabs')
+    <h1>{{ __('Calendar') }}</h1>
+
 
     <section class="card">
         <div class="heading-row">

@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Route;
 
 // Everyone in the organization, viewers included: read.
 Route::get('/projects', [ProjectController::class, 'index'])->name('projects.index');
+Route::get('/projects/{project}/settings', [ProjectController::class, 'settings'])->name('projects.settings');
 
 // The owner and admins: archiving and milestones.
 Route::middleware('can:manage,organization')->group(function () {

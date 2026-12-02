@@ -64,6 +64,12 @@ class ProjectController extends Controller
         ]);
     }
 
+    /** The project's set-up: details, task fields, automations, sharing, archive and delete. */
+    public function settings(Organization $organization, Project $project): View
+    {
+        return view('projects.settings', ['organization' => $organization, 'project' => $project]);
+    }
+
     public function create(Organization $organization): View
     {
         return $this->form($organization, new Project);

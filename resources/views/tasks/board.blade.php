@@ -10,9 +10,10 @@
         {{ __('Board') }}
     </p>
 
-    <h1>{{ $project->name }}</h1>
+    @include('projects.partials.header')
 
-    @include('tasks.partials.tabs')
+    <h1>{{ __('Board') }}</h1>
+
 
     <livewire:task-board :organization-id="$organization->id" :project-id="$project->id" />
 @endsection

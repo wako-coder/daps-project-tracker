@@ -9,6 +9,8 @@
         {{ __('History') }}
     </p>
 
+    @include('projects.partials.header')
+
     <h1>{{ __('History of :title', ['title' => $document->title]) }}</h1>
 
     <section class="card">

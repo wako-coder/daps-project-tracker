@@ -112,7 +112,9 @@
     @endif
 
     @if ($canManage)
-        <form method="POST" action="{{ route('milestones.store', [$organization, $project]) }}" class="inline-form mt-4">
+        <details class="mt-4" @if ($milestones->isEmpty() || $errors->has('name')) open @endif>
+        <summary class="cursor-pointer font-semibold text-accent">{{ __('Add a milestone') }}</summary>
+        <form method="POST" action="{{ route('milestones.store', [$organization, $project]) }}" class="inline-form mt-2">
             @csrf
             <label class="grow">
                 {{ __('New milestone') }}
@@ -124,5 +126,6 @@
             </label>
             <button type="submit" class="button">{{ __('Add milestone') }}</button>
         </form>
+        </details>
     @endif
 </section>

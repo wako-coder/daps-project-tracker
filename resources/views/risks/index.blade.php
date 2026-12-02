@@ -13,6 +13,8 @@
         {{ __('Risks and issues') }}
     </p>
 
+    @include('projects.partials.header')
+
     <h1>{{ __('Risks and issues') }}</h1>
 
     <section class="card">

@@ -1,9 +1,9 @@
-@extends('layouts.app')
+@extends('layouts.auth')
 
 @section('title', __('Confirm your password'))
 
 @section('content')
-    <section class="card card-narrow">
+    <section>
         <h1>{{ __('Confirm your password') }}</h1>
         <p class="muted">{{ __('For your security, enter your password again to continue.') }}</p>
 

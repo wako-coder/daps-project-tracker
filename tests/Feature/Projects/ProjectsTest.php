@@ -406,9 +406,13 @@ class ProjectsTest extends TestCase
 
         $this->actingAs($this->owner)->get($this->url("/projects/{$project->id}"))
             ->assertOk()
-            ->assertSee('Edit project')
-            ->assertSee('Archive')
             ->assertSee('Add milestone');
+
+        // Editing, archiving and deleting are on the project's Settings tab, for managers only.
+        $this->get($this->url("/projects/{$project->id}/settings"))->assertOk()
+            ->assertSee('Project details')->assertSee('Archive')->assertSee('Delete this project and all its tasks?');
+        $this->actingAs($this->viewer)->get($this->url("/projects/{$project->id}/settings"))->assertOk()
+            ->assertSee('Task fields')->assertDontSee('Project details')->assertDontSee('Delete this project and all its tasks?');
     }
 
     public function test_a_manager_can_archive_and_unarchive_a_project(): void

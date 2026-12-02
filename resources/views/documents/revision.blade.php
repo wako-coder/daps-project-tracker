@@ -9,6 +9,8 @@
         {{ __('Version :version', ['version' => $revision->version]) }}
     </p>
 
+    @include('projects.partials.header')
+
     <h1>{{ $revision->title }}</h1>
     <p class="notice">{{ __('This is version :version of :current, saved on :date.', ['version' => $revision->version, 'current' => $document->version, 'date' => \App\Support\Dates::format($revision->created_at, time: true)]) }}</p>
 

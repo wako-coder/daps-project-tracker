@@ -13,10 +13,11 @@
         {{ __('Budget') }}
     </p>
 
+    @include('projects.partials.header')
+
     <div class="heading-row">
         <h1>
             {{ __('Budget') }}
-            <span class="text-base font-normal text-muted">{{ $project->name }}</span>
             @if ($figures->isOverspent())
                 <x-badge tone="danger">{{ __('Over budget') }}</x-badge>
             @endif
@@ -26,9 +27,6 @@
                 <a class="button" href="{{ route('budget.edit', [$organization, $project]) }}">{{ __('Revise budget') }}</a>
             @endif
             <a class="button button-quiet" href="{{ route('budget.history', [$organization, $project]) }}">{{ __('Revision history') }}</a>
-            @if (Route::has('expenses.project'))
-                <a class="button button-quiet" href="{{ route('expenses.project', [$organization, $project]) }}">{{ __('Expenses') }}</a>
-            @endif
         </div>
     </div>
 

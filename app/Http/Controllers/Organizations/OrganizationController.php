@@ -36,6 +36,8 @@ class OrganizationController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'sample' => ['nullable', 'boolean'],
+            // The kind of work, from the first-time setup: leads straight to a first project from the matching template.
+            'kind' => ['nullable', 'in:construction,ngo,other'],
         ]);
 
         // The creator becomes the first admin; both rows or neither.
@@ -54,6 +56,14 @@ class OrganizationController extends Controller
 
             return $organization;
         });
+
+        if (($data['kind'] ?? null) !== null && ! ($data['sample'] ?? false)) {
+            $template = ['construction' => 'builtin:building', 'ngo' => 'builtin:ngo'][$data['kind']] ?? null;
+
+            return redirect()
+                ->route('projects.create', $template ? [$organization, 'template' => $template] : [$organization])
+                ->with('status', __('Organization created. Now set up its first project.'));
+        }
 
         return redirect()
             ->route('organizations.show', $organization)

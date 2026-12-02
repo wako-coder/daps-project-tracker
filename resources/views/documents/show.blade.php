@@ -12,6 +12,8 @@
         {{ $document->title }}
     </p>
 
+    @include('projects.partials.header')
+
     <div class="heading-row">
         <h1>{{ $document->title }}</h1>
         <div class="actions">

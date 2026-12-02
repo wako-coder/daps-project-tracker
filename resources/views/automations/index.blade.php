@@ -12,6 +12,8 @@
         {{ __('Automations') }}
     </p>
 
+    @include('projects.partials.header')
+
     <h1>{{ __('Automations') }}</h1>
 
     <section class="card">

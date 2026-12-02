@@ -40,33 +40,40 @@
                     @endif
 
                     @if ($navOrganization)
-                        <p class="mb-0 mt-4 px-2 text-xs font-semibold uppercase tracking-wide text-muted">{{ $navOrganization->name }}</p>
+                        @php($navPlan = \App\Support\Billing\PlanLimits::for($navOrganization))
+                        @php($inProject = request()->route('project') !== null)
+                        <p class="nav-group">{{ $navOrganization->name }}</p>
                         <x-nav-link :href="route('organizations.show', $navOrganization)" :active="request()->routeIs('organizations.show')">{{ __('Overview') }}</x-nav-link>
                         @if (Route::has('dashboard.show'))
                             <x-nav-link :href="route('dashboard.show', $navOrganization)" :active="request()->routeIs('dashboard.*')">{{ __('Dashboard') }}</x-nav-link>
-                        @endif
-                        @if (Route::has('projects.index'))
-                            <x-nav-link data-tour="projects" :href="route('projects.index', $navOrganization)" :active="request()->routeIs('projects.*', 'tasks.*') && ! request()->routeIs('tasks.mine')">{{ __('Projects') }}</x-nav-link>
-                        @endif
-                        @if (Route::has('tasks.mine'))
-                            <x-nav-link data-tour="my-tasks" :href="route('tasks.mine', $navOrganization)" :active="request()->routeIs('tasks.mine')">{{ __('My tasks') }}</x-nav-link>
-                        @endif
-                        <x-nav-link :href="route('time.mine', $navOrganization)" :active="request()->routeIs('time.mine')">{{ __('My time') }}</x-nav-link>
-                        @php($navPlan = \App\Support\Billing\PlanLimits::for($navOrganization))
-                        @if ($navPlan->allows('workload'))
-                            <x-nav-link :href="route('workload.show', $navOrganization)" :active="request()->routeIs('workload.*')">{{ __('Workload') }}</x-nav-link>
                         @endif
                         @if ($navPlan->allows('goals'))
                             <x-nav-link :href="route('portfolio.show', $navOrganization)" :active="request()->routeIs('portfolio.*')">{{ __('Portfolio') }}</x-nav-link>
                             <x-nav-link :href="route('goals.index', $navOrganization)" :active="request()->routeIs('goals.*')">{{ __('Goals') }}</x-nav-link>
                         @endif
+
+                        <p class="nav-group">{{ __('Work') }}</p>
+                        @if (Route::has('projects.index'))
+                            <x-nav-link data-tour="projects" :href="route('projects.index', $navOrganization)" :active="$inProject || request()->routeIs('projects.*', 'tasks.*') && ! request()->routeIs('tasks.mine')">{{ __('Projects') }}</x-nav-link>
+                        @endif
+                        @if (Route::has('tasks.mine'))
+                            <x-nav-link data-tour="my-tasks" :href="route('tasks.mine', $navOrganization)" :active="request()->routeIs('tasks.mine')">{{ __('My tasks') }}</x-nav-link>
+                        @endif
+                        <x-nav-link :href="route('time.mine', $navOrganization)" :active="request()->routeIs('time.mine')">{{ __('My time') }}</x-nav-link>
+                        @if ($navPlan->allows('workload'))
+                            <x-nav-link :href="route('workload.show', $navOrganization)" :active="request()->routeIs('workload.*')">{{ __('Workload') }}</x-nav-link>
+                        @endif
+
+                        <p class="nav-group">{{ __('Money') }}</p>
                         @if (Route::has('expenses.index'))
-                            <x-nav-link :href="route('expenses.index', $navOrganization)" :active="request()->routeIs('expenses.*')">{{ __('Expenses') }}</x-nav-link>
+                            <x-nav-link :href="route('expenses.index', $navOrganization)" :active="! $inProject && request()->routeIs('expenses.*')">{{ __('Expenses') }}</x-nav-link>
                         @endif
                         @if (Route::has('reports.index'))
                             <x-nav-link :href="route('reports.index', $navOrganization)" :active="request()->routeIs('reports.*')">{{ __('Reports') }}</x-nav-link>
                         @endif
+
                         @if (($role ?? null)?->canManage())
+                            <p class="nav-group">{{ __('Administration') }}</p>
                             <x-nav-link data-tour="settings" :href="route('organizations.settings', $navOrganization)" :active="request()->routeIs('organizations.settings')">{{ __('Settings') }}</x-nav-link>
                             <x-nav-link :href="route('organizations.audit-log', $navOrganization)" :active="request()->routeIs('organizations.audit-log')">{{ __('Audit log') }}</x-nav-link>
                         @endif

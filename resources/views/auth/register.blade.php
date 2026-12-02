@@ -1,9 +1,9 @@
-@extends('layouts.app')
+@extends('layouts.auth')
 
 @section('title', __('Register'))
 
 @section('content')
-    <section class="card card-narrow">
+    <section>
         <h1>{{ __('Create an account') }}</h1>
 
         <form method="POST" action="{{ route('register') }}" class="stack">
