@@ -290,7 +290,8 @@ class DashboardTest extends TestCase
         $this->assertStringContainsString('6 expenses are waiting for your decision, ETB 21,000.06 in total.', $waiting);
         $this->assertStringContainsString('href="'.url("/orgs/{$this->organization->id}/expenses").'?status=submitted"', $waiting);
         $this->assertOrder(['Vendor number 1', 'Vendor number 2', 'Vendor number 3', 'Vendor number 4', 'Vendor number 5'], $waiting);
-        $this->assertOrder(['Bole Tower', $this->member->name, 'ETB 1,000.01'], $waiting);
+        // The page escapes names (an O'Kon shows as O&#039;Kon), so compare with the escaped name.
+        $this->assertOrder(['Bole Tower', e($this->member->name), 'ETB 1,000.01'], $waiting);
 
         foreach (['Vendor number 6', 'Approved vendor', 'Draft vendor', 'Archived vendor'] as $absent) {
             $this->assertStringNotContainsString($absent, $waiting);
