@@ -148,6 +148,51 @@
     .cta-band { background: var(--brand); color: #fff; }
     .cta-band .section-title { color: #fff; }
 
+    /*
+     * The sidebar: deep green, light text. Its colours are the same tokens as
+     * everywhere else, set again for the sidebar, so links, the switcher and the
+     * language links follow without their own rules. The switcher's menu is a
+     * popover and gets the page colours back.
+     */
+    .sidebar {
+        --sidebar-bg: #15473a;
+        --brand: #2b7a62;
+        --surface: rgb(255 255 255 / .07); --color-surface: var(--surface);
+        --text: #ffffff; --color-ink: var(--text);
+        --muted: rgb(255 255 255 / .72); --color-muted: var(--muted);
+        --border: rgb(255 255 255 / .14); --color-line: var(--border);
+        --bg: rgb(255 255 255 / .1); --color-page: var(--bg);
+        --accent: #f1c56b; --color-accent: var(--accent);
+        background: var(--sidebar-bg);
+        color: var(--text);
+    }
+    .sidebar a, .sidebar .link-button { color: var(--muted); }
+    .sidebar a:hover, .sidebar .link-button:hover { color: var(--text); }
+    .sidebar .nav-link:hover { background: var(--bg); }
+    .sidebar .nav-link-active { background: rgb(255 255 255 / .14); box-shadow: inset 3px 0 0 var(--gold, #e6b04d); color: var(--text); }
+    .sidebar .nav-group { color: rgb(255 255 255 / .5); }
+    .sidebar .org-avatar { background: rgb(255 255 255 / .16); }
+    .sidebar .org-switch:hover { border-color: rgb(255 255 255 / .35); }
+    .sidebar .org-menu {
+        --surface: #ffffff; --color-surface: var(--surface);
+        --text: #1b2420; --color-ink: var(--text);
+        --muted: #5d6862; --color-muted: var(--muted);
+        --border: #e3dfd4; --color-line: var(--border);
+        --bg: #f7f5ef; --color-page: var(--bg);
+        --accent: #1d5c48; --color-accent: var(--accent);
+        color: var(--text);
+    }
+    .sidebar .org-menu .org-avatar:not(.org-avatar-add) { background: #1d5c48; }
+    .sidebar .org-menu a { color: var(--text); }
+    .sidebar .org-menu .text-muted { color: var(--muted); }
+    @media (prefers-color-scheme: dark) {
+        .sidebar { --sidebar-bg: #0f2b23; }
+        .sidebar .org-menu {
+            --surface: #1a201d; --text: #ebeee9; --muted: #9ca8a1; --border: #2c3530; --bg: #121614; --accent: #5cbf9a;
+            --color-surface: var(--surface); --color-ink: var(--text); --color-muted: var(--muted); --color-line: var(--border); --color-page: var(--bg); --color-accent: var(--accent);
+        }
+    }
+
     /* The organization switcher (resources/views/components/organization-switcher.blade.php). */
     .org-switch { display: flex; width: 100%; align-items: center; gap: 10px; padding: 8px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
     .org-switch:hover { border-color: var(--accent); }
