@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Attachment;
 use App\Models\Comment;
+use App\Models\Expense;
 use App\Models\Invitation;
 use App\Models\Label;
 use App\Models\Milestone;
@@ -47,6 +48,8 @@ class TenantIsolationTest extends TestCase
 
     private Label $entotoLabel;
 
+    private Expense $entotoExpense;
+
     private Organization $other;
 
     private User $intruder;
@@ -75,6 +78,7 @@ class TenantIsolationTest extends TestCase
         $this->entotoSavedFilter = $this->entoto->savedFilters()->forceCreate(['user_id' => $this->entotoAdmin->id, 'name' => 'Secret Entoto Filter', 'query' => ['project_id' => $this->entotoProject->id, 'status' => 'todo'], 'is_shared' => true]);
 
         $this->entotoLabel = Label::factory()->for($this->entoto)->create(['name' => 'Secret Entoto Label']);
+        $this->entotoExpense = Expense::factory()->for($this->entotoProject)->create(['vendor' => 'Secret Entoto Vendor']);
 
         $this->intruder = User::factory()->create();
         $this->other = $this->organizationWith($this->intruder);
@@ -104,6 +108,7 @@ class TenantIsolationTest extends TestCase
             'savedFilter' => $this->entotoSavedFilter->id,
             'label' => $this->entotoLabel->id,
             'budgetCategory' => $this->entoto->budgetCategories()->first()->id,
+            'expense' => $this->entotoExpense->id,
         ];
 
         return route($route->getName(), array_intersect_key($ids, array_flip($route->parameterNames())));

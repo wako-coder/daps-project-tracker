@@ -51,6 +51,16 @@
                 </select>
             </label>
 
+            <label>
+                <span>{{ __('Receipts are required above (ETB)') }} <span class="muted">{{ __('An expense above this amount cannot be submitted without a receipt.') }}</span></span>
+                <input type="text" name="receipt_required_above" id="receipt_required_above" inputmode="decimal" required
+                       value="{{ old('receipt_required_above', \App\Support\Money::toInput($organization->receipt_required_above_santim)) }}"
+                       @error('receipt_required_above') aria-invalid="true" aria-describedby="receipt_required_above-error" @enderror>
+                @error('receipt_required_above')
+                    <small id="receipt_required_above-error" class="danger">{{ $message }}</small>
+                @enderror
+            </label>
+
             <div><button type="submit" class="button">{{ __('Save changes') }}</button></div>
         </form>
     </section>

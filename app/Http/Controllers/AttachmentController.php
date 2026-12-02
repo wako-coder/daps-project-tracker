@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Attachment;
+use App\Models\Expense;
 use App\Models\Organization;
 use App\Models\Project;
 use App\Models\Task;
@@ -14,7 +15,7 @@ use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Files attached to tasks. $attachment is always looked up through
+ * Files attached to tasks, and the receipts of expenses. $attachment is always looked up through
  * $organization, so another organization's id is a 404.
  */
 class AttachmentController extends Controller
@@ -37,8 +38,7 @@ class AttachmentController extends Controller
     public function store(Request $request, Organization $organization, Project $project, Task $task): RedirectResponse
     {
         $request->validate([
-            // "mimes" looks at the file's content, not at the name the client gave it.
-            'file' => ['required', 'file', 'mimes:'.implode(',', AttachmentStore::TYPES), 'max:'.AttachmentStore::MAX_KILOBYTES],
+            'file' => ['required', ...AttachmentStore::rules()],
         ]);
 
         AttachmentStore::put($task, $request->file('file'), $request->user());
@@ -53,10 +53,26 @@ class AttachmentController extends Controller
 
     public function destroy(Request $request, Organization $organization, Attachment $attachment): RedirectResponse
     {
+        $owner = $attachment->attachable;
+
+        // A receipt is evidence: only the person who entered the expense removes
+        // it, and only while the expense can still be edited. Not even a manager
+        // removes one after the expense has been submitted.
+        if ($owner instanceof Expense) {
+            abort_unless($request->user()->can('update', $owner), 403);
+
+            AttachmentStore::delete($attachment);
+
+            return redirect()->route('expenses.show', [$organization, $owner])->with('status', __('Receipt deleted.'));
+        }
+
+        // Any other file with an expense as its owner type (the expense is gone): managers only.
+        abort_if($attachment->attachable_type === 'expense' && ! $request->user()->can('manage', $organization), 403);
+
         // The person who uploaded it, or someone who manages the organization.
         abort_unless($attachment->uploaded_by === $request->user()->getKey() || $request->user()->can('manage', $organization), 403);
 
-        $task = $attachment->attachable;
+        $task = $owner;
         $project = $task instanceof Task ? $task->project : null;
 
         AttachmentStore::delete($attachment);

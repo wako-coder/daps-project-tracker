@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Attachment;
+use App\Models\Expense;
 use App\Models\Task;
 use App\Models\User;
 use Illuminate\Contracts\Filesystem\Filesystem;
@@ -27,15 +28,30 @@ final class AttachmentStore
 
     public const MAX_KILOBYTES = 20 * 1024;
 
-    /** Save an already validated upload and its row together; the file is removed again if the row fails. */
-    public static function put(Task $task, UploadedFile $file, User $uploader): Attachment
+    /**
+     * The validation rules for one uploaded file (add "required" or "nullable").
+     * "mimes" looks at the file's content, not at the name the client gave it.
+     *
+     * @return list<string>
+     */
+    public static function rules(): array
+    {
+        return ['file', 'mimes:'.implode(',', self::TYPES), 'max:'.self::MAX_KILOBYTES];
+    }
+
+    /**
+     * Save an already validated upload and its row together; the file is
+     * removed again if the row fails. $task is what the file belongs to: a
+     * task, or an expense (the file is then its receipt).
+     */
+    public static function put(Task|Expense $task, UploadedFile $file, User $uploader): Attachment
     {
         $disk = (string) config('tracker.attachments_disk');
 
         // The name on disk is ours alone: a random id plus the extension that
         // belongs to the detected type. The client's file name is never used.
         $path = Storage::disk($disk)->putFileAs(
-            "org-{$task->organization_id}/tasks/{$task->getKey()}",
+            "org-{$task->organization_id}/".($task instanceof Expense ? 'expenses' : 'tasks')."/{$task->getKey()}",
             $file,
             Str::uuid().'.'.$file->extension(),
         );
@@ -78,6 +94,29 @@ final class AttachmentStore
         });
 
         self::disk($attachment)->delete($attachment->path);
+    }
+
+    /**
+     * Delete every receipt of an expense. The files go once the surrounding
+     * transaction (the one that deletes the expense) has been committed.
+     */
+    public static function deleteAllOf(Expense $expense): void
+    {
+        $attachments = $expense->attachments()->get();
+
+        DB::transaction(function () use ($attachments) {
+            foreach ($attachments as $attachment) {
+                $attachment->delete();
+
+                Audit::record($attachment->organization_id, 'attachment.deleted', $attachment, [], $attachment->original_name, $attachment->project_id);
+            }
+        });
+
+        DB::afterCommit(function () use ($attachments) {
+            foreach ($attachments as $attachment) {
+                self::disk($attachment)->delete($attachment->path);
+            }
+        });
     }
 
     /**
