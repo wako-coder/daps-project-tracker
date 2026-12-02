@@ -115,6 +115,11 @@ class Task extends Model
         return $this->belongsToMany(self::class, 'task_dependencies', 'depends_on_id', 'task_id');
     }
 
+    public function timeEntries(): HasMany
+    {
+        return $this->hasMany(TimeEntry::class);
+    }
+
     public function comments(): HasMany
     {
         return $this->hasMany(Comment::class)->oldest();

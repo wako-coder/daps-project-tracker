@@ -37,7 +37,7 @@ class Organization extends Model
 
     public function users(): BelongsToMany
     {
-        return $this->belongsToMany(User::class)->withPivot('role')->withTimestamps();
+        return $this->belongsToMany(User::class)->withPivot('role', 'hourly_rate_santim')->withTimestamps();
     }
 
     public function projects(): HasMany

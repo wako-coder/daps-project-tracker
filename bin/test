@@ -1,0 +1,23 @@
+#!/bin/sh
+# Runs the test suite in parallel: one PHP process per CPU core, each with its
+# own test database (tracker_test_test_1, _2, ...), created once with
+#   docker exec project-tracker-pg psql -U postgres -c "CREATE DATABASE tracker_test_test_1 OWNER tracker_app"
+#
+# Usage:
+#   bin/test                      every test, in parallel
+#   bin/test --filter ApiTest     only the matching tests (runs in one process)
+#
+# PHP may be given through $PHP; locally it is XAMPP's PHP with the PostgreSQL driver.
+set -e
+cd "$(dirname "$0")/.."
+
+PHP="${PHP:-/c/xampp824/php/php.exe -d extension=pdo_pgsql}"
+
+if [ "$#" -gt 0 ]; then
+    exec $PHP vendor/phpunit/phpunit/phpunit --no-progress "$@"
+fi
+
+LARAVEL_PARALLEL_TESTING=1 exec $PHP vendor/bin/paratest \
+    --processes="${PROCESSES:-6}" \
+    --passthru-php="-d extension=pdo_pgsql" \
+    --runner=WrapperRunner

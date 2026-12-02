@@ -60,6 +60,8 @@
         @if (Route::has('expenses.project'))
             <a href="{{ route('expenses.project', [$organization, $project]) }}">{{ __('Expenses') }}</a>
         @endif
+        <a href="{{ route('risks.index', [$organization, $project]) }}">{{ __('Risks and issues') }}</a>
+        <a href="{{ route('time.project', [$organization, $project]) }}">{{ __('Time') }}</a>
         @if (Route::has('projects.files'))
             <a href="{{ route('projects.files', [$organization, $project]) }}">{{ __('All files in this project') }}</a>
         @endif

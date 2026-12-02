@@ -139,6 +139,8 @@
                 </div>
             @endif
 
+            @include('time.partials.rates')
+
             <h3>{{ __('Add a member') }}</h3>
             @if ($invitationsEnabled)
                 <p class="muted">{{ __('Enter their email. If they already have an account they are added straight away; otherwise they are emailed an invitation link.') }}</p>

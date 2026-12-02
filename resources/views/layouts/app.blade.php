@@ -41,6 +41,7 @@
                         @if (Route::has('tasks.mine'))
                             <x-nav-link :href="route('tasks.mine', $navOrganization)" :active="request()->routeIs('tasks.mine')">{{ __('My tasks') }}</x-nav-link>
                         @endif
+                        <x-nav-link :href="route('time.mine', $navOrganization)" :active="request()->routeIs('time.mine')">{{ __('My time') }}</x-nav-link>
                         @if (Route::has('expenses.index'))
                             <x-nav-link :href="route('expenses.index', $navOrganization)" :active="request()->routeIs('expenses.*')">{{ __('Expenses') }}</x-nav-link>
                         @endif

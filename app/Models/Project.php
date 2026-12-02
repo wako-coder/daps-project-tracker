@@ -88,6 +88,16 @@ class Project extends Model
         return $this->hasMany(BudgetRevision::class)->orderByDesc('version');
     }
 
+    public function risks(): HasMany
+    {
+        return $this->hasMany(Risk::class);
+    }
+
+    public function timeEntries(): HasMany
+    {
+        return $this->hasMany(TimeEntry::class);
+    }
+
     public function expenses(): HasMany
     {
         return $this->hasMany(Expense::class);

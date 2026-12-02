@@ -106,6 +106,8 @@ class TenantIsolationTest extends TestCase
             'token' => ApiToken::forceCreate(['organization_id' => $this->entoto->id, 'name' => 'Secret Entoto Token', 'prefix' => 'pt_secret', 'token_hash' => str_repeat('a', 64), 'ability' => 'write'])->id,
             'endpoint' => WebhookEndpoint::forceCreate(['organization_id' => $this->entoto->id, 'url' => 'https://secret-entoto.example/hook', 'secret' => 'x', 'events' => ['task.created'], 'active' => true])->id,
             'prerequisite' => $prerequisite->id,
+            'risk' => $this->entotoProject->risks()->forceCreate(['organization_id' => $this->entoto->id, 'kind' => 'risk', 'title' => 'Secret Entoto Risk', 'likelihood' => 3, 'impact' => 3])->id,
+            'entry' => $this->entotoProject->timeEntries()->forceCreate(['organization_id' => $this->entoto->id, 'user_id' => $this->entotoAdmin->id, 'spent_on' => '2026-12-01', 'minutes' => 60])->id,
         ];
 
         $this->intruder = User::factory()->create();
@@ -141,6 +143,8 @@ class TenantIsolationTest extends TestCase
             'tokenId' => $this->entotoIds['token'],
             'endpointId' => $this->entotoIds['endpoint'],
             'prerequisiteId' => $this->entotoIds['prerequisite'],
+            'risk' => $this->entotoIds['risk'],
+            'entryId' => $this->entotoIds['entry'],
             'reportExport' => $this->entotoReportExport->id,
             'type' => 'portfolio',
         ];

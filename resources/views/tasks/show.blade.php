@@ -165,6 +165,8 @@
 
     @include('tasks.partials.dependencies')
 
+    @include('time.partials.for-task')
+
     @includeIf('expenses.partials.for-task')
 
     @includeIf('tasks.partials.comments')
