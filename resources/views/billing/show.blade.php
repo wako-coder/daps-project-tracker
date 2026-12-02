@@ -75,7 +75,7 @@
     @if ($pending)
         <section class="card">
             <h2>{{ __('Payment waiting') }}</h2>
-            <p>{{ __('You asked for :months months of the :plan plan. It starts as soon as we receive the payment.', ['months' => $pending->months, 'plan' => __($plans[$pending->plan]['name'])]) }}</p>
+            <p>{{ __('You asked for the :plan plan for :period. It starts as soon as we receive the payment.', ['period' => trans_choice(':count month|:count months', $pending->months), 'plan' => __($plans[$pending->plan]['name'])]) }}</p>
 
             <dl class="stats">
                 <div>

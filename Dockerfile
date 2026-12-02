@@ -30,7 +30,8 @@ RUN setcap -r /usr/local/bin/frankenphp
 
 ENV APP_ENV=production \
     APP_DEBUG=false \
-    LOG_CHANNEL=stderr \n    LOG_STDERR_FORMATTER=Monolog\Formatter\JsonFormatter
+    LOG_CHANNEL=stderr \
+    LOG_STDERR_FORMATTER="Monolog\\Formatter\\JsonFormatter"
 
 WORKDIR /app
 COPY --from=vendor /app /app
