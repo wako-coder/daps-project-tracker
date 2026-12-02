@@ -25,6 +25,14 @@
            value="{{ old('estimated_cost', $task ? \App\Support\Money::toInput($task->estimated_cost_santim) : '') }}">
 </label>
 
+@unless ($compact)
+    <label>
+        <span>{{ __('Estimate (hours)') }} <span class="muted">{{ __('(optional)') }}</span></span>
+        <input type="text" name="estimate" inputmode="decimal" placeholder="6 {{ __('or') }} 1:30" class="w-32"
+               value="{{ old('estimate', $task?->estimate_minutes ? \App\Models\TimeEntry::hours($task->estimate_minutes) : '') }}">
+    </label>
+@endunless
+
 <label>
     {{ __('Status') }}
     <select name="status">

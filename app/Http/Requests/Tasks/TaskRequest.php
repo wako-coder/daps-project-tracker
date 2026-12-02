@@ -5,6 +5,7 @@ namespace App\Http\Requests\Tasks;
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
 use App\Models\Task;
+use App\Models\TimeEntry;
 use App\Support\Money;
 use App\Support\Tasks\CustomFields;
 use Closure;
@@ -57,6 +58,7 @@ class TaskRequest extends FormRequest
             'status' => ['required', Rule::enum(TaskStatus::class)],
             'priority' => ['required', Rule::enum(TaskPriority::class)],
             'description' => ['nullable', 'string', 'max:5000'],
+            'estimate' => ['nullable', 'string', 'regex:'.TimeEntry::HOURS_PATTERN],
             'assignee_id' => ['bail', 'nullable', 'integer', Rule::exists('organization_user', 'user_id')->where('organization_id', $organization->getKey())],
             'start_date' => ['nullable', 'date'],
             'due_date' => ['nullable', 'date', ...($this->filled('start_date') ? ['after_or_equal:start_date'] : [])],
@@ -88,6 +90,7 @@ class TaskRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'estimate.regex' => __('Enter the time as hours, such as 6, 1.5 or 1:30.'),
             'estimated_cost.regex' => __('Enter the cost in Birr, for example 1500 or 1500.50.'),
             'due_date.after_or_equal' => __('The due date cannot be before the start date.'),
             'assignee_id.*' => __('Choose a member of this organization as assignee.'),
@@ -107,6 +110,11 @@ class TaskRequest extends FormRequest
             'status' => $this->validated('status'),
             'priority' => $this->validated('priority'),
         ];
+
+        if ($this->has('estimate')) {
+            $estimate = $this->validated('estimate');
+            $attributes['estimate_minutes'] = filled($estimate) ? (TimeEntry::minutesFrom($estimate) ?: null) : null;
+        }
 
         foreach (self::OPTIONAL as $field) {
             if ($this->has($field)) {

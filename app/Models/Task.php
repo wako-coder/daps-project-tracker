@@ -24,7 +24,7 @@ class Task extends Model
     // project_id and organization_id are deliberately not fillable: a task's
     // project is set only by creating it through $project->tasks(), and its
     // organization is copied from that project.
-    protected $fillable = ['title', 'estimated_cost_santim', 'status', 'priority', 'description', 'assignee_id', 'start_date', 'due_date', 'milestone_id', 'position'];
+    protected $fillable = ['title', 'estimated_cost_santim', 'status', 'priority', 'description', 'assignee_id', 'start_date', 'due_date', 'milestone_id', 'position', 'estimate_minutes'];
 
     protected $attributes = ['status' => 'todo', 'priority' => 'medium'];
 
@@ -32,6 +32,7 @@ class Task extends Model
     {
         return [
             'estimated_cost_santim' => 'integer',
+            'estimate_minutes' => 'integer',
             'status' => TaskStatus::class,
             'priority' => TaskPriority::class,
             'start_date' => 'date',

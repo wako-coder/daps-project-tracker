@@ -68,6 +68,12 @@
                 <dt>{{ __('Estimated cost') }}</dt>
                 <dd class="text-base">{{ \App\Support\Money::format($task->estimated_cost_santim) }}</dd>
             </div>
+            @if ($task->estimate_minutes)
+                <div>
+                    <dt>{{ __('Estimate') }}</dt>
+                    <dd class="text-base">{{ __(':hours h', ['hours' => \App\Models\TimeEntry::hours($task->estimate_minutes)]) }}</dd>
+                </div>
+            @endif
             @foreach ($customFields as $field)
                 <div>
                     <dt>{{ $field->name }}</dt>

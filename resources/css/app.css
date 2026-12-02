@@ -19,6 +19,7 @@
     --color-danger: var(--danger);
     --color-ok-soft: var(--ok-bg);
     --color-error-soft: var(--error-bg);
+    --color-warn-soft: var(--warn-bg);
     --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Ethiopic", "Nyala", sans-serif;
 }
 
@@ -33,6 +34,7 @@
     --danger: #b3261e;
     --ok-bg: #e6f4ee;
     --error-bg: #fbeae9;
+    --warn-bg: #fbefcf;
     --radius: 8px;
 }
 
@@ -48,6 +50,7 @@
         --danger: #f2877f;
         --ok-bg: #173028;
         --error-bg: #3a1d1b;
+        --warn-bg: #3a3118;
     }
 }
 

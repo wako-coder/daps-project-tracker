@@ -123,12 +123,6 @@ class TimeController extends Controller
 
     private function minutes(string $hours): int
     {
-        if (str_contains($hours, ':')) {
-            [$h, $m] = explode(':', $hours);
-
-            return (int) $h * 60 + (int) $m;
-        }
-
-        return (int) round((float) str_replace(',', '.', $hours) * 60);
+        return TimeEntry::minutesFrom($hours);
     }
 }
