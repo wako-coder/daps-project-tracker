@@ -88,6 +88,11 @@ class Project extends Model
         return $this->hasMany(BudgetRevision::class)->orderByDesc('version');
     }
 
+    public function automations(): HasMany
+    {
+        return $this->hasMany(Automation::class)->orderBy('id');
+    }
+
     public function risks(): HasMany
     {
         return $this->hasMany(Risk::class);

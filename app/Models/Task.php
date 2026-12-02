@@ -6,6 +6,7 @@ use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
 use App\Models\Concerns\BelongsToOrganization;
 use App\Models\Concerns\RecordsAudit;
+use App\Support\Automations;
 use Database\Factories\TaskFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -60,6 +61,10 @@ class Task extends Model
                 $task->completed_at = $task->status === TaskStatus::Done ? now() : null;
             }
         });
+
+        // The project's "when this happens, do that" rules.
+        static::created(fn (self $task) => Automations::run($task, created: true));
+        static::updated(fn (self $task) => Automations::run($task));
     }
 
     /** The task's reference as people say it, e.g. "BOR-12". */

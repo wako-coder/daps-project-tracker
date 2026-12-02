@@ -34,7 +34,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // Ids in URLs must look like ids, so junk never reaches a bigint query.
-        foreach (['organization', 'project', 'task', 'user', 'invitation', 'milestone', 'comment', 'attachment', 'savedFilter', 'label', 'budgetCategory', 'expense', 'reportExport', 'invoice', 'risk'] as $parameter) {
+        foreach (['organization', 'project', 'task', 'user', 'invitation', 'milestone', 'comment', 'attachment', 'savedFilter', 'label', 'budgetCategory', 'expense', 'reportExport', 'invoice', 'risk', 'automation'] as $parameter) {
             Route::pattern($parameter, '[0-9]{1,18}');
         }
 

@@ -45,7 +45,8 @@ class TaskController extends Controller
             $task->parent_id = $request->parentId();
             $task->save();
 
-            $this->syncLabels($task, $request->labelIds());
+            // Added to, not replacing, any label an automation gave the new task.
+            $this->syncLabels($task, $request->labelIds(), detach: false);
 
             return $task;
         });
@@ -109,15 +110,16 @@ class TaskController extends Controller
      * Replace the task's labels and note the change in the audit log.
      *
      * @param  list<int>|null  $labelIds  null leaves the labels as they are
+     * @param  bool  $detach  false only adds, keeping labels already on the task
      */
-    private function syncLabels(Task $task, ?array $labelIds): void
+    private function syncLabels(Task $task, ?array $labelIds, bool $detach = true): void
     {
         if ($labelIds === null) {
             return;
         }
 
         $before = $task->labels()->pluck('name')->all();
-        $changes = $task->labels()->sync($labelIds);
+        $changes = $task->labels()->sync($labelIds, $detach);
 
         if ($changes['attached'] !== [] || $changes['detached'] !== []) {
             Audit::record($task->organization_id, 'task.labels_changed', $task, [

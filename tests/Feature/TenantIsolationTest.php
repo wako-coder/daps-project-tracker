@@ -21,6 +21,7 @@ use App\Support\Billing;
 use App\Support\Dependencies;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Route as RoutingRoute;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
@@ -107,6 +108,7 @@ class TenantIsolationTest extends TestCase
             'endpoint' => WebhookEndpoint::forceCreate(['organization_id' => $this->entoto->id, 'url' => 'https://secret-entoto.example/hook', 'secret' => 'x', 'events' => ['task.created'], 'active' => true])->id,
             'prerequisite' => $prerequisite->id,
             'risk' => $this->entotoProject->risks()->forceCreate(['organization_id' => $this->entoto->id, 'kind' => 'risk', 'title' => 'Secret Entoto Risk', 'likelihood' => 3, 'impact' => 3])->id,
+            'automation' => $this->entotoProject->automations()->forceCreate(['organization_id' => $this->entoto->id, 'trigger' => 'task_created', 'action' => 'priority', 'action_value' => 'high'])->id,
             'entry' => $this->entotoProject->timeEntries()->forceCreate(['organization_id' => $this->entoto->id, 'user_id' => $this->entotoAdmin->id, 'spent_on' => '2026-12-01', 'minutes' => 60])->id,
         ];
 
@@ -145,6 +147,7 @@ class TenantIsolationTest extends TestCase
             'prerequisiteId' => $this->entotoIds['prerequisite'],
             'risk' => $this->entotoIds['risk'],
             'entryId' => $this->entotoIds['entry'],
+            'automation' => $this->entotoIds['automation'],
             'reportExport' => $this->entotoReportExport->id,
             'type' => 'portfolio',
         ];
@@ -173,6 +176,8 @@ class TenantIsolationTest extends TestCase
 
         foreach ($routes as $route) {
             foreach (array_diff($route->methods(), ['HEAD']) as $method) {
+                // There are more routes than the per-minute write limit; this test is about access, not that limit.
+                Cache::flush();
                 $response = $this->actingAs($this->intruder)->call($method, $this->entotoUrl($route));
 
                 $this->assertSame(404, $response->getStatusCode(), "{$method} {$route->uri()} must be 404 for a non-member");

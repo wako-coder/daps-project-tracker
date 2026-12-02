@@ -29,6 +29,11 @@ final class Audit
             $changes['via_api_token'] = $token->name;
         }
 
+        // A change made by an automation is credited to the rule.
+        if ($rule = Automations::running()) {
+            $changes['via_automation'] = $rule->describe();
+        }
+
         $event = AuditEvent::create([
             'organization_id' => $organization instanceof Organization ? $organization->getKey() : $organization,
             'actor_id' => $request?->user()?->getKey(),
