@@ -3,6 +3,7 @@
 @section('title', __('Timeline of :project', ['project' => $project->name]))
 
 @section('content')
+    @include('partials.live-changes', ['url' => route('live.project', [$organization, $project]), 'stamp' => \App\Support\LiveChanges::forProject($project)['stamp']])
     <p class="crumbs">
         <a href="{{ route('organizations.index') }}">{{ __('Organizations') }}</a> /
         <a href="{{ route('organizations.show', $organization) }}">{{ $organization->name }}</a> /

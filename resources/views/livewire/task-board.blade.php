@@ -3,7 +3,7 @@
     through the "taskBoard" Alpine component) and, on every card, a "Move to"
     select that calls the same action without dragging. Viewers get neither.
 --}}
-<div @if ($canWrite) x-data="taskBoard" @endif>
+<div @if ($canWrite) x-data="taskBoard" @else wire:poll.15s.visible @endif>
     @if ($canWrite)
         <p class="muted text-sm">{{ __('Drag a card to another column or place, or use its "Move to" menu.') }}</p>
     @endif

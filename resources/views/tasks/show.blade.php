@@ -3,6 +3,7 @@
 @section('title', $task->reference().' '.$task->title)
 
 @section('content')
+    @include('partials.live-changes', ['url' => route('live.task', [$organization, $project, $task]), 'stamp' => \App\Support\LiveChanges::forTask($task)['stamp']])
     <p class="crumbs">
         <a href="{{ route('organizations.index') }}">{{ __('Organizations') }}</a> /
         <a href="{{ route('organizations.show', $organization) }}">{{ $organization->name }}</a> /

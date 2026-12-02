@@ -3,6 +3,7 @@
 @section('title', $project->name)
 
 @section('content')
+    @include('partials.live-changes', ['url' => route('live.project', [$organization, $project]), 'stamp' => \App\Support\LiveChanges::forProject($project)['stamp']])
     @php($isAdmin = $role->canManage())
     @php($money = \App\Support\Money::class)
 

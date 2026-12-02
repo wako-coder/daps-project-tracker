@@ -8,7 +8,16 @@ import Sortable from 'sortablejs';
 // order. Livewire then re-renders the columns from the database.
 document.addEventListener('alpine:init', () => {
     window.Alpine.data('taskBoard', () => ({
+        dragging: false,
+
         init() {
+            // Other people's moves show up within 15 seconds, but never in the middle of a drag.
+            setInterval(() => {
+                if (!this.dragging && document.visibilityState === 'visible') {
+                    this.$wire.$refresh();
+                }
+            }, 15000);
+
             this.$el.querySelectorAll('[data-board-column]').forEach((column) => {
                 Sortable.create(column, {
                     group: 'task-board',
@@ -19,7 +28,10 @@ document.addEventListener('alpine:init', () => {
                     preventOnFilter: false,
                     delay: 150,
                     delayOnTouchOnly: true,
+                    onStart: () => { this.dragging = true; },
                     onEnd: (event) => {
+                        this.dragging = false;
+
                         if (event.from === event.to && event.oldDraggableIndex === event.newDraggableIndex) {
                             return;
                         }
@@ -111,3 +123,44 @@ document.addEventListener('alpine:init', () => {
         },
     }));
 });
+
+// "Someone else changed this page" (resources/views/partials/live-changes.blade.php).
+// Every 20 seconds while the tab is visible, ask whether the page's data has
+// changed since it was drawn. A change made by someone else shows a notice
+// with a Reload button; nothing is reloaded under the person's hands.
+document.addEventListener('alpine:init', () => {
+    window.Alpine.data('liveChanges', (url, stamp) => ({
+        stamp,
+        by: null,
+        seen: null,
+
+        init() {
+            setInterval(() => this.check(), 20000);
+        },
+
+        // "Later": quiet until the next change.
+        dismiss() {
+            this.stamp = this.seen;
+            this.by = null;
+        },
+
+        async check() {
+            if (this.by !== null || document.visibilityState !== 'visible') return;
+            try {
+                const response = await fetch(url, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+                if (!response.ok) return;
+                const data = await response.json();
+                if (data.stamp === this.stamp) return;
+                if (data.mine) {
+                    this.stamp = data.stamp;
+                } else {
+                    this.seen = data.stamp;
+                    this.by = data.by || '';
+                }
+            } catch (e) {
+                // Offline for a moment: try again next time.
+            }
+        },
+    }));
+});
+
