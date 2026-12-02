@@ -83,6 +83,12 @@
 
     @can('own', $organization)
         <section class="card">
+            <h2>{{ __('Plan and billing') }}</h2>
+            <p class="muted">{{ __('See the plan, what it allows, and pay for a plan.') }}</p>
+            <a class="button button-quiet" href="{{ route('billing.show', $organization) }}">{{ __('Plan and billing') }}</a>
+        </section>
+
+        <section class="card">
             <h2 class="danger">{{ __('Danger zone') }}</h2>
 
             <h3>{{ __('Transfer ownership') }}</h3>

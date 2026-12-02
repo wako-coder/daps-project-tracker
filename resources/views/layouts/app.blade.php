@@ -55,6 +55,9 @@
                 </nav>
 
                 <div class="mt-auto flex flex-col gap-3 border-t border-line px-5 py-4 text-sm">
+                    @if (auth()->user()->is_platform_admin)
+                        <a href="{{ route('platform.organizations') }}" class="text-muted">{{ __('Service admin') }}</a>
+                    @endif
                     @include('partials.language-switch')
                     <a href="{{ route('profile.show') }}" class="text-muted">{{ auth()->user()->name }}</a>
                     <form method="POST" action="{{ route('logout') }}">

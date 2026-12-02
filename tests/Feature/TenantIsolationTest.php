@@ -6,6 +6,7 @@ use App\Models\Attachment;
 use App\Models\Comment;
 use App\Models\Expense;
 use App\Models\Invitation;
+use App\Models\Invoice;
 use App\Models\Label;
 use App\Models\Milestone;
 use App\Models\Organization;
@@ -14,6 +15,7 @@ use App\Models\ReportExport;
 use App\Models\SavedFilter;
 use App\Models\Task;
 use App\Models\User;
+use App\Support\Billing;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Route;
@@ -53,6 +55,8 @@ class TenantIsolationTest extends TestCase
 
     private ReportExport $entotoReportExport;
 
+    private Invoice $entotoInvoice;
+
     private Organization $other;
 
     private User $intruder;
@@ -85,6 +89,9 @@ class TenantIsolationTest extends TestCase
 
         $this->entotoReportExport = $this->entoto->reportExports()->create(['user_id' => $this->entotoAdmin->id, 'type' => 'ledger', 'format' => 'csv', 'params' => ['from' => '2026-01-01', 'to' => '2026-01-31'], 'status' => 'done', 'disk' => 'local', 'path' => 'org-0/exports/secret.csv', 'expires_at' => now()->addDay()]);
 
+        config(['plans.plans.team.price_santim' => 100_00]);
+        $this->entotoInvoice = Billing::confirm(Billing::request($this->entoto, 'team', 1, $this->entotoAdmin))->invoice;
+
         $this->intruder = User::factory()->create();
         $this->other = $this->organizationWith($this->intruder);
     }
@@ -114,6 +121,7 @@ class TenantIsolationTest extends TestCase
             'label' => $this->entotoLabel->id,
             'budgetCategory' => $this->entoto->budgetCategories()->first()->id,
             'expense' => $this->entotoExpense->id,
+            'invoice' => $this->entotoInvoice->id,
             'reportExport' => $this->entotoReportExport->id,
             'type' => 'portfolio',
         ];

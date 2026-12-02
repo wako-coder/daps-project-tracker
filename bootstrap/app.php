@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureEmailIsVerified;
 use App\Http\Middleware\EnsureOrganizationMember;
+use App\Http\Middleware\EnsurePlatformAdmin;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\SetTenantContext;
@@ -21,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'member' => EnsureOrganizationMember::class,
             'verified' => EnsureEmailIsVerified::class,
+            'platform' => EnsurePlatformAdmin::class,
         ]);
 
         // The database must know the tenant before route model binding loads
