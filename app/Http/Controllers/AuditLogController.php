@@ -89,6 +89,15 @@ class AuditLogController extends Controller
     public static function describe(AuditEvent $event): string
     {
         return collect($event->changes ?? [])->map(function ($value, $field) {
+            // Who made the change, when it was not a person in the app.
+            if ($field === 'via_automation') {
+                return __('made by the automation ":rule"', ['rule' => $value]);
+            }
+
+            if ($field === 'via_api_token') {
+                return __('made through the API with the token ":token"', ['token' => $value]);
+            }
+
             if (is_array($value) && array_is_list($value) && count($value) === 2) {
                 return "{$field}: ".($value[0] ?? '—').' → '.($value[1] ?? '—');
             }

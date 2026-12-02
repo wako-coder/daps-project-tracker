@@ -23,6 +23,8 @@
     "Choose what the automation should do.": "አውቶሜሽኑ ምን እንደሚያደርግ ይምረጡ።",
     "Delete this automation?": "ይህ አውቶሜሽን ይሰረዝ?",
     "Last run": "ለመጨረሻ ጊዜ የሰራው",
+    "made by the automation \":rule\"": "በአውቶሜሽኑ «:rule» የተደረገ",
+    "made through the API with the token \":token\"": "በAPI በ«:token» ቶከን የተደረገ",
     "move it to": "አዛውር ወደ",
     "move it to :status": "ወደ «:status» አዛውር",
     "No automations yet.": "እስካሁን አውቶሜሽን የለም።",

@@ -67,7 +67,15 @@ class AutomationsTest extends TestCase
 
         $credited = AuditEvent::where('subject_id', $task->id)->where('action', 'task.updated')->firstOrFail();
         $this->assertSame('When a task is created, assign it to Almaz Bekele', $credited->changes['via_automation']);
+        $this->get("/orgs/{$this->organization->id}/projects/{$this->project->id}/tasks/{$task->id}")
+            ->assertSee('made by the automation &quot;When a task is created, assign it to Almaz Bekele&quot;', false)
+            ->assertDontSee('via_automation');
         $this->assertSame(1, Automation::orderBy('id')->first()->runs);
+
+        // The last run is shown in the reader's time zone (Addis Ababa is UTC+3).
+        $this->owner->forceFill(['timezone' => 'Africa/Addis_Ababa'])->save();
+        Automation::query()->update(['last_run_at' => '2026-12-02 07:01:00']);
+        $this->actingAs($this->owner->fresh())->get($this->url())->assertSee('2 Dec 2026 10:01');
     }
 
     public function test_status_and_priority_rules_run_and_do_not_set_off_each_other(): void

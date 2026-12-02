@@ -32,6 +32,12 @@ final class Dates
         }
 
         $date = $date instanceof CarbonInterface ? Carbon::instance($date) : Carbon::parse($date);
+
+        // A moment in time is shown in the reader's own time zone; a plain date stays as it is.
+        if ($time && ($zone = auth()->user()?->timezone)) {
+            $date = $date->copy()->setTimezone($zone);
+        }
+
         $clock = $time ? ' '.$date->format('H:i') : '';
 
         if ((auth()->user()?->calendar ?? 'gregorian') !== 'ethiopian') {
