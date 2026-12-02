@@ -5,12 +5,14 @@ namespace App\Http\Controllers\Projects;
 use App\Enums\TaskStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Attachment;
+use App\Models\Document;
 use App\Models\Project;
 use App\Models\ProjectGuest;
 use App\Models\Task;
 use App\Support\Audit;
 use App\Support\Collaboration\AttachmentStore;
 use App\Support\Notifications\Notifier;
+use App\Support\Projects\Documents;
 use App\Support\Projects\GuestAccess;
 use App\Support\Tenant;
 use Closure;
@@ -72,6 +74,7 @@ class SharedProjectController extends Controller
                 'project' => $project,
                 'tasks' => $tasks,
                 'milestones' => $project->milestones()->get(),
+                'documents' => Document::where('project_id', $project->id)->orderBy('title')->get(['id', 'title', 'parent_id']),
                 'counts' => [
                     'total' => $tasks->count(),
                     'done' => $tasks->where('status', TaskStatus::Done)->count(),
@@ -92,6 +95,19 @@ class SharedProjectController extends Controller
                 'task' => $task,
                 'comments' => $task->comments()->with('author:id,name')->get(),
                 'attachments' => $task->attachments()->get(),
+            ]);
+        });
+    }
+
+    public function document(Request $request, int $projectId, int $documentId): View
+    {
+        return $this->inside($request, $projectId, function (ProjectGuest $guest, Project $project) use ($documentId) {
+            $document = Document::where('project_id', $project->id)->findOrFail($documentId);
+
+            return view('shared.document', [
+                'project' => $project,
+                'document' => $document,
+                'html' => Documents::html($document, $project, fn (int $taskId) => route('shared.task', [$project->id, $taskId])),
             ]);
         });
     }

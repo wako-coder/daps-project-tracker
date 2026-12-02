@@ -92,6 +92,11 @@ class DataExportController extends Controller
             ->where('e.organization_id', $id)->orderBy('e.spent_on')->orderBy('e.id')
             ->get(['p.code', 't.number', 'u.email', 'e.spent_on', 'e.minutes', 'e.hourly_rate_santim', 'e.cost_santim', 'e.note']), [5, 6]);
 
+        $add('Documents', ['Project', 'Title', 'Version', 'Last saved', 'Text'], DB::table('documents as d')
+            ->join('projects as p', 'p.id', '=', 'd.project_id')->where('d.organization_id', $id)->orderBy('p.id')->orderBy('d.id')
+            ->select(['p.code', 'd.title', 'd.version', 'd.updated_at', 'd.body'])
+            ->cursor()->map(fn ($d) => [$d->code, $d->title, $d->version, $d->updated_at, $d->body]));
+
         $add('Files', ['Name', 'Type', 'Size in bytes', 'Uploaded', 'Belongs to'], DB::table('attachments')
             ->where('organization_id', $id)->orderBy('id')
             ->get(['original_name', 'mime', 'size_bytes', 'created_at', 'attachable_type']));

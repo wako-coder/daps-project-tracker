@@ -25,6 +25,7 @@ use App\Models\TaskImport;
 use App\Models\User;
 use App\Models\WebhookEndpoint;
 use App\Support\Billing\Billing;
+use App\Support\Projects\Documents;
 use App\Support\Tasks\Dependencies;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Route as RoutingRoute;
@@ -123,6 +124,7 @@ class TenantIsolationTest extends TestCase
             'guest' => ProjectGuest::forceCreate(['organization_id' => $this->entoto->id, 'project_id' => $this->entotoProject->id, 'user_id' => User::factory()->create(['name' => 'Secret Entoto Guest'])->id])->id,
             'guestInvitation' => GuestInvitation::forceCreate(['organization_id' => $this->entoto->id, 'project_id' => $this->entotoProject->id, 'email' => 'secret-entoto-guest@example.et', 'token_hash' => str_repeat('b', 64), 'expires_at' => now()->addDay()])->id,
             'form' => IntakeForm::forceCreate(['organization_id' => $this->entoto->id, 'project_id' => $this->entotoProject->id, 'title' => 'Secret Entoto Form', 'token' => str_repeat('c', 32)])->id,
+            'document' => Documents::create($this->entotoProject, 'Secret Entoto Document', 'Secret Entoto text', null, $this->entotoAdmin)->id,
             'entry' => $this->entotoProject->timeEntries()->forceCreate(['organization_id' => $this->entoto->id, 'user_id' => $this->entotoAdmin->id, 'spent_on' => '2026-12-01', 'minutes' => 60])->id,
         ];
 
@@ -168,6 +170,8 @@ class TenantIsolationTest extends TestCase
             'baselineId' => $this->entotoIds['baseline'],
             'guestId' => $this->entotoIds['guest'],
             'formId' => $this->entotoIds['form'],
+            'documentId' => $this->entotoIds['document'],
+            'version' => 1,
             'invitationId' => $this->entotoIds['guestInvitation'],
             'reportExport' => $this->entotoReportExport->id,
             'type' => 'portfolio',

@@ -13,6 +13,7 @@ use App\Models\ProjectGuest;
 use App\Models\Task;
 use App\Models\User;
 use App\Notifications\GuestInvited;
+use App\Support\Projects\Documents;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
@@ -76,6 +77,13 @@ class GuestAccessTest extends TestCase
             ->assertDontSee('987,654')->assertDontSee('123,456')->assertDontSee('ETB');
         $this->get("/shared/{$this->project->id}/tasks/{$this->task->id}")->assertOk()->assertSee('Pour slab')
             ->assertDontSee('123,456')->assertDontSee('ETB');
+
+        // The project's documents, but not another project's.
+        $minutes = Documents::create($this->project, 'Site minutes', '**Agreed** dates', null, $this->owner);
+        $secret = Documents::create($this->otherProject, 'Secret plan', 'x', null, $this->owner);
+        $this->get("/shared/{$this->project->id}")->assertSee('Site minutes');
+        $this->get("/shared/{$this->project->id}/docs/{$minutes->id}")->assertOk()->assertSee('<strong>Agreed</strong>', false);
+        $this->get("/shared/{$this->project->id}/docs/{$secret->id}")->assertNotFound();
     }
 
     public function test_a_guest_reaches_nothing_else_of_the_organization(): void

@@ -95,6 +95,7 @@
         @endif
         <a href="{{ route('risks.index', [$organization, $project]) }}">{{ __('Risks and issues') }}</a>
         <a href="{{ route('time.project', [$organization, $project]) }}">{{ __('Time') }}</a>
+        <a href="{{ route('documents.index', [$organization, $project]) }}">{{ __('Documents') }}</a>
         <a href="{{ route('automations.index', [$organization, $project]) }}">{{ __('Automations') }}</a>
         <a href="{{ route('custom-fields.index', [$organization, $project]) }}">{{ __('Task fields') }}</a>
         @if ($isAdmin)

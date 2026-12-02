@@ -70,7 +70,7 @@ class PrivacyTest extends TestCase
 
         $sheets = $this->workbook($response->getFile()->getPathname());
 
-        $this->assertSame(['Members', 'Projects', 'Budget lines', 'Tasks', 'Expenses', 'Comments', 'Task fields', 'Risks and issues', 'Time', 'Files', 'Audit log'], array_keys($sheets));
+        $this->assertSame(['Members', 'Projects', 'Budget lines', 'Tasks', 'Expenses', 'Comments', 'Task fields', 'Risks and issues', 'Time', 'Documents', 'Files', 'Audit log'], array_keys($sheets));
         $this->assertCount(3, $sheets['Members'], 'Heading plus two members.');
         $this->assertSame(['Bole Office', 500000.0], [$sheets['Projects'][1][1], (float) $sheets['Projects'][1][6]]);
         $this->assertSame(['Survey', 1234.5], [$sheets['Tasks'][1][2], (float) $sheets['Tasks'][1][9]]);

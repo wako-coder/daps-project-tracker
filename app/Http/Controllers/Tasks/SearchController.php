@@ -19,6 +19,7 @@ class SearchController extends Controller
             'organization' => $organization,
             'term' => $term,
             'projects' => Search::projects($organization, $term),
+            'documents' => Search::documents($organization, $term),
             'tasks' => $term === '' ? null : Search::tasks($organization, $term)->appends(['q' => $term]),
         ]);
     }

@@ -34,6 +34,17 @@
         </section>
     @endif
 
+    @if ($documents->isNotEmpty())
+        <section class="card">
+            <h2>{{ __('Documents') }}</h2>
+            <ul>
+                @foreach ($documents as $document)
+                    <li><a href="{{ route('shared.document', [$project->id, $document->id]) }}">{{ $document->title }}</a></li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
+
     <section class="card">
         <h2>{{ __('Tasks') }}</h2>
         @if ($tasks->isEmpty())

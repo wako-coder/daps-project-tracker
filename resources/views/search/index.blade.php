@@ -17,7 +17,7 @@
         <section class="card">
             <p class="empty">{{ __('Type a word, a project name or a task reference such as BOR-12 in the search box.') }}</p>
         </section>
-    @elseif ($projects->isEmpty() && $tasks->total() === 0)
+    @elseif ($projects->isEmpty() && $documents->isEmpty() && $tasks->total() === 0)
         <section class="card">
             <p class="empty">{{ __('Nothing found for “:term”.', ['term' => $term]) }}</p>
         </section>
@@ -40,6 +40,20 @@
                 </ul>
             @endif
         </section>
+
+        @if ($documents->isNotEmpty())
+            <section class="card">
+                <h2>{{ __('Documents') }} <span class="muted text-sm font-normal">{{ __(':count found', ['count' => $documents->count()]) }}</span></h2>
+                <ul class="stack list-none p-0">
+                    @foreach ($documents as $document)
+                        <li>
+                            <a href="{{ route('documents.show', [$organization, $document->project_id, $document->id]) }}">{{ $document->title }}</a>
+                            <span class="muted text-sm">· {{ $document->project->name }}</span>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
 
         <section class="card">
             <h2>{{ __('Tasks') }} <span class="muted text-sm font-normal">{{ __(':count found', ['count' => $tasks->total()]) }}</span></h2>

@@ -5,6 +5,7 @@ namespace App\Support\Notifications;
 use App\Enums\ExpenseStatus;
 use App\Jobs\SendTelegramMessage;
 use App\Models\Comment;
+use App\Models\Document;
 use App\Models\Expense;
 use App\Models\Organization;
 use App\Models\Project;
@@ -44,6 +45,8 @@ class Notifier
     private const TEXT_MENTIONED = ':actor mentioned you in a comment on :task';
 
     private const TEXT_COMMENTED = ':actor commented on :task';
+
+    private const TEXT_DOCUMENT_MENTION = ':actor mentioned you in the document :document';
 
     private const TEXT_DUE_TOMORROW = ':task is due tomorrow';
 
@@ -95,6 +98,28 @@ class Notifier
 
         foreach (self::recipients($organization, $others, $actor) as $user) {
             self::send($user, self::taskData('task_commented', self::TEXT_COMMENTED, $task, $organization, $actor) + $extra);
+        }
+    }
+
+    /**
+     * Members were @mentioned in a project document.
+     *
+     * @param  iterable<User>  $mentioned
+     */
+    public static function documentMention(Document $document, ?User $actor, iterable $mentioned): void
+    {
+        $organization = $document->project->organization;
+
+        foreach (self::recipients($organization, $mentioned, $actor) as $user) {
+            self::send($user, [
+                'event' => 'mentioned',
+                'organization_id' => $organization->getKey(),
+                'organization' => $organization->name,
+                'text_key' => self::TEXT_DOCUMENT_MENTION,
+                'text_params' => ['actor' => $actor?->name, 'document' => $document->title],
+                'url' => route('documents.show', [$organization->getKey(), $document->project_id, $document->getKey()], false),
+                'actor' => $actor?->name,
+            ]);
         }
     }
 
@@ -248,6 +273,7 @@ class Notifier
             self::TEXT_ASSIGNED => __(':actor assigned :task to you', $params),
             self::TEXT_MENTIONED => __(':actor mentioned you in a comment on :task', $params),
             self::TEXT_COMMENTED => __(':actor commented on :task', $params),
+            self::TEXT_DOCUMENT_MENTION => __(':actor mentioned you in the document :document', $params),
             self::TEXT_DUE_TOMORROW => __(':task is due tomorrow', $params),
             self::TEXT_OVERDUE => __(':task is overdue', $params),
             self::TEXT_MEMBER_ADDED => __(':actor added you to :organization', $params),

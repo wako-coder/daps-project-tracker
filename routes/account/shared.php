@@ -12,5 +12,6 @@ Route::middleware('verified')->group(function () {
     Route::get('/shared/{projectId}', [SharedProjectController::class, 'show'])->whereNumber('projectId')->name('shared.show');
     Route::get('/shared/{projectId}/tasks/{taskId}', [SharedProjectController::class, 'task'])->whereNumber(['projectId', 'taskId'])->name('shared.task');
     Route::post('/shared/{projectId}/tasks/{taskId}/comments', [SharedProjectController::class, 'comment'])->whereNumber(['projectId', 'taskId'])->middleware('throttle:writes')->name('shared.comment');
+    Route::get('/shared/{projectId}/docs/{documentId}', [SharedProjectController::class, 'document'])->whereNumber(['projectId', 'documentId'])->name('shared.document');
     Route::get('/shared/{projectId}/files/{attachmentId}', [SharedProjectController::class, 'file'])->whereNumber(['projectId', 'attachmentId'])->name('shared.file');
 });

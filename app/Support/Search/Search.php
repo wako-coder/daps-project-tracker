@@ -2,6 +2,7 @@
 
 namespace App\Support\Search;
 
+use App\Models\Document;
 use App\Models\Organization;
 use App\Models\Project;
 use App\Models\Task;
@@ -87,6 +88,24 @@ final class Search
             ->orderBy('id')
             ->limit(self::PROJECT_LIMIT)
             ->get();
+    }
+
+    /** Documents whose title or text holds the term. @return Collection<int, Document> */
+    public static function documents(Organization $organization, string $term): Collection
+    {
+        if ($term === '') {
+            return new Collection;
+        }
+
+        $like = '%'.addcslashes($term, '\\%_').'%';
+
+        return Document::with('project:id,name,code')
+            ->where('organization_id', $organization->getKey())
+            ->whereHas('project', fn (Builder $query) => $query->whereNull('archived_at'))
+            ->where(fn (Builder $query) => $query->where('title', 'ilike', $like)->orWhere('body', 'ilike', $like))
+            ->orderByRaw('title ilike ? desc', [$like])->orderByDesc('updated_at')
+            ->limit(self::PROJECT_LIMIT)
+            ->get(['id', 'project_id', 'title', 'updated_at']);
     }
 
     /** Tasks matching the term: an exact reference first, then by relevance, then newest. */
