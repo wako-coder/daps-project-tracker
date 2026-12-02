@@ -1,7 +1,7 @@
 <?php
 
-use App\Http\Controllers\BudgetCategoryController;
-use App\Http\Controllers\BudgetController;
+use App\Http\Controllers\Budget\BudgetCategoryController;
+use App\Http\Controllers\Budget\BudgetController;
 use Illuminate\Support\Facades\Route;
 
 // Budget categories and a project's budget by category. Required inside the

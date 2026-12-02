@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\Account\NotificationController;
 use Illuminate\Support\Facades\Route;
 
 /*

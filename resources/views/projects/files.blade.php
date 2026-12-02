@@ -36,11 +36,11 @@
                                 <td><a class="break-all" href="{{ route('attachments.show', [$organization, $attachment]) }}" download>{{ $attachment->original_name }}</a></td>
                                 <td>
                                     @if ($task)
-                                        <a href="{{ \App\Support\TaskPage::url($organization, $project, $task, 'files') }}">{{ $task->reference() }}</a>
+                                        <a href="{{ \App\Support\Tasks\TaskPage::url($organization, $project, $task, 'files') }}">{{ $task->reference() }}</a>
                                         {{ $task->title }}
                                     @endif
                                 </td>
-                                <td class="num whitespace-nowrap">{{ \App\Support\AttachmentStore::readableSize($attachment->size_bytes) }}</td>
+                                <td class="num whitespace-nowrap">{{ \App\Support\Collaboration\AttachmentStore::readableSize($attachment->size_bytes) }}</td>
                                 <td>{{ $attachment->uploader?->name ?? __('Deleted user') }}</td>
                                 <td class="whitespace-nowrap"><time datetime="{{ $attachment->created_at->toIso8601String() }}">{{ \App\Support\Dates::format($attachment->created_at->timezone(auth()->user()->timezone), time: true) }}</time></td>
                             </tr>

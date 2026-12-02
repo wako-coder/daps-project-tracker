@@ -71,7 +71,7 @@
             @foreach ($customFields as $field)
                 <div>
                     <dt>{{ $field->name }}</dt>
-                    <dd class="text-base">{{ \App\Support\CustomFields::display($field, $customValues[$field->id] ?? null) ?? '—' }}</dd>
+                    <dd class="text-base">{{ \App\Support\Tasks\CustomFields::display($field, $customValues[$field->id] ?? null) ?? '—' }}</dd>
                 </div>
             @endforeach
         </dl>
@@ -161,7 +161,7 @@
                         <code>{{ $event->action }}</code>
                         <time class="muted whitespace-nowrap" datetime="{{ $event->created_at->toIso8601String() }}">{{ \App\Support\Dates::format($event->created_at->timezone(auth()->user()->timezone), time: true) }}</time>
                         @if ($event->changes)
-                            <span class="muted block break-words">{{ \App\Http\Controllers\AuditLogController::describe($event) }}</span>
+                            <span class="muted block break-words">{{ \App\Http\Controllers\Organizations\AuditLogController::describe($event) }}</span>
                         @endif
                     </li>
                 @endforeach

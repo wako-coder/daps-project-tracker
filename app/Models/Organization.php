@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Role;
-use App\Support\Billing;
+use App\Support\Billing\Billing;
 use App\Support\Tenant;
 use Database\Factories\OrganizationFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;

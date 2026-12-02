@@ -3,7 +3,7 @@
     $isUnread = $notification->read_at === null;
 @endphp
 <a href="{{ route('notifications.open', $notification->id) }}" class="block text-ink no-underline hover:underline">
-    <span class="{{ $isUnread ? 'font-semibold' : '' }}">{{ \App\Support\Notifier::text($notification->data) }}</span>
+    <span class="{{ $isUnread ? 'font-semibold' : '' }}">{{ \App\Support\Notifications\Notifier::text($notification->data) }}</span>
     @if ($isUnread)
         <span class="badge badge-done">{{ __('New') }}</span>
     @endif

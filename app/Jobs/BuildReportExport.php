@@ -5,7 +5,7 @@ namespace App\Jobs;
 use App\Models\Organization;
 use App\Models\ReportExport;
 use App\Reports\ExpenseLedger;
-use App\Support\Notifier;
+use App\Support\Notifications\Notifier;
 use App\Support\Tenant;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;

@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('organization_id');
             $table->unsignedBigInteger('project_id');
-            // See App\Support\Automations::TRIGGERS and ::ACTIONS.
+            // See App\Support\Tasks\Automations::TRIGGERS and ::ACTIONS.
             $table->string('trigger', 30);
             $table->string('action', 20);
             // A user id, label id, priority or status, depending on the action.

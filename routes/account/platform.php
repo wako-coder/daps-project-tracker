@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\PlatformController;
+use App\Http\Controllers\Platform\PlatformController;
 use Illuminate\Support\Facades\Route;
 
 /*

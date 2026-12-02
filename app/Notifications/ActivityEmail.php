@@ -2,7 +2,7 @@
 
 namespace App\Notifications;
 
-use App\Support\Notifier;
+use App\Support\Notifications\Notifier;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;

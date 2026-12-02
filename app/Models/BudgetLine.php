@@ -6,7 +6,7 @@ use App\Models\Concerns\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** One category's share of a project's budget. Changed only through App\Support\Budget. */
+/** One category's share of a project's budget. Changed only through App\Support\Budget\Budget. */
 class BudgetLine extends Model
 {
     use BelongsToOrganization;

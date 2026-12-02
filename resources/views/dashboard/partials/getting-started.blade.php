@@ -1,5 +1,5 @@
 {{-- A short list of first steps, shown to managers until every step is done. --}}
-@php($steps = \App\Support\Onboarding::checklist($organization))
+@php($steps = \App\Support\Organizations\Onboarding::checklist($organization))
 
 @if (($role ?? null)?->canManage() && collect($steps)->contains('done', false))
     @php($labels = [

@@ -48,7 +48,7 @@
                                 <td>{{ $organization->plan_name }} <span class="muted text-sm">({{ $organization->plan_state }})</span></td>
                                 <td class="num">{{ $organization->users_count }}</td>
                                 <td class="num">{{ $organization->projects_count }}</td>
-                                <td class="num">{{ \App\Support\AttachmentStore::readableSize($organization->storage_bytes) }}</td>
+                                <td class="num">{{ \App\Support\Collaboration\AttachmentStore::readableSize($organization->storage_bytes) }}</td>
                                 <td class="whitespace-nowrap">{{ $organization->last_active_at ? \Illuminate\Support\Carbon::parse($organization->last_active_at)->diffForHumans() : '—' }}</td>
                                 <td class="actions">
                                     @if ($organization->isSuspended())

@@ -6,7 +6,7 @@ use App\Enums\TaskStatus;
 use App\Models\Organization;
 use App\Models\Project;
 use App\Models\Task;
-use App\Support\BudgetFigures;
+use App\Support\Budget\BudgetFigures;
 use App\Support\Money;
 use Illuminate\Support\Collection;
 

@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\CustomFieldController;
+use App\Http\Controllers\Tasks\CustomFieldController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/projects/{project}/fields', [CustomFieldController::class, 'index'])->name('custom-fields.index');

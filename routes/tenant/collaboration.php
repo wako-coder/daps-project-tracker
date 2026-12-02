@@ -1,7 +1,7 @@
 <?php
 
-use App\Http\Controllers\AttachmentController;
-use App\Http\Controllers\CommentController;
+use App\Http\Controllers\Collaboration\AttachmentController;
+use App\Http\Controllers\Collaboration\CommentController;
 use Illuminate\Support\Facades\Route;
 
 // Comments and files on tasks. Required inside the /orgs/{organization} group:

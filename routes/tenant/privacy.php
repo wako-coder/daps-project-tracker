@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\DataExportController;
+use App\Http\Controllers\Organizations\DataExportController;
 use Illuminate\Support\Facades\Route;
 
 // The owner can take a copy of everything the organization has entered.

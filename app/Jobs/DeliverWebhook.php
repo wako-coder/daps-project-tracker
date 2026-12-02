@@ -3,8 +3,8 @@
 namespace App\Jobs;
 
 use App\Models\WebhookDelivery;
+use App\Support\Integrations\Webhooks;
 use App\Support\Tenant;
-use App\Support\Webhooks;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;

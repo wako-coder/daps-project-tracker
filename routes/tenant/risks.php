@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\RiskController;
+use App\Http\Controllers\Risks\RiskController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/projects/{project}/risks', [RiskController::class, 'index'])->name('risks.index');

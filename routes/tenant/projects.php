@@ -1,7 +1,7 @@
 <?php
 
-use App\Http\Controllers\MilestoneController;
-use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\Projects\MilestoneController;
+use App\Http\Controllers\Projects\ProjectController;
 use Illuminate\Support\Facades\Route;
 
 /*

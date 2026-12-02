@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\TimelineController;
+use App\Http\Controllers\Tasks\TimelineController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/projects/{project}/timeline', [TimelineController::class, 'show'])->name('tasks.timeline');

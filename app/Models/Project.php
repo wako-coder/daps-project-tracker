@@ -6,7 +6,7 @@ use App\Enums\ExpenseStatus;
 use App\Enums\ProjectStatus;
 use App\Models\Concerns\BelongsToOrganization;
 use App\Models\Concerns\RecordsAudit;
-use App\Support\Budget;
+use App\Support\Budget\Budget;
 use Database\Factories\ProjectFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;

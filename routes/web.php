@@ -1,16 +1,16 @@
 <?php
 
-use App\Http\Controllers\AuditLogController;
-use App\Http\Controllers\InvitationController;
-use App\Http\Controllers\LocaleController;
-use App\Http\Controllers\MemberController;
-use App\Http\Controllers\OrganizationController;
-use App\Http\Controllers\OrganizationSettingsController;
-use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\ProjectController;
-use App\Http\Controllers\PublicController;
-use App\Http\Controllers\TaskController;
-use App\Http\Controllers\VersionController;
+use App\Http\Controllers\Account\LocaleController;
+use App\Http\Controllers\Account\ProfileController;
+use App\Http\Controllers\Organizations\AuditLogController;
+use App\Http\Controllers\Organizations\InvitationController;
+use App\Http\Controllers\Organizations\MemberController;
+use App\Http\Controllers\Organizations\OrganizationController;
+use App\Http\Controllers\Organizations\OrganizationSettingsController;
+use App\Http\Controllers\Projects\ProjectController;
+use App\Http\Controllers\Public\PublicController;
+use App\Http\Controllers\Public\VersionController;
+use App\Http\Controllers\Tasks\TaskController;
 use Illuminate\Support\Facades\Route;
 
 // The public pages: what the service is, its plans, and the legal texts.

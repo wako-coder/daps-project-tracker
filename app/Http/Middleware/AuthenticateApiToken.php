@@ -4,7 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\ApiToken;
 use App\Models\Organization;
-use App\Support\PlanLimits;
+use App\Support\Billing\PlanLimits;
 use App\Support\Tenant;
 use Closure;
 use Illuminate\Http\Request;

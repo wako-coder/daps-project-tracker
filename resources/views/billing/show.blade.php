@@ -64,8 +64,8 @@
                     </tr>
                     <tr>
                         <td>{{ __('File storage') }}</td>
-                        <td class="num">{{ \App\Support\AttachmentStore::readableSize($usage['storage_bytes']) }}</td>
-                        <td class="num">{{ \App\Support\AttachmentStore::readableSize($current['storage_mb'] * 1024 * 1024) }}</td>
+                        <td class="num">{{ \App\Support\Collaboration\AttachmentStore::readableSize($usage['storage_bytes']) }}</td>
+                        <td class="num">{{ \App\Support\Collaboration\AttachmentStore::readableSize($current['storage_mb'] * 1024 * 1024) }}</td>
                     </tr>
                 </tbody>
             </table>
@@ -118,7 +118,7 @@
                             <td><strong>{{ __($plan['name']) }}</strong> @if ($limits->plan() === $key)<span class="badge badge-done">{{ __('Current') }}</span>@endif</td>
                             <td class="num">{{ $plan['members'] ?? __('No limit') }}</td>
                             <td class="num">{{ $plan['active_projects'] ?? __('No limit') }}</td>
-                            <td class="num">{{ \App\Support\AttachmentStore::readableSize($plan['storage_mb'] * 1024 * 1024) }}</td>
+                            <td class="num">{{ \App\Support\Collaboration\AttachmentStore::readableSize($plan['storage_mb'] * 1024 * 1024) }}</td>
                             <td class="text-sm">
                                 {{ collect([$plan['exports'] ? __('Report exports') : null, $plan['viewers'] ? __('Viewer role') : null, $plan['audit_export'] ? __('Audit log export') : null, ($plan['api'] ?? false) ? __('API and webhooks') : null])->filter()->implode(', ') ?: '—' }}
                             </td>

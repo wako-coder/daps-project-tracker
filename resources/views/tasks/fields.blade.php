@@ -3,7 +3,7 @@
     $compact (the quick-add form on the project page) leaves out the fields
     that need room: description, start date, milestone, labels and parent.
     Options ($statuses, $priorities, $members, $milestones, $labels, $parents)
-    come from App\Support\TaskList::formOptions().
+    come from App\Support\Tasks\TaskList::formOptions().
 --}}
 @php($compact = $compact ?? false)
 
@@ -108,7 +108,7 @@
 @if (! $compact && ($customFields ?? collect())->isNotEmpty())
     {{-- Says the custom fields were on the form, so an empty one is cleared. --}}
     <input type="hidden" name="custom_shown" value="1">
-    @php($stored = $task ? \App\Support\CustomFields::values($task) : [])
+    @php($stored = $task ? \App\Support\Tasks\CustomFields::values($task) : [])
     @foreach ($customFields as $field)
         @php($value = old('custom.'.$field->id, $stored[$field->id] ?? null))
         @if ($field->type === 'checkbox')

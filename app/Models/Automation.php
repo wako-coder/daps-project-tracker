@@ -4,11 +4,11 @@ namespace App\Models;
 
 use App\Models\Concerns\BelongsToOrganization;
 use App\Models\Concerns\RecordsAudit;
-use App\Support\Automations;
+use App\Support\Tasks\Automations;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** One rule of a project: when a task does X, do Y to it. Run by App\Support\Automations. */
+/** One rule of a project: when a task does X, do Y to it. Run by App\Support\Tasks\Automations. */
 class Automation extends Model
 {
     use BelongsToOrganization, RecordsAudit;

@@ -5,7 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Model;
 
-/** An organization's plan. Changed only through App\Support\Billing. */
+/** An organization's plan. Changed only through App\Support\Billing\Billing. */
 class Subscription extends Model
 {
     use BelongsToOrganization;

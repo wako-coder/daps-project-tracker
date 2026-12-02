@@ -111,7 +111,7 @@
                     </thead>
                     <tbody>
                         @foreach ($exports as $export)
-                            @php($available = \App\Http\Controllers\ReportExportController::available($export))
+                            @php($available = \App\Http\Controllers\Reports\ReportExportController::available($export))
                             <tr>
                                 <td class="whitespace-nowrap"><time datetime="{{ $export->created_at->toIso8601String() }}">{{ \App\Support\Dates::format($export->created_at->timezone(auth()->user()->timezone), time: true) }}</time></td>
                                 <td>

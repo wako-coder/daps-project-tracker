@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-/** A task field a team defined for itself. Values are checked and saved by App\Support\CustomFields. */
+/** A task field a team defined for itself. Values are checked and saved by App\Support\Tasks\CustomFields. */
 class CustomField extends Model
 {
     use BelongsToOrganization, RecordsAudit;

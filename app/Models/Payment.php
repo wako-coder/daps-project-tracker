@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-/** Money paid, or asked for, for a plan. Changed only through App\Support\Billing. */
+/** Money paid, or asked for, for a plan. Changed only through App\Support\Billing\Billing. */
 class Payment extends Model
 {
     use BelongsToOrganization;

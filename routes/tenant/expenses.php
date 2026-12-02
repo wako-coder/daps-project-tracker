@@ -1,8 +1,8 @@
 <?php
 
-use App\Http\Controllers\ExpenseController;
-use App\Http\Controllers\ExpenseDecisionController;
-use App\Http\Controllers\ExpenseReceiptController;
+use App\Http\Controllers\Expenses\ExpenseController;
+use App\Http\Controllers\Expenses\ExpenseDecisionController;
+use App\Http\Controllers\Expenses\ExpenseReceiptController;
 use Illuminate\Support\Facades\Route;
 
 /*

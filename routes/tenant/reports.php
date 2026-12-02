@@ -1,7 +1,7 @@
 <?php
 
-use App\Http\Controllers\ReportController;
-use App\Http\Controllers\ReportExportController;
+use App\Http\Controllers\Reports\ReportController;
+use App\Http\Controllers\Reports\ReportExportController;
 use Illuminate\Support\Facades\Route;
 
 // Reports. Required inside the /orgs/{organization} group. Reports are

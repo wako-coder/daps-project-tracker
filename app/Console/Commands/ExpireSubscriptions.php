@@ -3,7 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Organization;
-use App\Support\Billing;
+use App\Support\Billing\Billing;
 use App\Support\Tenant;
 use Illuminate\Console\Command;
 

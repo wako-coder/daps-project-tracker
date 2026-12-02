@@ -93,7 +93,7 @@
                 @if ($expense->task)
                     <tr>
                         <th scope="row">{{ __('Task') }}</th>
-                        <td><a href="{{ \App\Support\TaskPage::url($organization, $project, $expense->task) }}">{{ $expense->task->reference() }}</a> {{ $expense->task->title }}</td>
+                        <td><a href="{{ \App\Support\Tasks\TaskPage::url($organization, $project, $expense->task) }}">{{ $expense->task->reference() }}</a> {{ $expense->task->title }}</td>
                     </tr>
                 @endif
                 <tr>
@@ -146,7 +146,7 @@
                         <div class="min-w-0">
                             <a class="break-all" href="{{ route('attachments.show', [$organization, $receipt]) }}" download>{{ $receipt->original_name }}</a>
                             <p class="muted m-0 text-sm">
-                                {{ \App\Support\AttachmentStore::readableSize($receipt->size_bytes) }}
+                                {{ \App\Support\Collaboration\AttachmentStore::readableSize($receipt->size_bytes) }}
                                 &middot; {{ $receipt->uploader?->name ?? __('Deleted user') }}
                                 &middot; {{ $when($receipt->created_at) }}
                             </p>
@@ -308,7 +308,7 @@
                         {{ $actions[$event->action] ?? $event->action }}
                         <time class="muted whitespace-nowrap" datetime="{{ $event->created_at->toIso8601String() }}">{{ $when($event->created_at) }}</time>
                         @if ($event->changes)
-                            <span class="muted block break-words">{{ \App\Http\Controllers\AuditLogController::describe($event) }}</span>
+                            <span class="muted block break-words">{{ \App\Http\Controllers\Organizations\AuditLogController::describe($event) }}</span>
                         @endif
                     </li>
                 @endforeach

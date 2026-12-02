@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\BillingController;
+use App\Http\Controllers\Billing\BillingController;
 use Illuminate\Support\Facades\Route;
 
 // The plan and payments are the owner's business alone.

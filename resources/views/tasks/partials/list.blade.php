@@ -1,5 +1,5 @@
 {{--
-    The task list on a project page. Data comes from App\Support\TaskList::forProject(),
+    The task list on a project page. Data comes from App\Support\Tasks\TaskList::forProject(),
     which also documents the query-string keys the filter form uses.
     Expects: $organization, $project, $role, and the TaskList data.
 --}}
@@ -147,7 +147,7 @@
                             <td><span class="badge priority-{{ $task->priority->value }}">{{ $task->priority->label() }}</span></td>
                             <td class="num">{{ \App\Support\Money::format($task->estimated_cost_santim) }}</td>
                             @foreach ($listFields ?? [] as $field)
-                                <td>{{ \App\Support\CustomFields::display($field, $listValues[$task->id][$field->id] ?? null) ?? '—' }}</td>
+                                <td>{{ \App\Support\Tasks\CustomFields::display($field, $listValues[$task->id][$field->id] ?? null) ?? '—' }}</td>
                             @endforeach
                             <td class="actions">
                                 @if ($role->canWrite())

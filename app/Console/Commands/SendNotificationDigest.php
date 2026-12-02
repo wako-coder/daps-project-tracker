@@ -4,7 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\User;
 use App\Notifications\DigestEmail;
-use App\Support\Notifier;
+use App\Support\Notifications\Notifier;
 use Illuminate\Console\Command;
 use Throwable;
 

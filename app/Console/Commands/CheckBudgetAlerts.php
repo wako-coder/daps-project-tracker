@@ -4,8 +4,8 @@ namespace App\Console\Commands;
 
 use App\Models\Organization;
 use App\Models\Project;
-use App\Support\BudgetAlerts;
-use App\Support\DashboardData;
+use App\Support\Budget\BudgetAlerts;
+use App\Support\Organizations\DashboardData;
 use App\Support\Tenant;
 use Illuminate\Console\Command;
 

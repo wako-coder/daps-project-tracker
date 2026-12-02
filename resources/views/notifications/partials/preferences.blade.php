@@ -20,7 +20,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (\App\Support\Notifier::eventLabels() as $event => $label)
+                    @foreach (\App\Support\Notifications\Notifier::eventLabels() as $event => $label)
                         <tr>
                             <th scope="row" class="font-normal">{{ $label }}</th>
                             @foreach (['in_app' => __('In the app'), 'email' => __('Email')] as $channel => $channelLabel)

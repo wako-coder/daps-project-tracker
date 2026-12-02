@@ -49,7 +49,7 @@
                                 </span>
                                 @foreach ($due->get($date, []) as $task)
                                     <a href="{{ route('tasks.show', [$organization, $project, $task]) }}"
-                                       @class(['block truncate', 'danger' => \App\Support\TaskList::isOverdue($task), 'line-through' => $task->status === \App\Enums\TaskStatus::Done])
+                                       @class(['block truncate', 'danger' => \App\Support\Tasks\TaskList::isOverdue($task), 'line-through' => $task->status === \App\Enums\TaskStatus::Done])
                                        title="{{ $task->reference() }} {{ $task->title }}">{{ $task->title }}</a>
                                 @endforeach
                             </td>
@@ -72,7 +72,7 @@
                         <li class="py-1">
                             <span class="muted whitespace-nowrap text-sm">{{ $task->reference() }}</span>
                             <a href="{{ route('tasks.show', [$organization, $project, $task]) }}"
-                               @class(['danger' => \App\Support\TaskList::isOverdue($task)])>{{ $task->title }}</a>
+                               @class(['danger' => \App\Support\Tasks\TaskList::isOverdue($task)])>{{ $task->title }}</a>
                         </li>
                     @endforeach
                 </ul>

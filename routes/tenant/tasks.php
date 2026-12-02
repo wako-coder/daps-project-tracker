@@ -1,10 +1,10 @@
 <?php
 
-use App\Http\Controllers\LabelController;
-use App\Http\Controllers\MyTasksController;
-use App\Http\Controllers\TaskBoardController;
-use App\Http\Controllers\TaskCalendarController;
-use App\Http\Controllers\TaskController;
+use App\Http\Controllers\Tasks\LabelController;
+use App\Http\Controllers\Tasks\MyTasksController;
+use App\Http\Controllers\Tasks\TaskBoardController;
+use App\Http\Controllers\Tasks\TaskCalendarController;
+use App\Http\Controllers\Tasks\TaskController;
 use Illuminate\Support\Facades\Route;
 
 /*

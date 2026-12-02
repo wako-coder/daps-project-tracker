@@ -5,7 +5,7 @@
     differently: "over budget" (money spent) and "planned work exceeds budget"
     (task estimates).
 --}}
-@php($budgetBar = new \App\Support\BudgetBar((int) $project->budget_santim, $project->spent(), $project->pending()))
+@php($budgetBar = new \App\Support\Budget\BudgetBar((int) $project->budget_santim, $project->spent(), $project->pending()))
 
 <div class="bar flex {{ $budgetBar->overspent ? 'bar-over' : '' }}"
      role="img"

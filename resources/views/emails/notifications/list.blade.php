@@ -7,11 +7,11 @@
 
         @foreach ($items as $item)
             @php
-                $link = url(\App\Support\Notifier::safePath($item['url'] ?? null) ?? route('notifications.index', absolute: false));
+                $link = url(\App\Support\Notifications\Notifier::safePath($item['url'] ?? null) ?? route('notifications.index', absolute: false));
             @endphp
             <div style="margin:0 0 16px; padding:0 0 16px; border-bottom:1px solid #dfe3ea;">
                 @unless ($single)
-                    <p style="margin:0 0 4px; line-height:1.5;">{{ \App\Support\Notifier::text($item) }}</p>
+                    <p style="margin:0 0 4px; line-height:1.5;">{{ \App\Support\Notifications\Notifier::text($item) }}</p>
                 @endunless
                 <p style="margin:0 0 8px; color:#5d6878; font-size:14px;">{{ $item['organization'] ?? '' }}</p>
                 <p style="margin:0; font-size:14px; word-break:break-all;">

@@ -1,0 +1,116 @@
+<?php
+
+namespace Tests\Feature\Organizations;
+
+use App\Enums\ExpenseStatus;
+use App\Enums\Role;
+use App\Models\AuditEvent;
+use App\Models\Expense;
+use App\Models\Organization;
+use App\Models\Project;
+use App\Models\User;
+use App\Support\Budget\Budget;
+use App\Support\Budget\BudgetFigures;
+use App\Support\Organizations\Onboarding;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/** The public pages and a new organization's first steps. */
+class OnboardingTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_a_visitor_sees_the_public_page_with_plans_and_the_legal_texts(): void
+    {
+        config(['plans.plans.team.price_santim' => 1_500_00]);
+
+        $this->get('/')->assertOk()
+            ->assertSee('Know where every birr of a project has gone')
+            ->assertSee('Start a free trial')
+            ->assertSee('ETB 1,500.00')
+            ->assertSee('On request');
+
+        $this->get('/terms')->assertOk()->assertSee('Terms of service')->assertSee('not yet been reviewed by a lawyer');
+        $this->get('/privacy')->assertOk()->assertSee('Privacy policy')->assertSee('What we keep');
+
+        $this->withSession(['locale' => 'am'])->get('/')->assertOk()->assertSee('ነጻ ሙከራ ጀምር');
+    }
+
+    public function test_a_signed_in_user_goes_straight_to_their_organizations(): void
+    {
+        $this->actingAs(User::factory()->create())->get('/')->assertRedirect('/orgs');
+    }
+
+    public function test_a_new_organization_can_start_with_a_sample_project_made_by_the_real_rules(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->post('/orgs', ['name' => 'Abay Consulting', 'sample' => '1'])->assertRedirect();
+
+        $organization = Organization::where('name', 'Abay Consulting')->sole();
+        $project = $organization->projects()->sole();
+
+        $this->assertSame(Onboarding::SAMPLE_NAME, $project->name);
+        $this->assertSame(3, $project->tasks()->count());
+
+        // The budget is by category and adds up; one expense is approved, one is a draft.
+        $figures = BudgetFigures::forProject($project);
+        $this->assertSame([500_000_00, 950_00, 0], [$figures->budget, $figures->actual, $figures->pending]);
+        $this->assertSame(500_000_00, (int) $project->budgetLines()->sum('amount_santim'));
+        $this->assertSame(2, $project->fresh()->budget_version);
+        $this->assertEqualsCanonicalizing(
+            [ExpenseStatus::Approved, ExpenseStatus::Draft],
+            Expense::where('project_id', $project->id)->get()->pluck('status')->all(),
+        );
+
+        // The only approver approved their own expense, and the audit log says so.
+        $this->assertTrue(AuditEvent::where('organization_id', $organization->id)->where('action', 'expense.approved')->sole()->changes['self_approved']);
+
+        // Every screen opens on it.
+        foreach (['', '/dashboard', "/projects/{$project->id}", "/projects/{$project->id}/budget", "/projects/{$project->id}/board", '/expenses', '/reports'] as $path) {
+            $this->get("/orgs/{$organization->id}{$path}")->assertOk();
+        }
+    }
+
+    public function test_without_the_tick_no_sample_project_is_made(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->post('/orgs', ['name' => 'Plain', 'sample' => '0'])->assertRedirect();
+        $this->actingAs($user)->post('/orgs', ['name' => 'Plain Two'])->assertRedirect();
+
+        $this->assertSame(0, Project::count());
+    }
+
+    public function test_the_getting_started_list_follows_what_has_really_been_done(): void
+    {
+        $owner = User::factory()->create();
+        $this->actingAs($owner)->post('/orgs', ['name' => 'Abay Consulting', 'sample' => '1']);
+        $organization = Organization::sole();
+        $done = fn () => collect(Onboarding::checklist($organization))->pluck('done', 'key')->all();
+
+        // The sample project does not count as the organization's own work.
+        $this->assertSame(['invite' => false, 'project' => false, 'budget' => false, 'expense' => false], $done());
+        $this->get("/orgs/{$organization->id}/dashboard")->assertOk()->assertSee('Getting started')->assertSee('Invite a colleague');
+
+        $this->addMember($organization, User::factory()->create());
+        $project = Project::factory()->for($organization)->create(['budget_santim' => 100_000_00]);
+        $this->assertSame(['invite' => true, 'project' => true, 'budget' => false, 'expense' => false], $done());
+
+        Budget::revise($project, [$organization->budgetCategories()->first()->id => 100_000_00], 'By category');
+        Expense::factory()->for($project)->create();
+        $this->assertSame(['invite' => true, 'project' => true, 'budget' => true, 'expense' => true], $done());
+
+        // All done: the list disappears. A member never sees it.
+        $this->get("/orgs/{$organization->id}/dashboard")->assertOk()->assertDontSee('Getting started');
+    }
+
+    public function test_only_managers_see_the_getting_started_list(): void
+    {
+        $organization = Organization::factory()->create();
+        $this->addMember($organization, User::factory()->create(), Role::Owner);
+        $member = $this->addMember($organization, User::factory()->create());
+
+        $this->actingAs($member)->get("/orgs/{$organization->id}/dashboard")->assertOk()->assertDontSee('Getting started');
+    }
+}

@@ -3,8 +3,8 @@
     Renders nothing when there is no filter to list and no active filter to save.
 --}}
 @php
-    $savedFilters = \App\Support\TaskFilterQuery::savedFor($organization, $project, auth()->user());
-    $activeFilter = $role->canWrite() ? \App\Support\TaskFilterQuery::clean(request()->query()) : [];
+    $savedFilters = \App\Support\Tasks\TaskFilterQuery::savedFor($organization, $project, auth()->user());
+    $activeFilter = $role->canWrite() ? \App\Support\Tasks\TaskFilterQuery::clean(request()->query()) : [];
     $savedFilterErrors = isset($errors) ? $errors->getBag('savedFilter') : new \Illuminate\Support\MessageBag;
 @endphp
 @if ($savedFilters->isNotEmpty() || $activeFilter !== [])
@@ -15,7 +15,7 @@
                 <li class="muted">{{ __('Saved filters:') }}</li>
                 @foreach ($savedFilters as $savedFilter)
                     <li class="flex items-center gap-2">
-                        <a href="{{ route('projects.show', [$organization, $project] + \App\Support\TaskFilterQuery::clean($savedFilter->query ?? [])) }}">{{ $savedFilter->name }}</a>
+                        <a href="{{ route('projects.show', [$organization, $project] + \App\Support\Tasks\TaskFilterQuery::clean($savedFilter->query ?? [])) }}">{{ $savedFilter->name }}</a>
                         @if ($savedFilter->is_shared)
                             <span class="badge">{{ __('Shared') }}</span>
                         @endif

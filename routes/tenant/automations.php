@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\AutomationController;
+use App\Http\Controllers\Tasks\AutomationController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/projects/{project}/automations', [AutomationController::class, 'index'])->name('automations.index');

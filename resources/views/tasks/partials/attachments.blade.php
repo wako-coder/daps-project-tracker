@@ -23,7 +23,7 @@
                     <div class="min-w-0">
                         <a class="break-all" href="{{ route('attachments.show', [$organization, $attachment]) }}" download>{{ $attachment->original_name }}</a>
                         <p class="muted m-0 text-sm">
-                            {{ \App\Support\AttachmentStore::readableSize($attachment->size_bytes) }}
+                            {{ \App\Support\Collaboration\AttachmentStore::readableSize($attachment->size_bytes) }}
                             &middot; {{ $attachment->uploader?->name ?? __('Deleted user') }}
                             &middot; <time datetime="{{ $attachment->created_at->toIso8601String() }}">{{ \App\Support\Dates::format($attachment->created_at->timezone($viewer->timezone), time: true) }}</time>
                         </p>

@@ -5,7 +5,7 @@ namespace App\Reports;
 use App\Models\Expense;
 use App\Models\Organization;
 use App\Models\Project;
-use App\Support\BudgetFigures;
+use App\Support\Budget\BudgetFigures;
 use Illuminate\Support\Collection;
 
 /**

@@ -6,7 +6,7 @@ use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
 use App\Models\Concerns\BelongsToOrganization;
 use App\Models\Concerns\RecordsAudit;
-use App\Support\Automations;
+use App\Support\Tasks\Automations;
 use Database\Factories\TaskFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -108,7 +108,7 @@ class Task extends Model
         return $this->belongsToMany(Label::class)->using(LabelTask::class)->orderBy('name');
     }
 
-    /** The tasks this one waits for. Changed only through App\Support\Dependencies. */
+    /** The tasks this one waits for. Changed only through App\Support\Tasks\Dependencies. */
     public function prerequisites(): BelongsToMany
     {
         return $this->belongsToMany(self::class, 'task_dependencies', 'task_id', 'depends_on_id');

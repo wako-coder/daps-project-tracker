@@ -66,7 +66,7 @@
                                 <td>{{ $event->actor?->name ?? __('System') }}</td>
                                 <td><code>{{ $event->action }}</code></td>
                                 <td>{{ $event->subject_label }}</td>
-                                <td class="muted text-sm">{{ \App\Http\Controllers\AuditLogController::describe($event) }}</td>
+                                <td class="muted text-sm">{{ \App\Http\Controllers\Organizations\AuditLogController::describe($event) }}</td>
                             </tr>
                         @endforeach
                     </tbody>

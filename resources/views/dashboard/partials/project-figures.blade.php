@@ -1,6 +1,6 @@
 {{-- The money figures of one project, with one bar: spent and waiting for approval against the budget. Expects $project. --}}
-@php($figures = \App\Support\BudgetFigures::forProject($project))
-@php($budgetBar = new \App\Support\BudgetBar($figures->budget, $figures->actual, $figures->pending))
+@php($figures = \App\Support\Budget\BudgetFigures::forProject($project))
+@php($budgetBar = new \App\Support\Budget\BudgetBar($figures->budget, $figures->actual, $figures->pending))
 @php($money = \App\Support\Money::class)
 
 <dl class="stats">

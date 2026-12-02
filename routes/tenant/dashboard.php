@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Organizations\DashboardController;
 use Illuminate\Support\Facades\Route;
 
 /*

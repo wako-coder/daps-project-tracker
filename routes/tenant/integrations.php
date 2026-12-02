@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\IntegrationController;
+use App\Http\Controllers\Integrations\IntegrationController;
 use Illuminate\Support\Facades\Route;
 
 // Access tokens and webhooks reach the organization's data from outside: managers only.

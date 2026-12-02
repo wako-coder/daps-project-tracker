@@ -4,7 +4,7 @@
 
 @section('content')
     @php($money = \App\Support\Money::class)
-    @php($data = \App\Support\DashboardData::class)
+    @php($data = \App\Support\Organizations\DashboardData::class)
     @php($tones = ['active' => 'ok', 'completed' => 'strong'])
     @php($timezone = auth()->user()->timezone ?: config('app.timezone'))
 

@@ -4,6 +4,8 @@ namespace App\Support;
 
 use App\Models\AuditEvent;
 use App\Models\Organization;
+use App\Support\Integrations\Webhooks;
+use App\Support\Tasks\Automations;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 

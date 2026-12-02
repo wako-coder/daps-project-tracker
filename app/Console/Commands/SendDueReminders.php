@@ -5,7 +5,7 @@ namespace App\Console\Commands;
 use App\Enums\TaskStatus;
 use App\Models\Organization;
 use App\Models\Task;
-use App\Support\Notifier;
+use App\Support\Notifications\Notifier;
 use App\Support\Tenant;
 use Illuminate\Console\Command;
 

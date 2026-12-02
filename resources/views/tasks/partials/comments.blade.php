@@ -7,7 +7,7 @@
     $role ??= $viewer->roleIn($organization);
     $errors ??= new \Illuminate\Support\ViewErrorBag;
     $comments = $task->comments()->with('author')->get();
-    $mentions = \App\Support\Mentions::for($organization);
+    $mentions = \App\Support\Collaboration\Mentions::for($organization);
     $canWrite = (bool) $role?->canWrite();
     $canManage = (bool) $role?->canManage();
 @endphp

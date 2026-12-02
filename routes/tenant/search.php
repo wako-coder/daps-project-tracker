@@ -1,7 +1,7 @@
 <?php
 
-use App\Http\Controllers\SavedFilterController;
-use App\Http\Controllers\SearchController;
+use App\Http\Controllers\Tasks\SavedFilterController;
+use App\Http\Controllers\Tasks\SearchController;
 use Illuminate\Support\Facades\Route;
 
 // Required inside the /orgs/{organization} group of routes/web.php.
