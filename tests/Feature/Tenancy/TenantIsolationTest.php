@@ -17,6 +17,7 @@ use App\Models\ProjectTemplate;
 use App\Models\ReportExport;
 use App\Models\SavedFilter;
 use App\Models\Task;
+use App\Models\TaskImport;
 use App\Models\User;
 use App\Models\WebhookEndpoint;
 use App\Support\Billing\Billing;
@@ -113,6 +114,7 @@ class TenantIsolationTest extends TestCase
             'automation' => $this->entotoProject->automations()->forceCreate(['organization_id' => $this->entoto->id, 'trigger' => 'task_created', 'action' => 'priority', 'action_value' => 'high'])->id,
             'field' => CustomField::forceCreate(['organization_id' => $this->entoto->id, 'project_id' => $this->entotoProject->id, 'name' => 'Secret Entoto Field', 'type' => 'text'])->id,
             'template' => ProjectTemplate::forceCreate(['organization_id' => $this->entoto->id, 'name' => 'Secret Entoto Template', 'payload' => ['tasks' => []]])->id,
+            'import' => TaskImport::forceCreate(['organization_id' => $this->entoto->id, 'project_id' => $this->entotoProject->id, 'original_name' => 'secret.csv', 'path' => 'org-0/imports/secret.csv', 'mapping' => ['title']])->id,
             'entry' => $this->entotoProject->timeEntries()->forceCreate(['organization_id' => $this->entoto->id, 'user_id' => $this->entotoAdmin->id, 'spent_on' => '2026-12-01', 'minutes' => 60])->id,
         ];
 
@@ -154,6 +156,7 @@ class TenantIsolationTest extends TestCase
             'automation' => $this->entotoIds['automation'],
             'fieldId' => $this->entotoIds['field'],
             'templateId' => $this->entotoIds['template'],
+            'importId' => $this->entotoIds['import'],
             'reportExport' => $this->entotoReportExport->id,
             'type' => 'portfolio',
         ];

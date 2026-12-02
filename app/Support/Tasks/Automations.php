@@ -36,6 +36,21 @@ class Automations
         return self::$running;
     }
 
+    private static bool $paused = false;
+
+    /** Run a bulk change (an import) without setting off rules. */
+    public static function paused(callable $callback): mixed
+    {
+        $before = self::$paused;
+        self::$paused = true;
+
+        try {
+            return $callback();
+        } finally {
+            self::$paused = $before;
+        }
+    }
+
     /** @return array<string, string> trigger => description */
     public static function triggerOptions(): array
     {
@@ -71,7 +86,7 @@ class Automations
     /** Apply the project's active rules for what just happened to the task. */
     public static function run(Task $task, bool $created = false): void
     {
-        if (self::$running !== null || ($triggers = self::triggersFor($task, $created)) === []) {
+        if (self::$paused || self::$running !== null || ($triggers = self::triggersFor($task, $created)) === []) {
             return;
         }
 

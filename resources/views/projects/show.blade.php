@@ -77,6 +77,9 @@
         <a href="{{ route('time.project', [$organization, $project]) }}">{{ __('Time') }}</a>
         <a href="{{ route('automations.index', [$organization, $project]) }}">{{ __('Automations') }}</a>
         <a href="{{ route('custom-fields.index', [$organization, $project]) }}">{{ __('Task fields') }}</a>
+        @if ($isAdmin)
+            <a href="{{ route('imports.create', [$organization, $project]) }}">{{ __('Import tasks') }}</a>
+        @endif
         @if (Route::has('projects.files'))
             <a href="{{ route('projects.files', [$organization, $project]) }}">{{ __('All files in this project') }}</a>
         @endif

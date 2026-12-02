@@ -18,12 +18,34 @@ final class Audit
     /** Never stored, whatever a caller passes in. */
     private const SECRET = ['password', 'remember_token', 'token_hash', 'two_factor_secret', 'two_factor_recovery_codes'];
 
+    private static bool $paused = false;
+
+    /**
+     * Run a bulk change without an entry per row; the caller records one
+     * entry for the whole (e.g. an import of 5,000 tasks).
+     */
+    public static function summarized(callable $callback): mixed
+    {
+        $before = self::$paused;
+        self::$paused = true;
+
+        try {
+            return $callback();
+        } finally {
+            self::$paused = $before;
+        }
+    }
+
     /**
      * @param  string  $action  "thing.what_happened", e.g. "member.role_changed"
      * @param  array<string, mixed>  $changes  what changed: ['field' => [old, new]] or plain details
      */
     public static function record(Organization|int $organization, string $action, ?Model $subject = null, array $changes = [], ?string $label = null, ?int $projectId = null): AuditEvent
     {
+        if (self::$paused) {
+            return new AuditEvent;
+        }
+
         $request = app()->runningInConsole() && ! app()->runningUnitTests() ? null : request();
 
         // A change made through the public API is credited to the token that made it.
