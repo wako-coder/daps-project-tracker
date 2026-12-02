@@ -190,7 +190,7 @@
                                             —
                                         @endif
                                     </td>
-                                    <td><a href="{{ route('projects.show', [$organization, $expense->project_id]) }}">{{ $expense->project->name }}</a></td>
+                                    <td><a href="{{ Route::has('expenses.show') ? route('expenses.show', [$organization, $expense]) : route('projects.show', [$organization, $expense->project_id]) }}">{{ $expense->project->name }}</a></td>
                                     <td>{{ $expense->vendor ?: '—' }}</td>
                                     <td>{{ $expense->submitter?->name ?? '—' }}</td>
                                     <td class="num">{{ $money::format($expense->amount_santim) }}</td>
@@ -223,7 +223,7 @@
                             @foreach ($myExpenses as $expense)
                                 <tr>
                                     <td class="whitespace-nowrap"><time datetime="{{ $expense->spent_on->toDateString() }}">{{ $expense->spent_on->format('j M Y') }}</time></td>
-                                    <td><a href="{{ route('projects.show', [$organization, $expense->project_id]) }}">{{ $expense->project->name }}</a></td>
+                                    <td><a href="{{ Route::has('expenses.show') ? route('expenses.show', [$organization, $expense]) : route('projects.show', [$organization, $expense->project_id]) }}">{{ $expense->project->name }}</a></td>
                                     <td>{{ $expense->vendor ?: '—' }}</td>
                                     <td>
                                         <x-badge :tone="$expense->status === \App\Enums\ExpenseStatus::Rejected ? 'danger' : null">{{ $expense->status->label() }}</x-badge>

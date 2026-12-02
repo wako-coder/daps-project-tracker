@@ -122,7 +122,12 @@ class AuditLogTest extends TestCase
         $this->get($this->url('/settings/audit-log?action=member.'))->assertOk()->assertSee('Nothing recorded for this filter.');
         $this->get($this->url('/settings/audit-log?from=not-a-date'))->assertSessionHasErrors('from');
 
-        $csv = $this->get($this->url('/settings/audit-log?export=csv'))->assertOk()->assertHeader('content-type', 'text/csv; charset=UTF-8')->streamedContent();
+        $response = $this->get($this->url('/settings/audit-log?export=csv'))->assertOk()->assertHeader('content-type', 'text/csv; charset=UTF-8');
+
+        // As in production: by the time the file is streamed, no tenant is set.
+        Tenant::clear();
+        $csv = $response->streamedContent();
+        Tenant::enableBypass();
 
         $this->assertStringContainsString('project.created', $csv);
         $this->assertStringContainsString('Bole Office', $csv);

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AuditEvent;
 use App\Models\Organization;
+use App\Support\Tenant;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\Request;
@@ -48,7 +49,9 @@ class AuditLogController extends Controller
 
     private function csv(Builder|HasMany $query, Organization $organization): StreamedResponse
     {
-        return response()->streamDownload(function () use ($query) {
+        // The file is written after the request's middleware has finished, when no
+        // tenant is set any more, so the export sets it again for itself.
+        return response()->streamDownload(fn () => Tenant::run($organization, function () use ($query) {
             $out = fopen('php://output', 'w');
             fputcsv($out, ['When (UTC)', 'Who', 'Action', 'Subject', 'Details', 'IP address']);
 
@@ -66,7 +69,7 @@ class AuditLogController extends Controller
             });
 
             fclose($out);
-        }, "audit-log-{$organization->slug}-".now()->format('Y-m-d').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }), "audit-log-{$organization->slug}-".now()->format('Y-m-d').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     /** Spreadsheets run cells that start with = + - @ as formulas; names and emails come from users. */
