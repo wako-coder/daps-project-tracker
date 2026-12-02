@@ -28,6 +28,17 @@ class BudgetCategory extends Model
         $query->whereNull('archived_at');
     }
 
+    public function isArchived(): bool
+    {
+        return $this->archived_at !== null;
+    }
+
+    /** "Other" is where totals land, so it can be neither renamed nor archived. */
+    public function isUnallocated(): bool
+    {
+        return $this->name === self::UNALLOCATED;
+    }
+
     /** The standard list every new organization starts with. */
     public static function createDefaultsFor(Organization $organization): void
     {

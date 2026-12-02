@@ -28,6 +28,60 @@ class BudgetRevision extends Model
         return $this->belongsTo(Project::class);
     }
 
+    public function isBaseline(): bool
+    {
+        return $this->version === 1;
+    }
+
+    /**
+     * The lines of this revision as budget category id => amount in santim.
+     *
+     * @return array<int, int>
+     */
+    public function amounts(): array
+    {
+        $amounts = [];
+
+        foreach ($this->lines ?? [] as $line) {
+            $amounts[(int) $line['category_id']] = (int) $line['amount_santim'];
+        }
+
+        return $amounts;
+    }
+
+    /**
+     * What this revision changed compared with an earlier one, per category,
+     * in the order of this revision's lines followed by the lines it dropped.
+     * Category names are the ones recorded at the time.
+     *
+     * @return list<array{category_id: int, category: string, old: int, new: int, difference: int}>
+     */
+    public function differencesFrom(?self $earlier, bool $onlyChanged = true): array
+    {
+        $old = $earlier?->amounts() ?? [];
+        $new = $this->amounts();
+        $names = [];
+
+        foreach ([...($this->lines ?? []), ...($earlier?->lines ?? [])] as $line) {
+            $names[(int) $line['category_id']] ??= (string) $line['category'];
+        }
+
+        $rows = [];
+
+        foreach ($names as $id => $name) {
+            $before = $old[$id] ?? 0;
+            $after = $new[$id] ?? 0;
+
+            if ($onlyChanged && $before === $after) {
+                continue;
+            }
+
+            $rows[] = ['category_id' => $id, 'category' => $name, 'old' => $before, 'new' => $after, 'difference' => $after - $before];
+        }
+
+        return $rows;
+    }
+
     protected function organizationIdFromParent(): ?int
     {
         return $this->project?->organization_id;

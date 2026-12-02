@@ -103,6 +103,7 @@ class TenantIsolationTest extends TestCase
             'attachment' => $this->entotoAttachment->id,
             'savedFilter' => $this->entotoSavedFilter->id,
             'label' => $this->entotoLabel->id,
+            'budgetCategory' => $this->entoto->budgetCategories()->first()->id,
         ];
 
         return route($route->getName(), array_intersect_key($ids, array_flip($route->parameterNames())));
