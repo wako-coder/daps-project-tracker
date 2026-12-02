@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\ApiController;
+use App\Http\Controllers\Billing\ChapaController;
 use App\Http\Controllers\Integrations\ScheduledJobsController;
 use App\Http\Controllers\Integrations\TelegramWebhookController;
 use Illuminate\Support\Facades\Route;
@@ -12,6 +13,10 @@ use Illuminate\Support\Facades\Route;
  */
 // The hourly trigger for recurring jobs on hosts without a scheduler (see ScheduledJobsController).
 Route::post('/internal/run-scheduled-jobs', ScheduledJobsController::class)->middleware('throttle:10,1')->name('scheduled-jobs.run');
+
+// Chapa tells us a payment happened; both only name the payment, which is then checked with Chapa's verify API.
+Route::match(['get', 'post'], '/chapa/callback', [ChapaController::class, 'callback'])->middleware('throttle:60,1')->name('chapa.callback');
+Route::post('/chapa/webhook', [ChapaController::class, 'webhook'])->middleware('throttle:60,1')->name('chapa.webhook');
 
 // Messages to the Telegram bot, from Telegram (see TelegramWebhookController).
 Route::post('/telegram/{secret}', TelegramWebhookController::class)->middleware('throttle:120,1')->name('telegram.webhook');

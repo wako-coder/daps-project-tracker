@@ -49,4 +49,11 @@ return [
         'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET'),
     ],
 
+    // Payments by Chapa (see the Chapa class in app/Support/Billing). Off when the secret key is empty.
+    'chapa' => [
+        'secret_key' => env('CHAPA_SECRET_KEY'),
+        // The "secret hash" set with the webhook in Chapa's dashboard.
+        'webhook_secret' => env('CHAPA_WEBHOOK_SECRET'),
+    ],
+
 ];

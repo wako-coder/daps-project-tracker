@@ -98,6 +98,12 @@
 
     <section class="card">
         <h2>{{ __('Plans') }}</h2>
+        @if (\App\Support\Billing\Chapa::enabled())
+            <p class="muted text-sm">{{ __('Pay with Chapa by telebirr, CBE Birr, M-Pesa or card, and the plan starts as soon as Chapa confirms the payment. Or pay by bank transfer and quote the reference we give you.') }}</p>
+            @if (\App\Support\Billing\Chapa::testMode())
+                <p class="notice notice-error">{{ __('Chapa is in test mode: no real money moves. Use the test numbers on Chapa\'s checkout page.') }}</p>
+            @endif
+        @endif
 
         <div class="table-wrap">
             <table>
@@ -136,7 +142,10 @@
                                                 @endforeach
                                             </select>
                                         </label>
-                                        <button type="submit" class="button button-quiet">{{ __('Request') }}</button>
+                                        @if (\App\Support\Billing\Chapa::enabled())
+                                            <button type="submit" class="button" formaction="{{ route('billing.chapa.start', $organization) }}">{{ __('Pay with Chapa') }}</button>
+                                        @endif
+                                        <button type="submit" class="button button-quiet">{{ \App\Support\Billing\Chapa::enabled() ? __('Bank transfer') : __('Request') }}</button>
                                     </form>
                                 @endif
                             </td>
