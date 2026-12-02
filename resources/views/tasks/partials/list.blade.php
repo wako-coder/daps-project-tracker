@@ -62,6 +62,23 @@
                 </select>
             </label>
         @endif
+        @php($filterFields = ($customFields ?? collect())->whereIn('type', ['select', 'checkbox']))
+        @if ($filterFields->isNotEmpty())
+            @php($chosenField = ($filters['field'] ?? null) ? $filters['field'][0]->id.':'.$filters['field'][1] : '')
+            <label>
+                {{ __('Field') }}
+                <select name="field">
+                    <option value="">{{ __('Any') }}</option>
+                    @foreach ($filterFields as $field)
+                        <optgroup label="{{ $field->name }}">
+                            @foreach ($field->type === 'checkbox' ? ['1' => __('Yes'), '0' => __('No')] : array_combine($field->options ?? [], $field->options ?? []) as $value => $text)
+                                <option value="{{ $field->id }}:{{ $value }}" @selected($chosenField === $field->id.':'.$value)>{{ $text }}</option>
+                            @endforeach
+                        </optgroup>
+                    @endforeach
+                </select>
+            </label>
+        @endif
         <label>
             {{ __('Due') }}
             <select name="due">
@@ -101,6 +118,9 @@
                         <th>{{ __('Status') }}</th>
                         <th>{{ __('Priority') }}</th>
                         <th class="num">{{ __('Estimated cost') }}</th>
+                        @foreach ($listFields ?? [] as $field)
+                            <th>{{ $field->name }}</th>
+                        @endforeach
                         <th><span class="sr-only">{{ __('Actions') }}</span></th>
                     </tr>
                 </thead>
@@ -126,6 +146,9 @@
                             <td><span class="badge badge-{{ $task->status->value }}">{{ $task->status->label() }}</span></td>
                             <td><span class="badge priority-{{ $task->priority->value }}">{{ $task->priority->label() }}</span></td>
                             <td class="num">{{ \App\Support\Money::format($task->estimated_cost_santim) }}</td>
+                            @foreach ($listFields ?? [] as $field)
+                                <td>{{ \App\Support\CustomFields::display($field, $listValues[$task->id][$field->id] ?? null) ?? '—' }}</td>
+                            @endforeach
                             <td class="actions">
                                 @if ($role->canWrite())
                                 <a href="{{ route('tasks.edit', [$organization, $project, $task]) }}">{{ __('Edit') }}</a>

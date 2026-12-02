@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\CustomField;
 use App\Models\Organization;
 use App\Models\Project;
 use App\Models\SavedFilter;
@@ -9,6 +10,7 @@ use App\Models\User;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Validation\Rule;
 
 /**
@@ -25,9 +27,12 @@ final class TaskFilterQuery
         'sort' => ['number', 'due', 'priority', 'status'],
     ];
 
-    public const KEYS = ['status', 'priority', 'assignee', 'label', 'milestone', 'due', 'sort'];
+    public const KEYS = ['status', 'priority', 'assignee', 'label', 'milestone', 'due', 'sort', 'field'];
 
     private const ID = '/^[1-9][0-9]{0,17}$/';
+
+    /** A custom field filter: "{field id}:{value}", e.g. "12:Floor 3" or "7:1" for a ticked checkbox. */
+    public const FIELD = '/^([1-9][0-9]{0,17}):(.{1,100})$/su';
 
     /**
      * Only the contract keys whose values have the right shape; everything else is dropped.
@@ -52,6 +57,8 @@ final class TaskFilterQuery
                 $valid = in_array($value, self::ALLOWED[$key], true);
             } elseif ($key === 'assignee' && in_array($value, ['me', 'none'], true)) {
                 $valid = true;
+            } elseif ($key === 'field') {
+                $valid = preg_match(self::FIELD, $value) === 1;
             } else {
                 $valid = preg_match(self::ID, $value) === 1;
                 $value = $valid ? (int) $value : $value;
@@ -90,7 +97,36 @@ final class TaskFilterQuery
             }
         }];
 
+        $rules['field'] = ['nullable', function (string $attribute, mixed $value, Closure $fail) use ($project) {
+            if (self::field($value, $project) === null) {
+                $fail(__('Choose a field of this project to filter on.'));
+            }
+        }];
+
         return $rules;
+    }
+
+    /**
+     * A custom field filter, if it names a select or checkbox field of the project
+     * and one of its values.
+     *
+     * @return array{0: CustomField, 1: string}|null
+     */
+    public static function field(mixed $value, Project $project, ?SupportCollection $fields = null): ?array
+    {
+        if (! is_string($value) || preg_match(self::FIELD, $value, $match) !== 1) {
+            return null;
+        }
+
+        $field = ($fields ?? CustomFields::for($project))->firstWhere('id', (int) $match[1]);
+
+        $valid = match ($field?->type) {
+            'select' => in_array($match[2], $field->options ?? [], true),
+            'checkbox' => in_array($match[2], ['0', '1'], true),
+            default => false,
+        };
+
+        return $valid ? [$field, $match[2]] : null;
     }
 
     /**

@@ -37,7 +37,7 @@ final class TaskList
     {
         $organization = $project->organization;
         $options = self::formOptions($organization, $project);
-        $filters = self::filters($request, $options);
+        $filters = self::filters($request, $options, $project);
 
         $tasks = self::sorted(self::filtered($project->tasks()->getQuery(), $filters, $request->user()?->getKey()), $filters['sort'])
             ->with(['assignee', 'parent'])
@@ -50,8 +50,12 @@ final class TaskList
         });
         self::loadLabels($tasks->getCollection());
 
+        $listFields = $options['customFields']->where('show_in_list', true)->values();
+
         return [
             'tasks' => $tasks,
+            'listFields' => $listFields,
+            'listValues' => $listFields->isEmpty() ? [] : CustomFields::valuesOf($tasks->getCollection()),
             ...$options,
             'filters' => $filters,
             'filtered' => array_filter(array_diff_key($filters, ['sort' => 0])) !== [],
@@ -72,6 +76,7 @@ final class TaskList
             'members' => $organization->users()->orderBy('name')->get(['users.id', 'users.name']),
             'labels' => $organization->labels()->get(),
             'milestones' => $project->milestones()->get(),
+            'customFields' => CustomFields::for($project),
             // Only for the edit page: tasks this one may become a subtask of.
             'parents' => $task === null ? collect() : $project->tasks()
                 ->whereNull('parent_id')
@@ -118,9 +123,9 @@ final class TaskList
      * The filters in the query string, each null when absent or not valid here.
      *
      * @param  array<string, mixed>  $options  from formOptions()
-     * @return array{status: ?TaskStatus, priority: ?TaskPriority, assignee: ?string, label: ?int, milestone: ?int, due: ?string, sort: string}
+     * @return array{status: ?TaskStatus, priority: ?TaskPriority, assignee: ?string, label: ?int, milestone: ?int, due: ?string, sort: string, field: ?array}
      */
-    private static function filters(Request $request, array $options): array
+    private static function filters(Request $request, array $options, ?Project $project = null): array
     {
         // ?status[]=x arrives as an array; treat anything but a plain string as absent.
         $value = fn (string $key): string => is_string($request->query($key)) ? $request->query($key) : '';
@@ -140,6 +145,7 @@ final class TaskList
             'milestone' => $options['milestones']->contains('id', $id('milestone')) ? $id('milestone') : null,
             'due' => in_array($value('due'), self::DUE, true) ? $value('due') : null,
             'sort' => in_array($value('sort'), self::SORTS, true) ? $value('sort') : 'number',
+            'field' => $project ? TaskFilterQuery::field($value('field'), $project, $options['customFields']) : null,
         ];
     }
 
@@ -158,6 +164,15 @@ final class TaskList
             })
             ->when($filters['label'], fn (Builder $query, int $label) => $query->whereIn('id', DB::table('label_task')->select('task_id')->where('label_id', $label)))
             ->when($filters['milestone'], fn (Builder $query, int $milestone) => $query->where('milestone_id', $milestone))
+            ->when($filters['field'] ?? null, function (Builder $query, array $field) {
+                [$customField, $value] = $field;
+                $having = DB::table('custom_field_values')->select('task_id')->where('custom_field_id', $customField->id);
+
+                // An unticked checkbox has no stored value.
+                return $customField->type === 'checkbox' && $value === '0'
+                    ? $query->whereNotIn('id', $having->where('value', '1'))
+                    : $query->whereIn('id', $having->where('value', $value));
+            })
             ->when($filters['due'], fn (Builder $query, string $due) => match ($due) {
                 'overdue' => $query->where('due_date', '<', $today)->where('status', '!=', TaskStatus::Done),
                 'today' => $query->whereDate('due_date', $today),

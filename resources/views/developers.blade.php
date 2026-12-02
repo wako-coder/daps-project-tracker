@@ -25,6 +25,7 @@
                     <tr><td><code>GET /api/v1/projects/{id}/tasks</code></td><td>{{ __('Tasks; filter with ?status=todo|in_progress|done.') }}</td></tr>
                     <tr><td><code>POST /api/v1/projects/{id}/tasks</code></td><td>{{ __('Create a task: title and estimated_cost_santim required; description, status, priority, start_date, due_date and assignee_id optional.') }}</td></tr>
                     <tr><td><code>PATCH /api/v1/projects/{id}/tasks/{taskId}</code></td><td>{{ __('Change any of the same fields.') }}</td></tr>
+                    <tr><td><code>"fields": {"Floor": "3"}</code></td><td>{{ __('The task fields set up on the project, read and written by name. Every task in a response has them.') }}</td></tr>
                     <tr><td><code>GET /api/v1/expenses</code></td><td>{{ __('Expenses; filter with ?status, ?project_id, ?from and ?to (dates spent).') }}</td></tr>
                 </tbody>
             </table>

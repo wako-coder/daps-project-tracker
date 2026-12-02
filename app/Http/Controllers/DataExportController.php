@@ -76,6 +76,21 @@ class DataExportController extends Controller
             ->select(['p.code', 't.number', 'u.email', 'c.created_at', 'c.body'])
             ->cursor()->map(fn ($c) => [$c->code, $c->number, $c->email, $c->created_at, $c->body]));
 
+        $add('Task fields', ['Project', 'Task number', 'Field', 'Value'], DB::table('custom_field_values as v')
+            ->join('custom_fields as f', 'f.id', '=', 'v.custom_field_id')->join('tasks as t', 't.id', '=', 'v.task_id')->join('projects as p', 'p.id', '=', 't.project_id')
+            ->where('v.organization_id', $id)->orderBy('p.id')->orderBy('t.number')->orderBy('f.position')
+            ->get(['p.code', 't.number', 'f.name', 'v.value']));
+
+        $add('Risks and issues', ['Project', 'Kind', 'Title', 'Likelihood', 'Impact', 'Status', 'Owner', 'Review by', 'Response', 'Description'], DB::table('risks as r')
+            ->join('projects as p', 'p.id', '=', 'r.project_id')->leftJoin('users as u', 'u.id', '=', 'r.owner_id')
+            ->where('r.organization_id', $id)->orderBy('p.id')->orderBy('r.id')
+            ->get(['p.code', 'r.kind', 'r.title', 'r.likelihood', 'r.impact', 'r.status', 'u.email', 'r.review_date', 'r.response', 'r.description']));
+
+        $add('Time', ['Project', 'Task number', 'Person', 'Date', 'Minutes', 'Hourly rate', 'Cost', 'Note'], DB::table('time_entries as e')
+            ->join('projects as p', 'p.id', '=', 'e.project_id')->leftJoin('tasks as t', 't.id', '=', 'e.task_id')->leftJoin('users as u', 'u.id', '=', 'e.user_id')
+            ->where('e.organization_id', $id)->orderBy('e.spent_on')->orderBy('e.id')
+            ->get(['p.code', 't.number', 'u.email', 'e.spent_on', 'e.minutes', 'e.hourly_rate_santim', 'e.cost_santim', 'e.note']), [5, 6]);
+
         $add('Files', ['Name', 'Type', 'Size in bytes', 'Uploaded', 'Belongs to'], DB::table('attachments')
             ->where('organization_id', $id)->orderBy('id')
             ->get(['original_name', 'mime', 'size_bytes', 'created_at', 'attachable_type']));

@@ -68,6 +68,12 @@
                 <dt>{{ __('Estimated cost') }}</dt>
                 <dd class="text-base">{{ \App\Support\Money::format($task->estimated_cost_santim) }}</dd>
             </div>
+            @foreach ($customFields as $field)
+                <div>
+                    <dt>{{ $field->name }}</dt>
+                    <dd class="text-base">{{ \App\Support\CustomFields::display($field, $customValues[$field->id] ?? null) ?? '—' }}</dd>
+                </div>
+            @endforeach
         </dl>
 
         @if ($task->labels->isNotEmpty())

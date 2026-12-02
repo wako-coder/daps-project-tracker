@@ -8,6 +8,7 @@ use App\Models\Organization;
 use App\Models\Project;
 use App\Models\Task;
 use App\Support\Audit;
+use App\Support\CustomFields;
 use App\Support\Notifier;
 use App\Support\TaskList;
 use Illuminate\Http\RedirectResponse;
@@ -30,6 +31,8 @@ class TaskController extends Controller
             'organization' => $organization,
             'project' => $project,
             'task' => $task,
+            'customFields' => CustomFields::for($project),
+            'customValues' => CustomFields::values($task),
             'activity' => AuditEvent::with('actor')
                 ->where('subject_type', 'task')
                 ->where('subject_id', $task->getKey())
@@ -47,6 +50,7 @@ class TaskController extends Controller
 
             // Added to, not replacing, any label an automation gave the new task.
             $this->syncLabels($task, $request->labelIds(), detach: false);
+            CustomFields::save($task, $request->customValues(), $request->customFields());
 
             return $task;
         });
@@ -86,6 +90,7 @@ class TaskController extends Controller
             $task->save();
 
             $this->syncLabels($task, $request->labelIds());
+            CustomFields::save($task, $request->customValues(), $request->customFields());
         });
 
         if ($task->assignee_id !== null && $task->assignee_id !== $assigneeBefore) {

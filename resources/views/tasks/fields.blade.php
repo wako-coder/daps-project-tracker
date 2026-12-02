@@ -104,3 +104,41 @@
         @endif
     </fieldset>
 @endunless
+
+@if (! $compact && ($customFields ?? collect())->isNotEmpty())
+    {{-- Says the custom fields were on the form, so an empty one is cleared. --}}
+    <input type="hidden" name="custom_shown" value="1">
+    @php($stored = $task ? \App\Support\CustomFields::values($task) : [])
+    @foreach ($customFields as $field)
+        @php($value = old('custom.'.$field->id, $stored[$field->id] ?? null))
+        @if ($field->type === 'checkbox')
+            <label class="inline-flex flex-row items-center gap-2">
+                <input type="hidden" name="custom[{{ $field->id }}]" value="0">
+                <input type="checkbox" name="custom[{{ $field->id }}]" value="1" @checked($value === '1' || $value === 1 || $value === true)>
+                {{ $field->name }}
+            </label>
+        @else
+            <label>
+                <span>{{ $field->name }} @unless ($field->required)<span class="muted">{{ __('(optional)') }}</span>@endunless</span>
+                @switch($field->type)
+                    @case('select')
+                        <select name="custom[{{ $field->id }}]" @required($field->required)>
+                            <option value="">—</option>
+                            @foreach ($field->options ?? [] as $option)
+                                <option value="{{ $option }}" @selected((string) $value === $option)>{{ $option }}</option>
+                            @endforeach
+                        </select>
+                        @break
+                    @case('number')
+                        <input type="text" inputmode="decimal" name="custom[{{ $field->id }}]" value="{{ $value }}" @required($field->required)>
+                        @break
+                    @case('date')
+                        <input type="date" name="custom[{{ $field->id }}]" value="{{ $value }}" @required($field->required)>
+                        @break
+                    @default
+                        <input type="text" name="custom[{{ $field->id }}]" value="{{ $value }}" maxlength="500" @required($field->required)>
+                @endswitch
+            </label>
+        @endif
+    @endforeach
+@endif

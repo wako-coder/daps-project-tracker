@@ -5,9 +5,11 @@ namespace App\Http\Requests;
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
 use App\Models\Task;
+use App\Support\CustomFields;
 use App\Support\Money;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 
 /**
@@ -19,6 +21,29 @@ class TaskRequest extends FormRequest
 {
     /** Optional fields: left as they are when a form does not send them. */
     private const OPTIONAL = ['description', 'assignee_id', 'start_date', 'due_date', 'milestone_id'];
+
+    private ?Collection $customFields = null;
+
+    /** The project's custom fields, when the form showed them (the quick-add form does not). */
+    public function customFields(): Collection
+    {
+        if (! $this->boolean('custom_shown')) {
+            return collect();
+        }
+
+        return $this->customFields ??= CustomFields::for($this->route('project'));
+    }
+
+    /** @return array<int|string, mixed> field id => value */
+    public function customValues(): array
+    {
+        return (array) ($this->validated('custom') ?? []);
+    }
+
+    public function attributes(): array
+    {
+        return CustomFields::attributeNames($this->customFields());
+    }
 
     public function rules(): array
     {
@@ -56,6 +81,7 @@ class TaskRequest extends FormRequest
                     }
                 },
             ],
+            ...CustomFields::rules($this->customFields()),
         ];
     }
 

@@ -6,14 +6,19 @@ use App\Enums\ExpenseStatus;
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
 use App\Http\Controllers\Controller;
+use App\Models\CustomField;
 use App\Models\Expense;
 use App\Models\Organization;
 use App\Models\Project;
 use App\Models\Task;
 use App\Support\BudgetFigures;
+use App\Support\CustomFields;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 /**
  * The public API, version 1. Every request is for the organization of its
@@ -100,13 +105,17 @@ class ApiController extends Controller
     {
         $request->validate(['status' => ['nullable', Rule::enum(TaskStatus::class)]]);
 
-        $page = $this->findProject($request, $projectId)->tasks()
+        $project = $this->findProject($request, $projectId);
+        $page = $project->tasks()
             ->with('assignee:id,name,email')
             ->when($request->query('status'), fn ($query, $status) => $query->where('status', $status))
             ->orderBy('number')->paginate(100);
 
+        $fields = CustomFields::for($project);
+        $values = $fields->isEmpty() ? [] : CustomFields::valuesOf($page->getCollection());
+
         return response()->json([
-            'data' => $page->getCollection()->map(fn (Task $task) => $this->task($task))->values(),
+            'data' => $page->getCollection()->map(fn (Task $task) => $this->task($task, $fields, $values[$task->id] ?? []))->values(),
             'meta' => $this->meta($page),
         ]);
     }
@@ -115,10 +124,16 @@ class ApiController extends Controller
     {
         $project = $this->findProject($request, $projectId);
         $data = $this->validateTask($request, $project, creating: true);
+        [$fields, $custom] = $this->validateFields($request, $project, creating: true);
 
-        $task = $project->tasks()->create($data);
+        $task = DB::transaction(function () use ($project, $data, $fields, $custom) {
+            $task = $project->tasks()->create($data);
+            CustomFields::save($task, $custom, $fields);
 
-        return response()->json(['data' => $this->task($task->fresh('assignee'))], 201);
+            return $task;
+        });
+
+        return response()->json(['data' => $this->task($task->fresh('assignee'), CustomFields::for($project), CustomFields::values($task))], 201);
     }
 
     public function updateTask(Request $request, int $projectId, int $taskId): JsonResponse
@@ -126,9 +141,15 @@ class ApiController extends Controller
         $project = $this->findProject($request, $projectId);
         $task = $project->tasks()->findOrFail($taskId);
 
-        $task->update($this->validateTask($request, $project, creating: false));
+        $data = $this->validateTask($request, $project, creating: false);
+        [$fields, $custom] = $this->validateFields($request, $project, creating: false);
 
-        return response()->json(['data' => $this->task($task->fresh('assignee'))]);
+        DB::transaction(function () use ($task, $data, $fields, $custom) {
+            $task->update($data);
+            CustomFields::save($task, $custom, $fields);
+        });
+
+        return response()->json(['data' => $this->task($task->fresh('assignee'), CustomFields::for($project), CustomFields::values($task))]);
     }
 
     public function expenses(Request $request): JsonResponse
@@ -192,8 +213,42 @@ class ApiController extends Controller
         return $data;
     }
 
-    /** @return array<string, mixed> */
-    private function task(Task $task): array
+    /**
+     * Custom field values sent as {"fields": {"Floor": "3"}}, checked like the
+     * task form. When creating, required fields must be given; when updating,
+     * only the fields sent are changed.
+     *
+     * @return array{0: Collection<int, CustomField>, 1: array<int, mixed>}
+     */
+    private function validateFields(Request $request, Project $project, bool $creating): array
+    {
+        $request->validate(['fields' => ['sometimes', 'array']]);
+        $sent = (array) $request->input('fields', []);
+        $all = CustomFields::for($project);
+
+        $byId = [];
+        foreach ($sent as $name => $value) {
+            $field = $all->first(fn (CustomField $f) => mb_strtolower($f->name) === mb_strtolower((string) $name));
+
+            if ($field === null) {
+                throw ValidationException::withMessages(['fields' => __('This project has no field called :name.', ['name' => $name])]);
+            }
+
+            $byId[$field->id] = is_bool($value) ? ($value ? '1' : '0') : $value;
+        }
+
+        $fields = $creating ? $all : $all->whereIn('id', array_keys($byId))->values();
+        validator(['custom' => $byId], CustomFields::rules($fields), [], CustomFields::attributeNames($fields))->validate();
+
+        return [$fields, $byId];
+    }
+
+    /**
+     * @param  Collection<int, CustomField>|null  $fields
+     * @param  array<int, string>  $values
+     * @return array<string, mixed>
+     */
+    private function task(Task $task, ?Collection $fields = null, array $values = []): array
     {
         return [
             'id' => $task->id,
@@ -210,6 +265,7 @@ class ApiController extends Controller
             'completed_at' => $task->completed_at?->toIso8601String(),
             'parent_id' => $task->parent_id,
             'updated_at' => $task->updated_at?->toIso8601String(),
+            'fields' => (object) ($fields ? CustomFields::byName($fields, $values) : []),
         ];
     }
 

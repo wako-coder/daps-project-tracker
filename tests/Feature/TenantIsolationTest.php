@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\ApiToken;
 use App\Models\Attachment;
 use App\Models\Comment;
+use App\Models\CustomField;
 use App\Models\Expense;
 use App\Models\Invitation;
 use App\Models\Invoice;
@@ -109,6 +110,7 @@ class TenantIsolationTest extends TestCase
             'prerequisite' => $prerequisite->id,
             'risk' => $this->entotoProject->risks()->forceCreate(['organization_id' => $this->entoto->id, 'kind' => 'risk', 'title' => 'Secret Entoto Risk', 'likelihood' => 3, 'impact' => 3])->id,
             'automation' => $this->entotoProject->automations()->forceCreate(['organization_id' => $this->entoto->id, 'trigger' => 'task_created', 'action' => 'priority', 'action_value' => 'high'])->id,
+            'field' => CustomField::forceCreate(['organization_id' => $this->entoto->id, 'project_id' => $this->entotoProject->id, 'name' => 'Secret Entoto Field', 'type' => 'text'])->id,
             'entry' => $this->entotoProject->timeEntries()->forceCreate(['organization_id' => $this->entoto->id, 'user_id' => $this->entotoAdmin->id, 'spent_on' => '2026-12-01', 'minutes' => 60])->id,
         ];
 
@@ -148,6 +150,7 @@ class TenantIsolationTest extends TestCase
             'risk' => $this->entotoIds['risk'],
             'entryId' => $this->entotoIds['entry'],
             'automation' => $this->entotoIds['automation'],
+            'fieldId' => $this->entotoIds['field'],
             'reportExport' => $this->entotoReportExport->id,
             'type' => 'portfolio',
         ];
