@@ -27,6 +27,7 @@ return [
             'exports' => false,
             'viewers' => false,
             'audit_export' => false,
+            'api' => false,
         ],
         'team' => [
             'name' => 'Team',
@@ -37,6 +38,7 @@ return [
             'exports' => true,
             'viewers' => true,
             'audit_export' => false,
+            'api' => false,
         ],
         'business' => [
             'name' => 'Business',
@@ -47,6 +49,7 @@ return [
             'exports' => true,
             'viewers' => true,
             'audit_export' => true,
+            'api' => true,
         ],
     ],
 

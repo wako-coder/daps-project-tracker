@@ -45,6 +45,7 @@ class AuditLogController extends Controller
                 'organization' => __('Organization'), 'member' => __('Member'), 'invitation' => __('Invitation'),
                 'project' => __('Project'), 'milestone' => __('Milestone'), 'task' => __('Task'),
                 'comment' => __('Comment'), 'attachment' => __('File'), 'saved_filter' => __('Saved filter'),
+                'api_token' => __('Access token'), 'webhook' => __('Webhook'),
             ],
             'filters' => $filters,
         ]);

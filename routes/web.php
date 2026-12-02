@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [PublicController::class, 'home'])->name('home');
 Route::get('/terms', [PublicController::class, 'terms'])->name('legal.terms');
 Route::get('/privacy', [PublicController::class, 'privacy'])->name('legal.privacy');
+Route::view('/developers', 'developers')->name('developers');
 
 // Which commit is live. The deploy pipeline polls this to confirm a release.
 Route::get('/version', VersionController::class)->name('version');

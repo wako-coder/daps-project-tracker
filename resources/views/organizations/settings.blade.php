@@ -65,6 +65,12 @@
         </form>
     </section>
 
+    <section class="card">
+        <h2>{{ __('Integrations') }}</h2>
+        <p class="muted">{{ __('Access tokens for the API, and webhooks that tell your other systems when something happens.') }}</p>
+        <a class="button button-quiet" href="{{ route('integrations.show', $organization) }}">{{ __('Integrations') }}</a>
+    </section>
+
     @if (Route::has('budget-categories.index'))
         <section class="card">
             <h2>{{ __('Budget categories') }}</h2>

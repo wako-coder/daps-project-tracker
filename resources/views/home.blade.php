@@ -64,7 +64,7 @@
                             <td class="num">{{ $plan['members'] ?? __('No limit') }}</td>
                             <td class="num">{{ $plan['active_projects'] ?? __('No limit') }}</td>
                             <td class="num">{{ \App\Support\AttachmentStore::readableSize($plan['storage_mb'] * 1024 * 1024) }}</td>
-                            <td class="text-sm">{{ collect([$plan['exports'] ? __('Report exports') : null, $plan['viewers'] ? __('Viewer role') : null, $plan['audit_export'] ? __('Audit log export') : null])->filter()->implode(', ') ?: '—' }}</td>
+                            <td class="text-sm">{{ collect([$plan['exports'] ? __('Report exports') : null, $plan['viewers'] ? __('Viewer role') : null, $plan['audit_export'] ? __('Audit log export') : null, ($plan['api'] ?? false) ? __('API and webhooks') : null])->filter()->implode(', ') ?: '—' }}</td>
                             <td class="num">{{ $key === 'free' ? __('Free') : ($plan['price_santim'] > 0 ? $money::format($plan['price_santim']) : __('On request')) }}</td>
                         </tr>
                     @endforeach
@@ -76,5 +76,6 @@
     <footer class="mt-8 flex flex-wrap gap-4 border-t border-line pt-4 text-sm text-muted">
         <a href="{{ route('legal.terms') }}">{{ __('Terms of service') }}</a>
         <a href="{{ route('legal.privacy') }}">{{ __('Privacy policy') }}</a>
+        <a href="{{ route('developers') }}">{{ __('API documentation') }}</a>
     </footer>
 @endsection

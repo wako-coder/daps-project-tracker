@@ -63,6 +63,9 @@ class AppServiceProvider extends ServiceProvider
             ? Limit::none()
             : Limit::perMinute(60)->by('writes:'.($request->user()?->getKey() ?? $request->ip())));
 
+        // The public API: per access token.
+        RateLimiter::for('api-token', fn (Request $request) => Limit::perMinute(120)->by('api:'.($request->attributes->get('api_token')?->getKey() ?? $request->ip())));
+
         // Adding people sends email, so it gets a tighter limit of its own.
         RateLimiter::for('invitations', fn (Request $request) => Limit::perMinute(5)->by('invitations:'.($request->user()?->getKey() ?? $request->ip())));
 

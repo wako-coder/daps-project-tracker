@@ -24,7 +24,12 @@ final class Audit
     {
         $request = app()->runningInConsole() && ! app()->runningUnitTests() ? null : request();
 
-        return AuditEvent::create([
+        // A change made through the public API is credited to the token that made it.
+        if ($token = $request?->attributes->get('api_token')) {
+            $changes['via_api_token'] = $token->name;
+        }
+
+        $event = AuditEvent::create([
             'organization_id' => $organization instanceof Organization ? $organization->getKey() : $organization,
             'actor_id' => $request?->user()?->getKey(),
             'action' => $action,
@@ -36,6 +41,11 @@ final class Audit
             'ip' => $request?->ip(),
             'user_agent' => $request ? Str::limit((string) $request->userAgent(), 250, '') : null,
         ]);
+
+        // Other systems that asked to be told about this kind of change.
+        Webhooks::dispatch($event);
+
+        return $event;
     }
 
     /**
