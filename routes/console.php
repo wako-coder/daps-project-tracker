@@ -16,3 +16,6 @@ Schedule::command('auth:clear-resets')->everyFifteenMinutes();
 Schedule::command('notifications:due-reminders')->dailyAt('04:00');
 // Hourly, because 08:00 comes at a different hour in each user's time zone.
 Schedule::command('notifications:digest')->hourly();
+
+// A safety net: approving an expense already checks its project's budget.
+Schedule::command('budget:check-alerts')->dailyAt('03:30');
